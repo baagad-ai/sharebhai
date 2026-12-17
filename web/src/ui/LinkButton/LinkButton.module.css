@@ -1,0 +1,25 @@
+@layer components {
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: calc(var(--sb-h-compact) - var(--sb-space-1));
+    padding: 0;
+    border: 0;
+    border-radius: var(--sb-r-xs);
+    background: none;
+    font: var(--sb-type-label);
+    color: var(--sb-electric-text);
+    cursor: pointer;
+  }
+  .link:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+  .link:focus-visible {
+    outline: none;
+    box-shadow: var(--sb-focus-ring);
+  }
+  .link:disabled {
+    color: var(--sb-disabled);
+    cursor: default;
+  }
+}

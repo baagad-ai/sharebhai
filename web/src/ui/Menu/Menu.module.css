@@ -1,0 +1,97 @@
+@layer components {
+  .menu {
+    display: flex;
+    flex-direction: column;
+    width: max-content;
+    min-width: calc(var(--sb-space-12) * 5 + var(--sb-space-2));
+    padding: var(--sb-space-1-5);
+    border-radius: var(--sb-r-lg);
+    background: var(--sb-shell-solid);
+    box-shadow: var(--sb-popover-shadow);
+  }
+  .head {
+    padding: var(--sb-space-2) var(--sb-space-3) var(--sb-space-1-5);
+    font: var(--sb-type-caption);
+    letter-spacing: var(--sb-track-caption);
+    text-transform: uppercase;
+    color: var(--sb-faint);
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: var(--sb-space-3);
+    height: var(--sb-h-control);
+    padding: 0 var(--sb-space-3);
+    border: 0;
+    border-radius: var(--sb-r-sm);
+    background: transparent;
+    font: var(--sb-type-body);
+    color: var(--sb-text);
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--sb-dur-1) var(--sb-ease-out);
+  }
+  .item:hover,
+  .item:focus-visible {
+    background: color-mix(in srgb, var(--sb-text) 7%, transparent);
+  }
+  .item:focus-visible {
+    outline: none;
+    box-shadow: var(--sb-focus-ring);
+  }
+  .icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    color: var(--sb-soft);
+  }
+  .label {
+    flex: 1;
+  }
+  .trailing {
+    display: inline-grid;
+    margin-left: auto;
+    place-items: center;
+    color: var(--sb-faint);
+  }
+  .kbd {
+    margin-left: auto;
+    padding: 0 var(--sb-space-1-5);
+    border-radius: var(--sb-r-xs);
+    background: var(--sb-raised);
+    box-shadow:
+      inset 0 -1px 0 color-mix(in srgb, var(--sb-text) 8%, transparent),
+      inset 0 0 0 1px var(--sb-line);
+    font: var(--sb-type-mono);
+    color: var(--sb-soft);
+  }
+  .hint {
+    margin-left: auto;
+    font: var(--sb-type-small);
+    color: var(--sb-faint);
+  }
+  .item[data-danger],
+  .item[data-danger] .icon {
+    color: var(--sb-bad);
+  }
+  .item[aria-disabled="true"],
+  .item[aria-disabled="true"] .icon {
+    color: var(--sb-disabled);
+    cursor: default;
+  }
+  .item[aria-disabled="true"]:hover {
+    background: transparent;
+  }
+  .note {
+    padding: var(--sb-space-2) var(--sb-space-3);
+    font: var(--sb-type-small);
+    color: var(--sb-faint);
+    white-space: normal;
+  }
+  .sep {
+    height: 1px;
+    margin: var(--sb-space-1) var(--sb-space-2);
+    background: var(--sb-line);
+  }
+}

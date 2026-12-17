@@ -1,0 +1,33 @@
+# Build output
+target/
+dist/
+node_modules/
+
+# Secrets and keys (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local runtime data and logs
+*.log
+probe-log.txt
+*.sqlite
+*.sqlite-journal
+
+# Editor and OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Web front end (built by npm, embedded by the Rust build)
+web/node_modules/
+web/dist/
+
+# Tauri generated schemas (rebuilt on each build)
+app/gen/
+web/dist-layout/

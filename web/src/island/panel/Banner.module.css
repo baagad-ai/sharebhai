@@ -1,0 +1,64 @@
+@layer components {
+  .banner {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--sb-space-4);
+    padding: var(--sb-space-4) var(--sb-space-5);
+    border-radius: var(--sb-r-lg);
+    background: linear-gradient(var(--sb-amber-wash), var(--sb-amber-wash)), var(--sb-card);
+    box-shadow: inset 0 0 0 1px var(--sb-line-strong);
+  }
+  .banner[data-tone="ok"] {
+    background: linear-gradient(var(--sb-ok-wash), var(--sb-ok-wash)), var(--sb-card);
+  }
+  .icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    color: var(--sb-amber);
+  }
+  .banner[data-tone="ok"] .icon {
+    color: var(--sb-ok);
+  }
+  .text {
+    display: grid;
+    flex: 1;
+    gap: var(--sb-space-0-5);
+    min-width: 0;
+    font: var(--sb-type-body);
+    color: var(--sb-soft);
+  }
+  .text p {
+    margin: 0;
+  }
+  .title {
+    font: var(--sb-type-heading);
+    color: var(--sb-text);
+  }
+  .status {
+    font: var(--sb-type-small);
+    color: var(--sb-text);
+  }
+  .error {
+    font: var(--sb-type-small);
+    color: var(--sb-bad);
+  }
+  .risk {
+    font: var(--sb-type-small);
+  }
+  .steps {
+    display: grid;
+    gap: var(--sb-space-1);
+    margin: var(--sb-space-1) 0 0;
+    padding-inline-start: var(--sb-space-5);
+    font: var(--sb-type-small);
+    color: var(--sb-text);
+  }
+  .action {
+    display: flex;
+    flex: none;
+    gap: var(--sb-space-2);
+    align-items: center;
+  }
+}

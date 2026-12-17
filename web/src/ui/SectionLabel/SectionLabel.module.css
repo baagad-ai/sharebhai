@@ -1,0 +1,18 @@
+@layer components {
+  .label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sb-space-2);
+    margin: 0;
+    padding: var(--sb-space-2) var(--sb-space-2) var(--sb-space-1);
+    font: var(--sb-type-small);
+    font-weight: 600;
+    letter-spacing: var(--sb-track-caption);
+    color: var(--sb-soft);
+  }
+  .count {
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+}

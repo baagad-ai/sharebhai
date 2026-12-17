@@ -1,0 +1,60 @@
+@layer components {
+  .bhai {
+    display: inline-flex;
+    flex: none;
+  }
+  .bhai[data-glow="electric"] svg {
+    filter: var(--sb-face-glow);
+  }
+  .bhai[data-glow="ok"] svg {
+    filter: var(--sb-face-glow-ok);
+  }
+  .bhai[data-glow="bad"] svg {
+    filter: var(--sb-face-glow-bad);
+  }
+  .bhai[data-glow="dim"] svg {
+    opacity: 0.75;
+  }
+  .capsule {
+    fill: var(--sb-face);
+  }
+  .eye {
+    fill: var(--sb-eye);
+  }
+  .light {
+    fill: var(--sb-face);
+  }
+  .stroke {
+    fill: none;
+    stroke: var(--sb-eye);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+  .face {
+    opacity: 0;
+    transform: scale(0.94);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      opacity var(--sb-dur-3) var(--sb-ease-out),
+      transform var(--sb-dur-3) var(--sb-ease-out);
+  }
+  .face[data-active="true"] {
+    opacity: 1;
+    transform: none;
+  }
+  .face[data-face="happy"],
+  .face[data-face="wink"] {
+    transition:
+      opacity var(--sb-dur-3) var(--sb-ease-out),
+      transform var(--sb-dur-3) var(--sb-ease-spring);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .face,
+    .face[data-face="happy"],
+    .face[data-face="wink"] {
+      transform: none;
+      transition: opacity var(--sb-dur-2) linear;
+    }
+  }
+}

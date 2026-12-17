@@ -1,0 +1,4 @@
+@layer tokens, base, legacy, components, pages;
+@import "../ui/tokens.css" layer(tokens);
+@import "../ui/base.css" layer(base);
+@import "./page.css" layer(base);

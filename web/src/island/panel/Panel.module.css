@@ -1,0 +1,187 @@
+@layer components {
+  .panel {
+    display: grid;
+    grid-template-columns: calc(var(--sb-space-12) * 4 + var(--sb-space-4)) minmax(0, 1fr) calc(var(--sb-space-12) * 7 + var(--sb-space-6));
+    grid-template-rows: minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
+  }
+  .panel[data-aside="none"] {
+    grid-template-columns: calc(var(--sb-space-12) * 4 + var(--sb-space-4)) minmax(0, 1fr);
+  }
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-0-5);
+    min-height: 0;
+    padding: var(--sb-space-5) var(--sb-space-3);
+    overflow-y: auto;
+    border-right: 1px solid var(--sb-line);
+  }
+  .brand {
+    display: flex;
+    gap: var(--sb-space-2);
+    align-items: center;
+    padding: 0 var(--sb-space-2) var(--sb-space-4);
+  }
+  .item {
+    display: flex;
+    gap: var(--sb-space-3);
+    align-items: center;
+    min-height: calc(var(--sb-h-control) + var(--sb-space-0-5));
+    padding: 0 var(--sb-space-3);
+    border: 0;
+    border-radius: var(--sb-r-sm);
+    background: none;
+    font: var(--sb-type-body);
+    color: var(--sb-soft);
+    text-align: left;
+    cursor: pointer;
+  }
+  .item:hover {
+    background: var(--sb-line);
+    color: var(--sb-text);
+  }
+  .item:focus-visible {
+    outline: none;
+    box-shadow: var(--sb-focus-ring);
+  }
+  .item[aria-current="true"] {
+    background: var(--sb-electric-wash);
+    color: var(--sb-text);
+  }
+  .item[aria-current="true"] svg {
+    color: var(--sb-electric-text);
+  }
+  .label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .count {
+    font: var(--sb-type-small);
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    color: var(--sb-faint);
+  }
+  .foot {
+    margin-top: auto;
+    padding: var(--sb-space-3);
+  }
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-4);
+    min-width: 0;
+    min-height: 0;
+    padding: var(--sb-space-5) var(--sb-space-6) 0;
+  }
+  .tools {
+    display: grid;
+    gap: var(--sb-space-3);
+    flex: none;
+  }
+  .wall {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--sb-space-4);
+    min-height: 0;
+    padding-bottom: var(--sb-space-5);
+    overflow-y: auto;
+  }
+  .pageHead {
+    display: flex;
+    gap: var(--sb-space-3);
+    align-items: baseline;
+  }
+  .pageHead h2 {
+    margin: 0;
+    font: var(--sb-type-title);
+    letter-spacing: var(--sb-track-title);
+  }
+  .pageHead h2:focus-visible {
+    outline: none;
+  }
+  .pageHead span {
+    font: var(--sb-type-body);
+    color: var(--sb-faint);
+  }
+  .day {
+    margin: var(--sb-space-1) 0 0;
+    font: var(--sb-type-caption);
+    letter-spacing: var(--sb-track-caption);
+    text-transform: uppercase;
+    color: var(--sb-faint);
+  }
+  .group {
+    display: grid;
+    gap: var(--sb-space-3);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--sb-space-12) * 4), 1fr));
+    gap: var(--sb-space-3);
+  }
+  .cell {
+    display: contents;
+  }
+  .more {
+    align-self: center;
+  }
+  .aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-4);
+    min-width: 0;
+    min-height: 0;
+    padding: var(--sb-space-5);
+    overflow-y: auto;
+    border-left: 1px solid var(--sb-line);
+  }
+  .empty {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--sb-space-4);
+    align-items: center;
+    justify-content: center;
+    min-height: calc(var(--sb-space-12) * 5);
+    text-align: center;
+  }
+  .emptyTitle {
+    font: var(--sb-type-title);
+    letter-spacing: var(--sb-track-title);
+  }
+  .emptyText {
+    max-width: calc(var(--sb-space-12) * 8);
+    margin: 0;
+    font: var(--sb-type-body);
+    color: var(--sb-soft);
+  }
+  .emptyActs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sb-space-2);
+    justify-content: center;
+  }
+  .status {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-2);
+    align-items: flex-start;
+    margin: 0;
+    font: var(--sb-type-body);
+    color: var(--sb-soft);
+  }
+  .status p {
+    margin: 0;
+  }
+  .faint {
+    margin: 0;
+    font: var(--sb-type-small);
+    color: var(--sb-faint);
+  }
+}

@@ -1,0 +1,52 @@
+@layer components {
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sb-space-2);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sb-space-1-5);
+    height: var(--sb-h-compact);
+    padding: 0 var(--sb-space-3);
+    border: 0;
+    border-radius: var(--sb-r-pill);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--sb-line-strong);
+    font: var(--sb-type-label);
+    color: var(--sb-soft);
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background var(--sb-dur-2) var(--sb-ease-out),
+      color var(--sb-dur-2) var(--sb-ease-out);
+  }
+  .chip:hover {
+    background: color-mix(in srgb, var(--sb-text) 6%, transparent);
+    color: var(--sb-text);
+  }
+  .chip[data-on] {
+    background: var(--sb-electric-wash);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sb-electric) 45%, transparent);
+    color: var(--sb-electric-text);
+  }
+  .chip:focus-visible {
+    outline: none;
+    box-shadow: var(--sb-focus-ring);
+  }
+  .count {
+    font-style: normal;
+    color: var(--sb-faint);
+  }
+  .chip[data-on] .count {
+    color: inherit;
+  }
+  .row[data-size="touch"] .chip {
+    height: var(--sb-h-touch);
+    padding: 0 var(--sb-space-4);
+    font: var(--sb-type-body);
+    font-weight: 500;
+  }
+}

@@ -1,0 +1,35 @@
+@layer components {
+  .root {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+  }
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: var(--sb-scrim);
+  }
+  .sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 90%;
+    overflow: auto;
+    padding: var(--sb-space-3) var(--sb-space-5) var(--sb-space-6);
+    border-radius: var(--sb-r-xl) var(--sb-r-xl) 0 0;
+    background: var(--sb-shell-solid);
+    box-shadow: var(--sb-popover-shadow);
+    color: var(--sb-text);
+  }
+  .sheet:focus {
+    outline: none;
+  }
+  .grab {
+    width: var(--sb-space-10);
+    height: var(--sb-space-1);
+    margin: 0 auto var(--sb-space-4);
+    border-radius: var(--sb-r-pill);
+    background: var(--sb-line-strong);
+  }
+}

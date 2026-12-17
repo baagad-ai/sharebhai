@@ -1,0 +1,43 @@
+@layer components {
+  .tabs {
+    display: inline-flex;
+    justify-self: start;
+    gap: var(--sb-space-1);
+    padding: calc(var(--sb-space-1) - 1px);
+    border-radius: var(--sb-r-pill);
+    background: var(--sb-raised);
+    box-shadow: inset 0 0 0 1px var(--sb-line);
+  }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sb-space-1-5);
+    height: calc(var(--sb-h-compact) - var(--sb-space-0-5));
+    padding: 0 var(--sb-space-3);
+    border: 0;
+    border-radius: var(--sb-r-pill);
+    background: transparent;
+    font: var(--sb-type-label);
+    color: var(--sb-soft);
+    cursor: pointer;
+    transition:
+      background var(--sb-dur-2) var(--sb-ease-out),
+      color var(--sb-dur-2) var(--sb-ease-out);
+  }
+  .tab:hover {
+    color: var(--sb-text);
+  }
+  .tab[data-on] {
+    background: var(--sb-glass-button-hover);
+    box-shadow: var(--sb-glass-button-shadow);
+    color: var(--sb-text);
+  }
+  .tab:focus-visible {
+    outline: none;
+    box-shadow: var(--sb-focus-ring);
+  }
+  .count {
+    font-style: normal;
+    color: var(--sb-faint);
+  }
+}

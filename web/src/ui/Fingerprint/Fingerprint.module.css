@@ -1,0 +1,25 @@
+@layer components {
+  .fp {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: var(--sb-space-1) var(--sb-space-3);
+    justify-content: start;
+    padding: var(--sb-space-3) var(--sb-space-4);
+    border-radius: var(--sb-r-sm);
+    background: var(--sb-raised);
+    font: var(--sb-type-mono);
+    color: var(--sb-text);
+  }
+}
+@layer components {
+  .big {
+    font: 600 var(--sb-space-10) / var(--sb-space-12) var(--sb-mono);
+    letter-spacing: 0.14em;
+    color: var(--sb-text);
+  }
+  .fp[data-size="lg"] {
+    padding: var(--sb-space-4) var(--sb-space-5);
+    font: var(--sb-type-body-lg);
+    font-family: var(--sb-mono);
+  }
+}

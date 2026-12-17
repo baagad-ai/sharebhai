@@ -1,0 +1,7 @@
+@layer components {
+  .popover {
+    position: absolute;
+    z-index: 30;
+    max-width: calc(100% - var(--sb-space-4));
+  }
+}

@@ -1,0 +1,107 @@
+@layer components {
+  .strip {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-3);
+    height: 100%;
+    padding: var(--sb-space-4);
+    color: var(--sb-text);
+  }
+  .head {
+    display: flex;
+    gap: var(--sb-space-3);
+    align-items: center;
+    min-width: 0;
+  }
+  .search {
+    width: calc(var(--sb-space-12) * 3 + var(--sb-space-3));
+    margin-inline-start: auto;
+  }
+  .pairs:empty {
+    display: none;
+  }
+  .feed {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+  }
+  .feed[data-empty] {
+    display: flex;
+    align-items: center;
+  }
+  .feed[data-empty] .empty {
+    flex: 1;
+  }
+  .cards {
+    display: grid;
+    grid-auto-columns: calc((100% - var(--sb-space-3) * 3) / 4);
+    grid-auto-flow: column;
+    gap: var(--sb-space-3);
+    height: 100%;
+    padding: var(--sb-space-1);
+    margin: calc(var(--sb-space-1) * -1);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .empty {
+    display: flex;
+    gap: var(--sb-space-5);
+    align-items: center;
+    padding: var(--sb-space-5) var(--sb-space-4);
+    border-radius: var(--sb-r-md);
+    background: var(--sb-card);
+    box-shadow: var(--sb-card-shadow);
+  }
+  .emptyText {
+    display: grid;
+    gap: var(--sb-space-1);
+    min-width: 0;
+  }
+  .emptyText b {
+    font: var(--sb-type-heading);
+    overflow-wrap: anywhere;
+  }
+  .emptyText p {
+    margin: 0;
+    font: var(--sb-type-body);
+    color: var(--sb-soft);
+  }
+  .empty > :last-child:not(.emptyText) {
+    margin-inline-start: auto;
+  }
+  .composer {
+    display: flex;
+    gap: var(--sb-space-2);
+    align-items: center;
+  }
+  .composer > :first-child {
+    flex: 1;
+  }
+  .error {
+    font: var(--sb-type-small);
+    color: var(--sb-bad);
+  }
+  .devices {
+    display: flex;
+    gap: var(--sb-space-4);
+    align-items: center;
+    padding-top: var(--sb-space-3);
+    border-top: 1px solid var(--sb-line);
+    font: var(--sb-type-label);
+    color: var(--sb-soft);
+  }
+  .device {
+    display: inline-flex;
+    gap: var(--sb-space-1-5);
+    align-items: center;
+  }
+  .device[data-state="here"] {
+    color: var(--sb-text);
+  }
+  .device[data-state="blocked"] {
+    color: var(--sb-amber);
+  }
+  .add {
+    margin-inline-start: auto;
+  }
+}

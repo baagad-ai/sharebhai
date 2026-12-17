@@ -1,0 +1,26 @@
+@layer components {
+  .dot {
+    display: inline-block;
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+  }
+  .dot[data-state="here"] {
+    border-color: var(--sb-presence-here);
+    background: var(--sb-presence-here);
+    box-shadow: 0 0 0 3px var(--sb-presence-here-wash);
+  }
+  .dot[data-state="away"] {
+    color: var(--sb-presence-away);
+  }
+  .dot[data-state="busy"] {
+    border-color: var(--sb-warn);
+    background: var(--sb-warn);
+  }
+  .dot[data-state="none"] {
+    color: var(--sb-faint);
+    border-style: dashed;
+  }
+}

@@ -1,0 +1,45 @@
+@layer components {
+  .menuBox {
+    width: calc(var(--sb-space-12) * 5 + var(--sb-space-2));
+    max-width: 100%;
+  }
+  .menuBox [data-ui="menu"] {
+    width: 100%;
+  }
+  .surface {
+    display: grid;
+    gap: var(--sb-space-2);
+    width: calc(var(--sb-space-12) * 5 + var(--sb-space-2));
+    max-width: 100%;
+    padding: var(--sb-space-3);
+    border-radius: var(--sb-r-lg);
+    background: var(--sb-shell-solid);
+    box-shadow: var(--sb-popover-shadow);
+    color: var(--sb-text);
+  }
+  .head {
+    display: flex;
+    gap: var(--sb-space-2);
+    align-items: center;
+    padding: 0 var(--sb-space-1);
+    font: var(--sb-type-caption);
+    letter-spacing: var(--sb-track-caption);
+    color: var(--sb-faint);
+    text-transform: uppercase;
+  }
+  .note {
+    margin: 0;
+    font: var(--sb-type-small);
+    color: var(--sb-faint);
+  }
+  .error {
+    margin: 0;
+    font: var(--sb-type-small);
+    color: var(--sb-bad);
+    overflow-wrap: anywhere;
+  }
+  .foot {
+    display: flex;
+    justify-content: flex-start;
+  }
+}

@@ -1,0 +1,39 @@
+@layer components {
+  .form {
+    display: grid;
+    gap: var(--sb-space-3);
+    min-width: 0;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sb-space-2);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    height: var(--sb-h-compact);
+    padding: 0 var(--sb-space-3);
+    border: 0;
+    border-radius: var(--sb-r-pill);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--sb-line-strong);
+    font: var(--sb-type-label);
+    color: var(--sb-soft);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chip:hover {
+    background: color-mix(in srgb, var(--sb-text) 6%, transparent);
+    color: var(--sb-text);
+  }
+  .chip:focus-visible {
+    outline: none;
+    box-shadow: var(--sb-focus-ring);
+  }
+  .actions {
+    display: flex;
+    gap: var(--sb-space-2);
+    justify-content: flex-end;
+  }
+}

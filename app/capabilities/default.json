@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Minimum for the main window. The PC page talks to the local server over HTTP, not Tauri IPC.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

@@ -1,0 +1,74 @@
+@layer components {
+  .mark {
+    flex: none;
+    --mt: 100%;
+    --mb: 0%;
+    --mf: 0%;
+  }
+  .mark[data-master="16"] {
+    --mt: 75%;
+    --mb: 21%;
+  }
+  .mark[data-master="20"] {
+    --mt: 76%;
+    --mb: 16%;
+  }
+  .mark[data-master="24"] {
+    --mt: 82%;
+    --mb: 13%;
+  }
+  .mark[data-master="30"] {
+    --mt: 87%;
+    --mb: 9%;
+  }
+  .mark[data-master="32"] {
+    --mt: 89%;
+    --mb: 8%;
+  }
+  .mark[data-master="36"] {
+    --mt: 92%;
+    --mb: 7%;
+    --mf: 32%;
+  }
+  .mark[data-master="40"] {
+    --mt: 95%;
+    --mb: 4%;
+    --mf: 32%;
+  }
+  .tileTop {
+    stop-color: color-mix(in srgb, var(--sb-mark-top) var(--mt), var(--sb-mark-bottom));
+  }
+  .tileBottom {
+    stop-color: color-mix(in srgb, var(--sb-mark-top) var(--mb), var(--sb-mark-bottom));
+  }
+  .faceTop {
+    stop-color: var(--sb-face);
+  }
+  .faceBottom {
+    stop-color: color-mix(in srgb, var(--sb-face) var(--mf), var(--sb-face-shade));
+  }
+  .glassTop {
+    stop-color: var(--sb-face);
+  }
+  .dropShadow {
+    flood-color: color-mix(in srgb, var(--sb-mark-bottom) 25%, var(--sb-eye));
+  }
+  .highlight {
+    stroke: var(--sb-face);
+    stroke-opacity: 0.35;
+    fill: none;
+  }
+  .lift {
+    fill: color-mix(in srgb, var(--sb-mark-bottom) 55%, var(--sb-eye));
+    fill-opacity: 0.22;
+  }
+  .face {
+    fill: var(--sb-face);
+  }
+  .eye {
+    fill: var(--sb-eye);
+  }
+  .light {
+    fill: var(--sb-face);
+  }
+}

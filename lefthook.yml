@@ -1,0 +1,13 @@
+# Git hooks. Install lefthook first (not installed yet on this PC: TODO).
+pre-commit:
+  commands:
+    gate-fast:
+      run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/gate.ps1 -Fast
+    gitleaks:
+      # TODO: gitleaks is not installed on this PC yet. Install it (free) before the first real commit.
+      run: gitleaks protect --staged --redact
+
+pre-push:
+  commands:
+    gate-full:
+      run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/gate.ps1

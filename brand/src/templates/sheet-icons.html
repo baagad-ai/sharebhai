@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><style>{{GLASS}}
+body{padding:28px;width:1144px;overflow:visible}
+h2{font-size:17px;font-weight:600;margin:0 0 12px}
+section{margin-bottom:24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bg{border-radius:14px;padding:16px 18px}.row{display:flex;align-items:flex-end;gap:18px}
+.lab{font-size:12px;margin-top:10px}
+.l{background:#f9f9f9;color:#3a3f4b}.d{background:#2b2b2b;color:#c9cdd6}.tl{background:#f3f3f3;color:#3a3f4b}.td{background:#1c1c1c;color:#c9cdd6}
+.px img{image-rendering:pixelated}.n{font-size:10px;text-align:center;margin-top:4px;opacity:.7}
+</style></head><body>
+<section><h2>App icon at real size, 1 to 1 pixels. Windows may draw it on light or dark menus, so both are checked.</h2><div class="grid">
+<div class="bg l"><div class="row"><div><img src="{{ICON_16}}"><div class="n">16</div></div><div><img src="{{ICON_20}}"><div class="n">20</div></div><div><img src="{{ICON_24}}"><div class="n">24</div></div><div><img src="{{ICON_32}}"><div class="n">32</div></div><div><img src="{{ICON_48}}"><div class="n">48</div></div><div><img src="{{ICON_64}}"><div class="n">64</div></div><div><img src="{{ICON_128}}"><div class="n">128</div></div></div><div class="lab">Light menu, #f9f9f9</div></div>
+<div class="bg d"><div class="row"><div><img src="{{ICON_16}}"><div class="n">16</div></div><div><img src="{{ICON_20}}"><div class="n">20</div></div><div><img src="{{ICON_24}}"><div class="n">24</div></div><div><img src="{{ICON_32}}"><div class="n">32</div></div><div><img src="{{ICON_48}}"><div class="n">48</div></div><div><img src="{{ICON_64}}"><div class="n">64</div></div><div><img src="{{ICON_128}}"><div class="n">128</div></div></div><div class="lab">Dark menu, #2b2b2b</div></div>
+</div></section>
+<section><h2>Small sizes zoomed 6 times: each is drawn on its own pixel grid</h2><div class="grid">
+<div class="bg l px"><div class="row"><img src="{{ICON_16}}" width="96" height="96"><img src="{{ICON_20}}" width="120" height="120"><img src="{{ICON_24}}" width="144" height="144"></div></div>
+<div class="bg d px"><div class="row"><img src="{{ICON_16}}" width="96" height="96"><img src="{{ICON_20}}" width="120" height="120"><img src="{{ICON_24}}" width="144" height="144"></div></div>
+</div></section>
+<section><h2>Tray: the colour tile, the same art as the app icon, on light and dark taskbars</h2><div class="grid">
+<div class="bg tl px"><div class="row"><img src="{{ICON_16}}"><img src="{{ICON_24}}"><img src="{{ICON_32}}"><span style="width:20px"></span><img src="{{ICON_16}}" width="96" height="96"><img src="{{ICON_24}}" width="144" height="144"></div><div class="lab">Light taskbar, #f3f3f3</div></div>
+<div class="bg td px"><div class="row"><img src="{{ICON_16}}"><img src="{{ICON_24}}"><img src="{{ICON_32}}"><span style="width:20px"></span><img src="{{ICON_16}}" width="96" height="96"><img src="{{ICON_24}}" width="144" height="144"></div><div class="lab">Dark taskbar, #1c1c1c</div></div>
+</div></section>
+</body></html>

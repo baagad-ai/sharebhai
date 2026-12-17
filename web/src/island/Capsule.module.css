@@ -1,0 +1,81 @@
+@layer components {
+  .capsule {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sb-space-3);
+    height: 100%;
+    padding: 0 var(--sb-space-5) 0 var(--sb-space-2);
+    color: var(--sb-text);
+  }
+  .kicon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--sb-space-8);
+    height: var(--sb-space-8);
+    margin-left: var(--sb-space-1);
+    border-radius: var(--sb-r-pill);
+    background: var(--sb-raised);
+    color: var(--sb-electric-text);
+  }
+  .line {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font: var(--sb-type-body);
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .line[data-tone="dim"] {
+    color: var(--sb-soft);
+    font-weight: 400;
+  }
+  .line[data-tone="bad"] {
+    color: var(--sb-bad);
+  }
+  .line[data-tone="warn"] {
+    color: var(--sb-amber);
+  }
+  .line[data-wrap] {
+    display: -webkit-box;
+    font: var(--sb-type-small);
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .text {
+    display: inline;
+  }
+  .text[data-rise] {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: top;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    animation: rise var(--sb-dur-2) var(--sb-ease-out) both;
+  }
+  .em {
+    font-style: normal;
+    color: var(--sb-soft);
+    font-weight: 400;
+  }
+  .pct {
+    flex: none;
+    font: var(--sb-type-mono);
+    color: var(--sb-electric-text);
+  }
+  .bar {
+    position: absolute;
+    left: var(--sb-space-5);
+    right: var(--sb-space-5);
+    bottom: var(--sb-space-1);
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--sb-space-1));
+    }
+  }
+}

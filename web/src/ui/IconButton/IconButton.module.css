@@ -1,0 +1,75 @@
+@layer components {
+  .icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--sb-h-control);
+    height: var(--sb-h-control);
+    padding: 0;
+    border: 0;
+    border-radius: var(--sb-r-pill);
+    background: transparent;
+    color: var(--sb-soft);
+    cursor: pointer;
+    transition:
+      transform var(--sb-dur-1) var(--sb-ease-out),
+      background var(--sb-dur-2) var(--sb-ease-out),
+      color var(--sb-dur-2) var(--sb-ease-out);
+  }
+  .icon[data-size="compact"] {
+    width: var(--sb-h-compact);
+    height: var(--sb-h-compact);
+  }
+  .icon[data-size="touch"] {
+    width: var(--sb-h-touch);
+    height: var(--sb-h-touch);
+  }
+  .icon[data-kind="glass"] {
+    background: var(--sb-glass-button);
+    box-shadow: var(--sb-glass-button-shadow);
+    color: var(--sb-text);
+  }
+  .icon:is(:hover, [data-force="hover"]):not(:disabled) {
+    background: color-mix(in srgb, var(--sb-text) 6%, transparent);
+    color: var(--sb-text);
+  }
+  .icon[data-kind="glass"]:is(:hover, [data-force="hover"]):not(:disabled) {
+    background: var(--sb-glass-button-hover);
+  }
+  .icon:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+  .icon:is(:focus-visible, [data-force="focus"]) {
+    outline: none;
+    box-shadow: var(--sb-focus-ring);
+  }
+  .icon[data-kind="glass"]:disabled {
+    background: color-mix(in srgb, var(--sb-text) 6%, transparent);
+  }
+  .icon:disabled {
+    background: transparent;
+    box-shadow: none;
+    color: var(--sb-disabled);
+    cursor: default;
+  }
+  .icon[data-kind="primary"] {
+    background: var(--sb-primary);
+    box-shadow: var(--sb-primary-shadow);
+    color: var(--sb-on-electric);
+  }
+  .icon[data-kind="primary"]:is(:hover, [data-force="hover"]):not(:disabled) {
+    background: var(--sb-primary-hover);
+    color: var(--sb-on-electric);
+    box-shadow: var(--sb-primary-shadow-active);
+  }
+  .icon[data-kind="primary"]:is(:focus-visible, [data-force="focus"]) {
+    box-shadow:
+      var(--sb-primary-shadow-active),
+      var(--sb-focus-ring);
+  }
+  .icon[data-kind="primary"]:disabled {
+    background: color-mix(in srgb, var(--sb-text) 6%, transparent);
+    box-shadow: none;
+    color: var(--sb-disabled);
+  }
+}

@@ -1,0 +1,107 @@
+@layer pages {
+  .art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    align-self: center;
+    width: 220px;
+    height: 150px;
+    margin: var(--sb-space-4) 0 var(--sb-space-6);
+    border-radius: var(--sb-r-md);
+    background: var(--sb-void);
+    box-shadow:
+      inset 0 0 0 2px var(--sb-line-strong),
+      0 20px 40px -16px var(--sb-scrim);
+  }
+  .art::after {
+    content: "";
+    position: absolute;
+    bottom: -18px;
+    left: 50%;
+    width: 60px;
+    height: 12px;
+    transform: translateX(-50%);
+    border-radius: 0 0 var(--sb-r-xs) var(--sb-r-xs);
+    background: var(--sb-card);
+  }
+  .artCol {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sb-space-1-5);
+  }
+  .tile {
+    display: grid;
+    padding: var(--sb-space-1-5);
+    border-radius: var(--sb-r-xs);
+    background: var(--sb-text);
+  }
+  .mini {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 var(--sb-space-1-5) 0 var(--sb-space-0-5);
+    border-radius: var(--sb-r-pill);
+    background: var(--sb-shell-solid);
+    box-shadow: var(--sb-shell-shadow);
+  }
+  .qr {
+    display: block;
+    width: 70px;
+    height: 70px;
+    shape-rendering: crispEdges;
+  }
+  .qrOn {
+    fill: var(--sb-eye);
+  }
+  .qrOff {
+    fill: var(--sb-text);
+  }
+  .qrCentreTop {
+    stop-color: var(--sb-mark-top);
+  }
+  .qrCentreBottom {
+    stop-color: var(--sb-mark-bottom);
+  }
+  .find {
+    margin-top: auto;
+    padding: 0 var(--sb-space-4);
+    border-radius: var(--sb-r-md);
+    background: var(--sb-card);
+    box-shadow: var(--sb-card-shadow);
+  }
+  .find summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--sb-h-touch);
+    padding: var(--sb-space-2) 0;
+    font: var(--sb-type-body-lg);
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+  }
+  .find summary::-webkit-details-marker {
+    display: none;
+  }
+  .find summary:focus-visible {
+    outline: none;
+    border-radius: var(--sb-r-md);
+    box-shadow: var(--sb-focus-ring);
+  }
+  .find[open] summary svg {
+    transform: rotate(180deg);
+  }
+  .steps {
+    margin: 0;
+    padding: 0 0 var(--sb-space-4) var(--sb-space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-1-5);
+    font: var(--sb-type-body);
+    color: var(--sb-soft);
+  }
+  .code {
+    margin: var(--sb-space-2) 0;
+  }
+}

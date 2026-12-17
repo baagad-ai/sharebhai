@@ -1,0 +1,21 @@
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--sb-void);
+  color: var(--sb-text);
+  font: var(--sb-type-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+#root {
+  min-height: 100dvh;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+button {
+  font-family: var(--sb-font);
+}

@@ -1,0 +1,292 @@
+/* The Island. Liquid glass for the shell and the controls, solid cards for the
+   content, one cyan accent for live state only. Dark only.
+   The window is transparent, so there is no desktop behind the page to blur:
+   the glass is a tint, a lit rim and a soft sheen, kept opaque enough to read
+   over any wallpaper. */
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font-family: var(--sb-font);
+  color: var(--sb-text);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+input {
+  user-select: text;
+}
+.mono {
+  font-family: var(--sb-mono);
+  letter-spacing: 0.04em;
+}
+.err {
+  color: var(--sb-text);
+  font: var(--sb-type-small);
+  text-decoration: underline wavy;
+  text-underline-offset: 3px;
+}
+
+/* ---------- The shell: one shape, a box that holds every state ---------- */
+.shell,
+.shade {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--w);
+  height: var(--h);
+}
+.shell {
+  z-index: 20;
+  overflow: hidden;
+  background: var(--sb-shell);
+  color: var(--sb-text);
+  box-shadow: inset 0 1px 0 var(--sb-rim-top), inset 0 0 0 1px var(--sb-rim-edge);
+  contain: layout paint style;
+}
+
+/* The shadow is its own layer so the morph never repaints a large blur. */
+.shade {
+  z-index: 19;
+  transform-origin: 50% 0;
+  box-shadow: var(--sb-shell-drop);
+  pointer-events: none;
+}
+.shell.morphing {
+  box-shadow: none;
+}
+
+/* The lit rim and a soft sheen, like light on a curved surface. */
+.shell::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 0;
+  height: 40%;
+  border-radius: inherit;
+  background: var(--sb-sheen);
+  opacity: var(--sb-sheen-opacity);
+  pointer-events: none;
+}
+
+/* While the clip morphs, the rim sits on the box edge, not the visible shape. */
+.shell.morphing::after {
+  opacity: 0;
+  transition: none;
+}
+.s-rest {
+  --w: 400px;
+  --h: 48px;
+  border-radius: calc(var(--sb-r-xl) - var(--sb-space-1));
+}
+.s-peek {
+  --w: min(460px, calc(100vw - 24px));
+  --h: 92px;
+  border-radius: var(--sb-r-xl);
+}
+.s-strip {
+  --w: min(1000px, calc(100vw - 24px));
+  --h: 396px;
+  border-radius: calc(var(--sb-r-xl) + var(--sb-space-0-5));
+}
+.s-drop {
+  --w: min(900px, calc(100vw - 24px));
+  --h: 196px;
+  border-radius: calc(var(--sb-r-xl) + var(--sb-space-1));
+}
+.s-pick {
+  --w: min(900px, calc(100vw - 24px));
+  --h: 230px;
+  border-radius: calc(var(--sb-r-xl) + var(--sb-space-1));
+}
+.s-panel {
+  --w: min(1240px, calc(100vw - 24px));
+  --h: min(760px, calc(100vh - 90px));
+  border-radius: var(--sb-r-xl);
+}
+.shell.s-panel {
+  background: var(--sb-shell-solid);
+}
+
+/* Content is laid out at the final size from the first frame; the shell reveals it. */
+.in {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: var(--w);
+  height: var(--h);
+  z-index: 1;
+  animation: in 340ms 120ms both var(--sb-ease-out);
+}
+@keyframes in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* ---------- Controls: liquid glass ---------- */
+.btn {
+  font: var(--sb-type-label);
+  font-weight: 600;
+  height: 30px;
+  padding: 0 calc(var(--sb-space-3) + 1px);
+  border: 0;
+  border-radius: var(--sb-r-pill);
+  background: var(--sb-glass-button);
+  color: var(--sb-text);
+  box-shadow: var(--sb-glass-button-shadow);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 180ms var(--sb-ease-out), filter 140ms ease;
+}
+.btn.solid {
+  background: var(--sb-primary);
+  color: var(--sb-on-electric);
+  box-shadow: var(--sb-primary-shadow);
+}
+.btn:hover {
+  filter: brightness(1.05) saturate(1.1);
+}
+.btn:active {
+  transform: scale(0.96);
+}
+.btn:disabled {
+  filter: none;
+  opacity: 0.45;
+  cursor: default;
+}
+.btn:focus-visible {
+  outline: 2px solid var(--sb-text);
+  outline-offset: 2px;
+}
+
+/* ---------- Pairing rows ---------- */
+.pairs {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--sb-space-4) var(--sb-space-1-5);
+  display: grid;
+  gap: var(--sb-space-1-5);
+}
+.pairs li {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--sb-space-2) + var(--sb-space-0-5));
+  padding: var(--sb-space-1-5) var(--sb-space-2) var(--sb-space-1-5) var(--sb-space-3);
+  border-radius: var(--sb-r-pill);
+  background: var(--sb-card);
+  box-shadow: var(--sb-card-shadow), 0 0 0 1.5px var(--sb-electric-wash);
+  font: var(--sb-type-label);
+}
+.pair-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .shell,
+  .btn {
+    background: var(--sb-raised);
+  }
+  .btn {
+    background: var(--sb-card);
+  }
+  .btn.solid {
+    background: var(--sb-primary);
+  }
+  .shell::after {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell,
+  .in,
+  .btn {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.s-setup {
+  --w: min(580px, calc(100vw - 24px));
+  --h: 470px;
+  border-radius: calc(var(--sb-r-xl) + var(--sb-space-1-5));
+}
+.s-setup.k-fw-explain {
+  --w: min(880px, calc(100vw - 24px));
+  --h: 560px;
+}
+.s-setup.k-fw-public {
+  --w: min(880px, calc(100vw - 24px));
+  --h: 560px;
+}
+.s-setup.k-fw-waiting {
+  --w: min(880px, calc(100vw - 24px));
+  --h: 560px;
+}
+.s-setup.k-fw-allowed {
+  --w: min(880px, calc(100vw - 24px));
+  --h: 560px;
+}
+.s-setup.k-fw-blocked {
+  --w: min(880px, calc(100vw - 24px));
+  --h: 560px;
+}
+.s-setup.k-qr {
+  --w: min(800px, calc(100vw - 24px));
+  --h: 520px;
+}
+.s-setup.k-connected {
+  --w: min(640px, calc(100vw - 24px));
+  --h: 600px;
+}
+.addphone {
+  padding: calc(var(--sb-space-6) + var(--sb-space-1)) calc(var(--sb-space-8) + var(--sb-space-1));
+}
+.addphone h2 {
+  font: var(--sb-type-display);
+  line-height: 1.15;
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  outline: none;
+}
+.addphone p {
+  font: var(--sb-type-body-lg);
+  line-height: 1.55;
+  margin: 0;
+  color: var(--sb-text);
+  max-width: 44ch;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.shell.s-setup,
+.shell.s-peek,
+.shell.s-drop,
+.shell.s-pick {
+  height: auto;
+}
+.shell.s-setup .in,
+.shell.s-peek .in,
+.shell.s-drop .in,
+.shell.s-pick .in {
+  position: relative;
+  height: auto;
+}

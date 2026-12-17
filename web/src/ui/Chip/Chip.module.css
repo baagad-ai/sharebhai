@@ -1,0 +1,43 @@
+@layer components {
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sb-space-1-5);
+    height: calc(var(--sb-h-compact) - var(--sb-space-0-5));
+    padding: 0 var(--sb-space-3);
+    border-radius: var(--sb-r-pill);
+    font: var(--sb-type-label);
+    white-space: nowrap;
+    background: var(--sb-raised);
+    color: var(--sb-soft);
+  }
+  .chip[data-tone="live"] {
+    background: var(--sb-electric-wash);
+    color: var(--sb-electric-text);
+  }
+  .chip[data-tone="ok"] {
+    background: var(--sb-ok-wash);
+    color: var(--sb-ok);
+  }
+  .chip[data-tone="warn"] {
+    background: var(--sb-amber-wash);
+    color: var(--sb-amber);
+  }
+  .chip[data-tone="bad"] {
+    background: var(--sb-bad-wash);
+    color: var(--sb-bad);
+  }
+  .chip[data-tone="away"] {
+    color: var(--sb-faint);
+  }
+  .dot {
+    flex: none;
+    width: calc(var(--sb-space-2) - 1px);
+    height: calc(var(--sb-space-2) - 1px);
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .chip[data-tone="live"] .dot {
+    box-shadow: 0 0 var(--sb-space-2) var(--sb-electric);
+  }
+}

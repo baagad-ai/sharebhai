@@ -1,0 +1,6 @@
+html, body { margin: 0; height: 100%; background: #050507; color: #f2f4f8; font: 16px/1.5 system-ui, sans-serif; }
+main { min-height: 100%; box-sizing: border-box; padding: 32px 24px calc(32px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: center; gap: 16px; max-width: 28rem; margin: 0 auto; }
+h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; }
+p { margin: 0; color: #c4c9d4; }
+button { margin-top: 8px; min-height: 52px; border: 0; border-radius: 26px; background: #f2f4f8; color: #0e1014; font: inherit; font-weight: 600; }
+button:focus-visible { outline: 3px solid #5ccfff; outline-offset: 3px; }

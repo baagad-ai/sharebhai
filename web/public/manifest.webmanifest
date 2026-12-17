@@ -1,0 +1,15 @@
+{
+  "name": "sharebhai",
+  "short_name": "sharebhai",
+  "description": "Send text, links and files between this phone and your PC over your Wi-Fi.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#050507",
+  "background_color": "#050507",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,107 @@
+@layer components {
+  .peek {
+    --lead: 46px;
+    padding: var(--sb-space-4);
+    color: var(--sb-text);
+  }
+  .head {
+    display: flex;
+    gap: var(--sb-space-3);
+    align-items: flex-start;
+  }
+  .kicon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--lead);
+    height: var(--lead);
+    border-radius: var(--sb-r-pill);
+    background: var(--sb-raised);
+    color: var(--sb-electric-text);
+  }
+  .who {
+    display: grid;
+    min-width: 0;
+    gap: var(--sb-space-0-5);
+  }
+  .who b {
+    overflow: hidden;
+    font: var(--sb-type-heading);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .who > span {
+    display: -webkit-box;
+    overflow: hidden;
+    font: var(--sb-type-small);
+    color: var(--sb-soft);
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .code {
+    font: var(--sb-type-mono);
+    color: var(--sb-text);
+  }
+  .body {
+    margin-block: var(--sb-space-3) 0;
+    margin-inline: calc(var(--lead) + var(--sb-space-3)) 0;
+    padding: var(--sb-space-3);
+    overflow: hidden;
+    border-radius: var(--sb-r-md);
+    background: var(--sb-card);
+    box-shadow: var(--sb-card-shadow);
+    color: var(--sb-text);
+    font: var(--sb-type-body);
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+  .clamp {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .body[data-selected] {
+    box-shadow: var(--sb-selected-ring);
+  }
+  .host {
+    display: block;
+    font: var(--sb-type-label);
+  }
+  .rest {
+    display: block;
+    font: var(--sb-type-small);
+    color: var(--sb-electric-text);
+  }
+  .thumb {
+    display: block;
+    margin-block: var(--sb-space-3) 0;
+    margin-inline: calc(var(--lead) + var(--sb-space-3)) 0;
+    border-radius: var(--sb-r-sm);
+    background: var(--sb-card);
+    object-fit: cover;
+  }
+  .progress {
+    margin-block: var(--sb-space-3) 0;
+    margin-inline: calc(var(--lead) + var(--sb-space-3)) 0;
+  }
+  .error {
+    display: flex;
+    gap: var(--sb-space-2);
+    align-items: flex-start;
+    margin-block: var(--sb-space-2) 0;
+    margin-inline: calc(var(--lead) + var(--sb-space-3)) 0;
+    font: var(--sb-type-small);
+    color: var(--sb-bad);
+  }
+  .error svg {
+    flex: none;
+  }
+  .acts {
+    display: flex;
+    gap: var(--sb-space-2);
+    justify-content: flex-end;
+    margin-block: var(--sb-space-3) 0;
+  }
+}
