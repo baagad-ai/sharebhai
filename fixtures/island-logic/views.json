@@ -1,0 +1,3247 @@
+{
+  "cases": [
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "now": 1800000000000,
+          "peek": {
+            "kind": "pair",
+            "requestId": "r1"
+          },
+          "reducedMotion": false,
+          "request": {
+            "code": "4719",
+            "createdAt": 1800000000000,
+            "deviceName": "Pixel 8",
+            "id": "r1"
+          },
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "deny"
+            },
+            "disabled": false,
+            "label": "Deny",
+            "variant": "glass"
+          },
+          {
+            "action": {
+              "kind": "allow"
+            },
+            "disabled": false,
+            "icon": "check",
+            "label": "Allow",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "code": "4719",
+          "kind": "code"
+        },
+        "errors": [],
+        "held": false,
+        "kind": "pair",
+        "label": "A device wants to connect",
+        "lead": {
+          "kind": "bhai",
+          "state": "surprised"
+        },
+        "role": "alertDialog",
+        "sub": "Code 4719. Check it matches the phone.",
+        "title": "Pixel 8 wants to connect"
+      },
+      "fn": "peekView",
+      "name": "pair asks to connect"
+    },
+    {
+      "args": [
+        {
+          "busy": true,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "now": 1800000000000,
+          "peek": {
+            "kind": "pair",
+            "requestId": "r1"
+          },
+          "reducedMotion": false,
+          "request": {
+            "code": "4719",
+            "createdAt": 1800000000000,
+            "deviceName": "Pixel 8",
+            "id": "r1"
+          },
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "deny"
+            },
+            "disabled": true,
+            "label": "Deny",
+            "variant": "glass"
+          },
+          {
+            "action": {
+              "kind": "allow"
+            },
+            "disabled": true,
+            "icon": "check",
+            "label": "Allow",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "code": "4719",
+          "kind": "code"
+        },
+        "errors": [],
+        "held": false,
+        "kind": "pair",
+        "label": "A device wants to connect",
+        "lead": {
+          "kind": "bhai",
+          "state": "surprised"
+        },
+        "role": "alertDialog",
+        "sub": "Code 4719. Check it matches the phone.",
+        "title": "Pixel 8 wants to connect"
+      },
+      "fn": "peekView",
+      "name": "pair while deciding disables both buttons"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "error": "Could not reach the phone.",
+          "held": false,
+          "now": 1800000000000,
+          "peek": {
+            "kind": "pair",
+            "requestId": "r1"
+          },
+          "reducedMotion": false,
+          "request": {
+            "code": "4719",
+            "createdAt": 1800000000000,
+            "deviceName": "Pixel 8",
+            "id": "r1"
+          },
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "deny"
+            },
+            "disabled": false,
+            "label": "Deny",
+            "variant": "glass"
+          },
+          {
+            "action": {
+              "kind": "allow"
+            },
+            "disabled": false,
+            "icon": "check",
+            "label": "Allow",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "code": "4719",
+          "kind": "code"
+        },
+        "errors": [
+          "Could not reach the phone."
+        ],
+        "held": false,
+        "kind": "pair",
+        "label": "A device wants to connect",
+        "lead": {
+          "kind": "bhai",
+          "state": "surprised"
+        },
+        "role": "alertDialog",
+        "sub": "Code 4719. Check it matches the phone.",
+        "title": "Pixel 8 wants to connect"
+      },
+      "fn": "peekView",
+      "name": "pair keeps an error line"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "now": 1800000000000,
+          "peek": {
+            "kind": "pair",
+            "requestId": "r1"
+          },
+          "reducedMotion": false,
+          "request": {
+            "code": "4719",
+            "createdAt": 1800000000000,
+            "deviceName": "Pixel 8",
+            "id": "r1"
+          },
+          "showBhai": false,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "deny"
+            },
+            "disabled": false,
+            "label": "Deny",
+            "variant": "glass"
+          },
+          {
+            "action": {
+              "kind": "allow"
+            },
+            "disabled": false,
+            "icon": "check",
+            "label": "Allow",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "code": "4719",
+          "kind": "code"
+        },
+        "errors": [],
+        "held": false,
+        "kind": "pair",
+        "label": "A device wants to connect",
+        "lead": {
+          "kind": "icon",
+          "name": "phone"
+        },
+        "role": "alertDialog",
+        "sub": "Code 4719. Check it matches the phone.",
+        "title": "Pixel 8 wants to connect"
+      },
+      "fn": "peekView",
+      "name": "pair with Bhai off shows a phone icon"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "now": 1800000000000,
+          "peek": {
+            "kind": "pair",
+            "requestId": "r1"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": null,
+      "fn": "peekView",
+      "name": "pair with no request has no peek"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "item": {
+            "createdAt": 1799999760000,
+            "direction": "phone->pc",
+            "fromDevice": "Pixel 8",
+            "id": 2,
+            "kind": "text",
+            "text": "Meet at the east gate at 6. Gate code 4471."
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 2,
+            "kind": "item"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": true
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "copy"
+            },
+            "disabled": false,
+            "icon": "copy",
+            "label": "Copy",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "kind": "text",
+          "text": "Meet at the east gate at 6. Gate code 4471."
+        },
+        "errors": [],
+        "held": false,
+        "kind": "item",
+        "lead": {
+          "kind": "bhai",
+          "state": "glance"
+        },
+        "role": "status",
+        "sub": "On your clipboard too",
+        "title": "Text from Pixel 8"
+      },
+      "fn": "peekView",
+      "name": "text on the clipboard"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "item": {
+            "createdAt": 1799999760000,
+            "direction": "phone->pc",
+            "fromDevice": "Pixel 8",
+            "id": 2,
+            "kind": "text",
+            "text": "Meet at the east gate at 6. Gate code 4471."
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 2,
+            "kind": "item"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "copy"
+            },
+            "disabled": false,
+            "icon": "copy",
+            "label": "Copy",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "kind": "text",
+          "text": "Meet at the east gate at 6. Gate code 4471."
+        },
+        "errors": [],
+        "held": false,
+        "kind": "item",
+        "lead": {
+          "kind": "bhai",
+          "state": "glance"
+        },
+        "role": "status",
+        "sub": "4 min ago",
+        "title": "Text from Pixel 8"
+      },
+      "fn": "peekView",
+      "name": "text not on the clipboard says its age"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "done",
+          "energy": "lively",
+          "held": false,
+          "item": {
+            "createdAt": 1799999760000,
+            "direction": "phone->pc",
+            "fromDevice": "Pixel 8",
+            "id": 2,
+            "kind": "text",
+            "text": "Meet at the east gate at 6. Gate code 4471."
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 2,
+            "kind": "item"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": true
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "copy"
+            },
+            "disabled": false,
+            "label": "Copied",
+            "variant": "done"
+          }
+        ],
+        "body": {
+          "kind": "text",
+          "text": "Meet at the east gate at 6. Gate code 4471."
+        },
+        "errors": [],
+        "held": false,
+        "kind": "copied",
+        "lead": {
+          "kind": "bhai",
+          "state": "happy"
+        },
+        "role": "status",
+        "sub": "On your clipboard too",
+        "title": "Text from Pixel 8"
+      },
+      "fn": "peekView",
+      "name": "text copied"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "failed",
+          "energy": "lively",
+          "held": false,
+          "item": {
+            "createdAt": 1799999760000,
+            "direction": "phone->pc",
+            "fromDevice": "Pixel 8",
+            "id": 2,
+            "kind": "text",
+            "text": "Meet at the east gate at 6. Gate code 4471."
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 2,
+            "kind": "item"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "copy"
+            },
+            "disabled": false,
+            "icon": "copy",
+            "label": "Copy",
+            "variant": "glass"
+          }
+        ],
+        "body": {
+          "kind": "text",
+          "text": "Meet at the east gate at 6. Gate code 4471."
+        },
+        "errors": [
+          "Could not copy. Select the text and press Ctrl+C."
+        ],
+        "held": false,
+        "kind": "blocked",
+        "lead": {
+          "kind": "bhai",
+          "state": "worried"
+        },
+        "role": "status",
+        "sub": "4 min ago",
+        "title": "Text from Pixel 8"
+      },
+      "fn": "peekView",
+      "name": "text copy blocked"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "failed",
+          "energy": "lively",
+          "error": "Nothing to open.",
+          "held": false,
+          "item": {
+            "createdAt": 1799999760000,
+            "direction": "phone->pc",
+            "fromDevice": "Pixel 8",
+            "id": 2,
+            "kind": "text",
+            "text": "Meet at the east gate at 6. Gate code 4471."
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 2,
+            "kind": "item"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "copy"
+            },
+            "disabled": false,
+            "icon": "copy",
+            "label": "Copy",
+            "variant": "glass"
+          }
+        ],
+        "body": {
+          "kind": "text",
+          "text": "Meet at the east gate at 6. Gate code 4471."
+        },
+        "errors": [
+          "Could not copy. Select the text and press Ctrl+C.",
+          "Nothing to open."
+        ],
+        "held": false,
+        "kind": "blocked",
+        "lead": {
+          "kind": "bhai",
+          "state": "worried"
+        },
+        "role": "status",
+        "sub": "4 min ago",
+        "title": "Text from Pixel 8"
+      },
+      "fn": "peekView",
+      "name": "text copy blocked also keeps an open error"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "item": {
+            "createdAt": 1799999997000,
+            "direction": "phone->pc",
+            "fromDevice": "iPhone",
+            "id": 3,
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2-travel-reel"
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 3,
+            "kind": "item"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "copy"
+            },
+            "disabled": false,
+            "icon": "copy",
+            "label": "Copy",
+            "variant": "glass"
+          },
+          {
+            "action": {
+              "kind": "open"
+            },
+            "disabled": false,
+            "icon": "open",
+            "label": "Open",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "host": "instagram.com",
+          "kind": "link",
+          "rest": "/p/C9xQ2-travel-reel"
+        },
+        "errors": [],
+        "held": false,
+        "kind": "item",
+        "lead": {
+          "kind": "bhai",
+          "state": "glance"
+        },
+        "role": "status",
+        "sub": "now",
+        "title": "Link from iPhone"
+      },
+      "fn": "peekView",
+      "name": "a link offers Copy and Open"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "item": {
+            "createdAt": 1799999760000,
+            "direction": "phone->pc",
+            "fromDevice": "Pixel 8",
+            "id": 2,
+            "kind": "text",
+            "text": "https://example.com"
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 2,
+            "kind": "item"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "copy"
+            },
+            "disabled": false,
+            "icon": "copy",
+            "label": "Copy",
+            "variant": "glass"
+          },
+          {
+            "action": {
+              "kind": "open"
+            },
+            "disabled": false,
+            "icon": "open",
+            "label": "Open",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "host": "example.com",
+          "kind": "link",
+          "rest": ""
+        },
+        "errors": [],
+        "held": false,
+        "kind": "item",
+        "lead": {
+          "kind": "bhai",
+          "state": "glance"
+        },
+        "role": "status",
+        "sub": "4 min ago",
+        "title": "Link from Pixel 8"
+      },
+      "fn": "peekView",
+      "name": "a link without a path"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "done",
+          "energy": "lively",
+          "held": false,
+          "item": {
+            "createdAt": 1799999760000,
+            "direction": "phone->pc",
+            "fromDevice": "Pixel 8",
+            "id": 2,
+            "kind": "text",
+            "text": "https://example.com/a"
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 2,
+            "kind": "item"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "copy"
+            },
+            "disabled": false,
+            "label": "Copied",
+            "variant": "done"
+          },
+          {
+            "action": {
+              "kind": "open"
+            },
+            "disabled": false,
+            "icon": "open",
+            "label": "Open",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "host": "example.com",
+          "kind": "link",
+          "rest": "/a"
+        },
+        "errors": [],
+        "held": false,
+        "kind": "copied",
+        "lead": {
+          "kind": "bhai",
+          "state": "happy"
+        },
+        "role": "status",
+        "sub": "4 min ago",
+        "title": "Link from Pixel 8"
+      },
+      "fn": "peekView",
+      "name": "a link copied"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "failed",
+          "energy": "lively",
+          "held": false,
+          "item": {
+            "createdAt": 1799999760000,
+            "direction": "phone->pc",
+            "fromDevice": "Pixel 8",
+            "id": 2,
+            "kind": "text",
+            "text": "https://example.com/a"
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 2,
+            "kind": "item"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "copy"
+            },
+            "disabled": false,
+            "icon": "copy",
+            "label": "Copy",
+            "variant": "glass"
+          },
+          {
+            "action": {
+              "kind": "open"
+            },
+            "disabled": false,
+            "icon": "open",
+            "label": "Open",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "host": "example.com",
+          "kind": "link",
+          "rest": "/a"
+        },
+        "errors": [
+          "Could not copy. Select the text and press Ctrl+C."
+        ],
+        "held": false,
+        "kind": "blocked",
+        "lead": {
+          "kind": "bhai",
+          "state": "worried"
+        },
+        "role": "status",
+        "sub": "4 min ago",
+        "title": "Link from Pixel 8"
+      },
+      "fn": "peekView",
+      "name": "a link copy blocked"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "item": {
+            "createdAt": 1799999760000,
+            "direction": "phone->pc",
+            "fromDevice": "Pixel 8 Pro of a person with a very long name",
+            "id": 2,
+            "kind": "text",
+            "text": "Flight BA 142 lands at 18:05, terminal 5. Flight BA 142 lands at 18:05, terminal 5. Flight BA 142 lands at 18:05, terminal 5. Flight BA 142 lands at 18:05, terminal 5. "
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 2,
+            "kind": "item"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": true
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "copy"
+            },
+            "disabled": false,
+            "icon": "copy",
+            "label": "Copy",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "kind": "text",
+          "text": "Flight BA 142 lands at 18:05, terminal 5. Flight BA 142 lands at 18:05, terminal 5. Flight BA 142 lands at 18:05, terminal 5. Flight BA 142 lands at 18:05, terminal 5. "
+        },
+        "errors": [],
+        "held": false,
+        "kind": "item",
+        "lead": {
+          "kind": "bhai",
+          "state": "glance"
+        },
+        "role": "status",
+        "sub": "On your clipboard too",
+        "title": "Text from Pixel 8 Pro of a person with a very long name"
+      },
+      "fn": "peekView",
+      "name": "long text"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "item": {
+            "createdAt": 1799999760000,
+            "direction": "phone->pc",
+            "id": 2,
+            "kind": "text",
+            "text": "Meet at the east gate at 6. Gate code 4471."
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 2,
+            "kind": "item"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "copy"
+            },
+            "disabled": false,
+            "icon": "copy",
+            "label": "Copy",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "kind": "text",
+          "text": "Meet at the east gate at 6. Gate code 4471."
+        },
+        "errors": [],
+        "held": false,
+        "kind": "item",
+        "lead": {
+          "kind": "bhai",
+          "state": "glance"
+        },
+        "role": "status",
+        "sub": "4 min ago",
+        "title": "Text from a phone"
+      },
+      "fn": "peekView",
+      "name": "an unnamed phone"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "item": {
+            "createdAt": 1799999997000,
+            "direction": "phone->pc",
+            "file": {
+              "mime": "image/jpeg",
+              "name": "beach.jpg",
+              "size": 4200000,
+              "state": "done",
+              "thumb": true
+            },
+            "fromDevice": "iPhone",
+            "id": 4,
+            "kind": "file",
+            "text": "beach.jpg"
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 4,
+            "kind": "item"
+          },
+          "receiveDir": "C:\\Users\\Sam\\Downloads",
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "showInFolder"
+            },
+            "disabled": false,
+            "icon": "folder",
+            "label": "Show in folder",
+            "variant": "glass"
+          },
+          {
+            "action": {
+              "itemId": 4,
+              "kind": "view"
+            },
+            "disabled": false,
+            "icon": "eye",
+            "label": "View",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "itemId": 4,
+          "kind": "thumb"
+        },
+        "errors": [],
+        "fullTitle": "beach.jpg",
+        "held": false,
+        "kind": "item",
+        "lead": {
+          "kind": "bhai",
+          "state": "happy"
+        },
+        "role": "status",
+        "sub": "From iPhone · 4.2 MB · saved to Downloads",
+        "title": "beach.jpg"
+      },
+      "fn": "peekView",
+      "name": "a file with a thumbnail and a folder"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "item": {
+            "createdAt": 1799999997000,
+            "direction": "phone->pc",
+            "file": {
+              "mime": "text/plain",
+              "name": "notes.txt",
+              "size": 2048,
+              "state": "done",
+              "thumb": false
+            },
+            "fromDevice": "iPhone",
+            "id": 4,
+            "kind": "file",
+            "text": "notes.txt"
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 4,
+            "kind": "item"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "showInFolder"
+            },
+            "disabled": false,
+            "icon": "folder",
+            "label": "Show in folder",
+            "variant": "glass"
+          },
+          {
+            "action": {
+              "itemId": 4,
+              "kind": "view"
+            },
+            "disabled": false,
+            "icon": "eye",
+            "label": "View",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "kind": "none"
+        },
+        "errors": [],
+        "fullTitle": "notes.txt",
+        "held": false,
+        "kind": "item",
+        "lead": {
+          "kind": "bhai",
+          "state": "happy"
+        },
+        "role": "status",
+        "sub": "From iPhone · 2.0 KB",
+        "title": "notes.txt"
+      },
+      "fn": "peekView",
+      "name": "a file without a folder"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "item": {
+            "createdAt": 1799999997000,
+            "direction": "phone->pc",
+            "file": {
+              "mime": "image/jpeg",
+              "name": "Screenshot_2026-12-11_at_17.41.22_final_final_v3_really_long_name_for_the_overlap_check.jpg",
+              "size": 4200000,
+              "state": "done",
+              "thumb": true
+            },
+            "fromDevice": "iPhone",
+            "id": 7,
+            "kind": "file",
+            "text": "Screenshot_2026-12-11_at_17.41.22_final_final_v3_really_long_name_for_the_overlap_check.jpg"
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 7,
+            "kind": "item"
+          },
+          "receiveDir": "D:\\Shared\\Phone files",
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "showInFolder"
+            },
+            "disabled": false,
+            "icon": "folder",
+            "label": "Show in folder",
+            "variant": "glass"
+          },
+          {
+            "action": {
+              "itemId": 7,
+              "kind": "view"
+            },
+            "disabled": false,
+            "icon": "eye",
+            "label": "View",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "itemId": 7,
+          "kind": "thumb"
+        },
+        "errors": [],
+        "fullTitle": "Screenshot_2026-12-11_at_17.41.22_final_final_v3_really_long_name_for_the_overlap_check.jpg",
+        "held": false,
+        "kind": "item",
+        "lead": {
+          "kind": "bhai",
+          "state": "happy"
+        },
+        "role": "status",
+        "sub": "From iPhone · 4.2 MB · saved to Shared\\Phone files",
+        "title": "Screenshot_2026-12-11_a…_check.jpg"
+      },
+      "fn": "peekView",
+      "name": "a file with a long name"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "item": {
+            "createdAt": 1799999997000,
+            "direction": "phone->pc",
+            "file": {
+              "mime": "application/pdf",
+              "name": "a.pdf",
+              "size": 999,
+              "state": "done",
+              "thumb": false
+            },
+            "fromDevice": "iPhone",
+            "id": 4,
+            "kind": "file",
+            "text": "a.pdf"
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 4,
+            "kind": "item"
+          },
+          "receiveDir": "C:\\Users\\Sam",
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "showInFolder"
+            },
+            "disabled": false,
+            "icon": "folder",
+            "label": "Show in folder",
+            "variant": "glass"
+          },
+          {
+            "action": {
+              "itemId": 4,
+              "kind": "view"
+            },
+            "disabled": false,
+            "icon": "eye",
+            "label": "View",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "kind": "none"
+        },
+        "errors": [],
+        "fullTitle": "a.pdf",
+        "held": false,
+        "kind": "item",
+        "lead": {
+          "kind": "bhai",
+          "state": "happy"
+        },
+        "role": "status",
+        "sub": "From iPhone · 999 B · saved to your user folder",
+        "title": "a.pdf"
+      },
+      "fn": "peekView",
+      "name": "a file in the user folder"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 2,
+            "kind": "item"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": null,
+      "fn": "peekView",
+      "name": "a missing item has no peek"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "now": 1800000000000,
+          "peek": {
+            "id": 1,
+            "kind": "notice",
+            "text": "Sending report.pdf to Pixel 8"
+          },
+          "reducedMotion": false,
+          "sending": {
+            "deviceId": "d1",
+            "direction": "pc->phone",
+            "done": 2100000,
+            "id": 9,
+            "name": "report.pdf",
+            "size": 5000000,
+            "state": "sending"
+          },
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "cancelTransfer",
+              "transferId": 9
+            },
+            "disabled": false,
+            "label": "Cancel",
+            "variant": "quiet"
+          }
+        ],
+        "body": {
+          "kind": "progress",
+          "label": "Sending report.pdf",
+          "value": 42.0
+        },
+        "errors": [],
+        "held": false,
+        "kind": "sending",
+        "lead": {
+          "kind": "bhai",
+          "state": "busy"
+        },
+        "role": "status",
+        "sub": "2.1 of 5.0 MB",
+        "title": "Sending report.pdf to Pixel 8"
+      },
+      "fn": "peekView",
+      "name": "sending shows progress and Cancel"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "now": 1800000000000,
+          "peek": {
+            "id": 1,
+            "kind": "notice",
+            "text": "Sending report.pdf to Pixel 8"
+          },
+          "reducedMotion": false,
+          "sending": {
+            "deviceId": "d1",
+            "direction": "pc->phone",
+            "done": 2500000,
+            "id": 9,
+            "name": "report.pdf",
+            "size": 5000000,
+            "state": "sending"
+          },
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "cancelTransfer",
+              "transferId": 9
+            },
+            "disabled": false,
+            "label": "Cancel",
+            "variant": "quiet"
+          }
+        ],
+        "body": {
+          "kind": "progress",
+          "label": "Sending report.pdf",
+          "value": 50.0
+        },
+        "errors": [],
+        "held": false,
+        "kind": "sending",
+        "lead": {
+          "kind": "bhai",
+          "state": "busy"
+        },
+        "role": "status",
+        "sub": "2.5 of 5.0 MB",
+        "title": "Sending report.pdf to Pixel 8"
+      },
+      "fn": "peekView",
+      "name": "sending at half"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "now": 1800000000000,
+          "peek": {
+            "id": 1,
+            "kind": "notice",
+            "text": "Sending report.pdf to Pixel 8"
+          },
+          "reducedMotion": false,
+          "sending": {
+            "deviceId": "d1",
+            "direction": "pc->phone",
+            "done": 0,
+            "id": 9,
+            "name": "report.pdf",
+            "size": 0,
+            "state": "sending"
+          },
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "cancelTransfer",
+              "transferId": 9
+            },
+            "disabled": false,
+            "label": "Cancel",
+            "variant": "quiet"
+          }
+        ],
+        "body": {
+          "kind": "progress",
+          "label": "Sending report.pdf",
+          "value": 0.0
+        },
+        "errors": [],
+        "held": false,
+        "kind": "sending",
+        "lead": {
+          "kind": "bhai",
+          "state": "busy"
+        },
+        "role": "status",
+        "sub": "0 of 0 B",
+        "title": "Sending report.pdf to Pixel 8"
+      },
+      "fn": "peekView",
+      "name": "sending an empty file"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "now": 1800000000000,
+          "peek": {
+            "id": 1,
+            "kind": "notice",
+            "text": "Sending report.pdf to Pixel 8"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [],
+        "body": {
+          "kind": "none"
+        },
+        "errors": [],
+        "held": false,
+        "kind": "sending",
+        "lead": {
+          "kind": "bhai",
+          "state": "busy"
+        },
+        "role": "status",
+        "title": "Sending report.pdf to Pixel 8"
+      },
+      "fn": "peekView",
+      "name": "sending without a transfer shows only the line"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "error": "Could not cancel.",
+          "held": false,
+          "now": 1800000000000,
+          "peek": {
+            "id": 1,
+            "kind": "notice",
+            "text": "Sending report.pdf to Pixel 8"
+          },
+          "reducedMotion": false,
+          "sending": {
+            "deviceId": "d1",
+            "direction": "pc->phone",
+            "done": 2100000,
+            "id": 9,
+            "name": "report.pdf",
+            "size": 5000000,
+            "state": "sending"
+          },
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "cancelTransfer",
+              "transferId": 9
+            },
+            "disabled": false,
+            "label": "Cancel",
+            "variant": "quiet"
+          }
+        ],
+        "body": {
+          "kind": "progress",
+          "label": "Sending report.pdf",
+          "value": 42.0
+        },
+        "errors": [
+          "Could not cancel."
+        ],
+        "held": false,
+        "kind": "sending",
+        "lead": {
+          "kind": "bhai",
+          "state": "busy"
+        },
+        "role": "status",
+        "sub": "2.1 of 5.0 MB",
+        "title": "Sending report.pdf to Pixel 8"
+      },
+      "fn": "peekView",
+      "name": "sending with a cancel error"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "now": 1800000000000,
+          "peek": {
+            "id": 1,
+            "kind": "notice",
+            "text": "Kept report.pdf on the shelf"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [],
+        "body": {
+          "kind": "none"
+        },
+        "errors": [],
+        "held": false,
+        "kind": "notice",
+        "lead": {
+          "kind": "bhai",
+          "state": "happy"
+        },
+        "role": "status",
+        "title": "Kept report.pdf on the shelf"
+      },
+      "fn": "peekView",
+      "name": "kept on the shelf"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "now": 1800000000000,
+          "peek": {
+            "id": 1,
+            "kind": "notice",
+            "text": "Drop onto a device or Keep on shelf"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [],
+        "body": {
+          "kind": "none"
+        },
+        "errors": [],
+        "held": false,
+        "kind": "missed",
+        "lead": {
+          "kind": "bhai",
+          "state": "glance"
+        },
+        "role": "status",
+        "sub": "The file was let go outside the targets.",
+        "title": "Drop onto a device or Keep on shelf"
+      },
+      "fn": "peekView",
+      "name": "dropped outside the targets"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "now": 1800000000000,
+          "peek": {
+            "id": 1,
+            "kind": "notice",
+            "text": "Folders are skipped. Only files can be sent."
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [],
+        "body": {
+          "kind": "none"
+        },
+        "errors": [],
+        "held": false,
+        "kind": "folder",
+        "lead": {
+          "kind": "bhai",
+          "state": "worried"
+        },
+        "role": "status",
+        "title": "Folders are skipped. Only files can be sent."
+      },
+      "fn": "peekView",
+      "name": "folders are skipped"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "now": 1800000000000,
+          "peek": {
+            "id": 1,
+            "kind": "notice",
+            "text": "Could not send report.pdf"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [],
+        "body": {
+          "kind": "none"
+        },
+        "errors": [],
+        "held": false,
+        "kind": "notice",
+        "lead": {
+          "kind": "bhai",
+          "state": "worried"
+        },
+        "role": "status",
+        "title": "Could not send report.pdf"
+      },
+      "fn": "peekView",
+      "name": "any other notice worries"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": false,
+          "now": 1800000000000,
+          "peek": {
+            "id": 1,
+            "kind": "notice",
+            "text": "Could not send report.pdf"
+          },
+          "reducedMotion": false,
+          "showBhai": false,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [],
+        "body": {
+          "kind": "none"
+        },
+        "errors": [],
+        "held": false,
+        "kind": "notice",
+        "lead": {
+          "kind": "icon",
+          "name": "alert"
+        },
+        "role": "status",
+        "title": "Could not send report.pdf"
+      },
+      "fn": "peekView",
+      "name": "a notice with Bhai off"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "calm",
+          "held": false,
+          "item": {
+            "createdAt": 1799999760000,
+            "direction": "phone->pc",
+            "fromDevice": "Pixel 8",
+            "id": 2,
+            "kind": "text",
+            "text": "Meet at the east gate at 6. Gate code 4471."
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 2,
+            "kind": "item"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "copy"
+            },
+            "disabled": false,
+            "icon": "copy",
+            "label": "Copy",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "kind": "text",
+          "text": "Meet at the east gate at 6. Gate code 4471."
+        },
+        "errors": [],
+        "held": false,
+        "kind": "item",
+        "lead": {
+          "kind": "bhai",
+          "state": "rest"
+        },
+        "role": "status",
+        "sub": "4 min ago",
+        "title": "Text from Pixel 8"
+      },
+      "fn": "peekView",
+      "name": "calm energy turns the glance into rest"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "still",
+          "held": false,
+          "item": {
+            "createdAt": 1799999997000,
+            "direction": "phone->pc",
+            "file": {
+              "mime": "image/jpeg",
+              "name": "beach.jpg",
+              "size": 4200000,
+              "state": "done",
+              "thumb": true
+            },
+            "fromDevice": "iPhone",
+            "id": 4,
+            "kind": "file",
+            "text": "beach.jpg"
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 4,
+            "kind": "item"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "showInFolder"
+            },
+            "disabled": false,
+            "icon": "folder",
+            "label": "Show in folder",
+            "variant": "glass"
+          },
+          {
+            "action": {
+              "itemId": 4,
+              "kind": "view"
+            },
+            "disabled": false,
+            "icon": "eye",
+            "label": "View",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "itemId": 4,
+          "kind": "thumb"
+        },
+        "errors": [],
+        "fullTitle": "beach.jpg",
+        "held": false,
+        "kind": "item",
+        "lead": {
+          "kind": "bhai",
+          "state": "happy"
+        },
+        "role": "status",
+        "sub": "From iPhone · 4.2 MB",
+        "title": "beach.jpg"
+      },
+      "fn": "peekView",
+      "name": "still energy keeps happy still"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "done",
+          "energy": "lively",
+          "held": false,
+          "item": {
+            "createdAt": 1799999760000,
+            "direction": "phone->pc",
+            "fromDevice": "Pixel 8",
+            "id": 2,
+            "kind": "text",
+            "text": "Meet at the east gate at 6. Gate code 4471."
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 2,
+            "kind": "item"
+          },
+          "reducedMotion": true,
+          "showBhai": true,
+          "toClipboard": true
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "copy"
+            },
+            "disabled": false,
+            "label": "Copied",
+            "variant": "done"
+          }
+        ],
+        "body": {
+          "kind": "text",
+          "text": "Meet at the east gate at 6. Gate code 4471."
+        },
+        "errors": [],
+        "held": false,
+        "kind": "copied",
+        "lead": {
+          "kind": "bhai",
+          "state": "happy"
+        },
+        "role": "status",
+        "sub": "On your clipboard too",
+        "title": "Text from Pixel 8"
+      },
+      "fn": "peekView",
+      "name": "reduced motion acts like still"
+    },
+    {
+      "args": [
+        {
+          "busy": false,
+          "copy": "idle",
+          "energy": "lively",
+          "held": true,
+          "item": {
+            "createdAt": 1799999760000,
+            "direction": "phone->pc",
+            "fromDevice": "Pixel 8",
+            "id": 2,
+            "kind": "text",
+            "text": "Meet at the east gate at 6. Gate code 4471."
+          },
+          "now": 1800000000000,
+          "peek": {
+            "itemId": 2,
+            "kind": "item"
+          },
+          "reducedMotion": false,
+          "showBhai": true,
+          "toClipboard": false
+        }
+      ],
+      "expected": {
+        "actions": [
+          {
+            "action": {
+              "kind": "copy"
+            },
+            "disabled": false,
+            "icon": "copy",
+            "label": "Copy",
+            "variant": "primary"
+          }
+        ],
+        "body": {
+          "kind": "text",
+          "text": "Meet at the east gate at 6. Gate code 4471."
+        },
+        "errors": [],
+        "held": true,
+        "kind": "item",
+        "lead": {
+          "kind": "bhai",
+          "state": "glance"
+        },
+        "role": "status",
+        "sub": "4 min ago",
+        "title": "Text from Pixel 8"
+      },
+      "fn": "peekView",
+      "name": "a held peek says so"
+    },
+    {
+      "args": [
+        [],
+        null,
+        null,
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "face": "glance",
+        "hint": "Esc cancels",
+        "targets": [
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ],
+        "title": "Drop to send"
+      },
+      "fn": "dropView",
+      "name": "drop with no phone"
+    },
+    {
+      "args": [
+        [
+          {
+            "connected": true,
+            "connectedAt": 1,
+            "id": "d1",
+            "name": "Pixel 8",
+            "secure": false
+          },
+          {
+            "connected": false,
+            "connectedAt": 1,
+            "id": "d2",
+            "name": "iPhone",
+            "secure": false
+          }
+        ],
+        "d1",
+        {
+          "more": 2,
+          "name": "report.pdf"
+        },
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "chip": {
+          "more": 2,
+          "name": "report.pdf"
+        },
+        "face": "glance",
+        "hint": "Esc cancels",
+        "hot": "d1",
+        "targets": [
+          {
+            "icon": "phones",
+            "id": "all",
+            "sub": "2 phones",
+            "title": "All phones",
+            "tone": "default"
+          },
+          {
+            "icon": "phone",
+            "id": "d1",
+            "sub": "Ready",
+            "title": "Pixel 8",
+            "tone": "default"
+          },
+          {
+            "icon": "phone",
+            "id": "d2",
+            "sub": "Waits until it opens sharebhai",
+            "title": "iPhone",
+            "tone": "away"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ],
+        "title": "Drop to send"
+      },
+      "fn": "dropView",
+      "name": "drop with two phones, one hot, with files"
+    },
+    {
+      "args": [
+        [
+          {
+            "connected": false,
+            "connectedAt": 1,
+            "id": "d2",
+            "name": "iPhone",
+            "secure": false
+          }
+        ],
+        "d2",
+        {
+          "more": 0,
+          "name": "report.pdf"
+        },
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "chip": {
+          "more": 0,
+          "name": "report.pdf"
+        },
+        "face": "glance",
+        "hint": "Esc cancels",
+        "hot": "d2",
+        "targets": [
+          {
+            "icon": "phone",
+            "id": "d2",
+            "sub": "Waits until it opens sharebhai",
+            "title": "iPhone",
+            "tone": "away"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ],
+        "title": "Drop to send"
+      },
+      "fn": "dropView",
+      "name": "drop with one away phone"
+    },
+    {
+      "args": [
+        [
+          {
+            "connected": true,
+            "connectedAt": 1,
+            "id": "d1",
+            "name": "Pixel 8",
+            "secure": false
+          }
+        ],
+        null,
+        {
+          "more": 2.7,
+          "name": "a.pdf"
+        },
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "chip": {
+          "more": 2,
+          "name": "a.pdf"
+        },
+        "face": "glance",
+        "hint": "Esc cancels",
+        "targets": [
+          {
+            "icon": "phone",
+            "id": "d1",
+            "sub": "Ready",
+            "title": "Pixel 8",
+            "tone": "default"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ],
+        "title": "Drop to send"
+      },
+      "fn": "dropView",
+      "name": "drop floors a fractional extra count"
+    },
+    {
+      "args": [
+        [
+          {
+            "connected": true,
+            "connectedAt": 1,
+            "id": "d1",
+            "name": "Pixel 8",
+            "secure": false
+          }
+        ],
+        null,
+        {
+          "more": -3,
+          "name": "a.pdf"
+        },
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "chip": {
+          "more": 0,
+          "name": "a.pdf"
+        },
+        "face": "glance",
+        "hint": "Esc cancels",
+        "targets": [
+          {
+            "icon": "phone",
+            "id": "d1",
+            "sub": "Ready",
+            "title": "Pixel 8",
+            "tone": "default"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ],
+        "title": "Drop to send"
+      },
+      "fn": "dropView",
+      "name": "drop ignores a negative extra count"
+    },
+    {
+      "args": [
+        [
+          {
+            "connected": true,
+            "connectedAt": 1,
+            "id": "d1",
+            "name": "Pixel 8",
+            "secure": false
+          }
+        ],
+        null,
+        {
+          "more": 2,
+          "name": ""
+        },
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "face": "glance",
+        "hint": "Esc cancels",
+        "targets": [
+          {
+            "icon": "phone",
+            "id": "d1",
+            "sub": "Ready",
+            "title": "Pixel 8",
+            "tone": "default"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ],
+        "title": "Drop to send"
+      },
+      "fn": "dropView",
+      "name": "drop ignores an empty file name"
+    },
+    {
+      "args": [
+        [
+          {
+            "connected": true,
+            "connectedAt": 1,
+            "id": "d1",
+            "name": "Pixel 8",
+            "secure": false
+          }
+        ],
+        null,
+        null,
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": false
+        }
+      ],
+      "expected": {
+        "hint": "Esc cancels",
+        "targets": [
+          {
+            "icon": "phone",
+            "id": "d1",
+            "sub": "Ready",
+            "title": "Pixel 8",
+            "tone": "default"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ],
+        "title": "Drop to send"
+      },
+      "fn": "dropView",
+      "name": "drop with Bhai off has no face"
+    },
+    {
+      "args": [
+        [
+          {
+            "connected": true,
+            "connectedAt": 1,
+            "id": "d1",
+            "name": "Pixel 8",
+            "secure": false
+          }
+        ],
+        null,
+        null,
+        {
+          "energy": "calm",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "face": "rest",
+        "hint": "Esc cancels",
+        "targets": [
+          {
+            "icon": "phone",
+            "id": "d1",
+            "sub": "Ready",
+            "title": "Pixel 8",
+            "tone": "default"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ],
+        "title": "Drop to send"
+      },
+      "fn": "dropView",
+      "name": "drop with calm energy rests"
+    },
+    {
+      "args": [
+        {
+          "count": 3,
+          "folders": 1,
+          "name": "report.pdf"
+        },
+        [
+          {
+            "connected": true,
+            "connectedAt": 1,
+            "id": "d1",
+            "name": "Pixel 8",
+            "secure": false
+          },
+          {
+            "connected": false,
+            "connectedAt": 1,
+            "id": "d2",
+            "name": "iPhone",
+            "secure": false
+          }
+        ],
+        null,
+        false,
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "busy": false,
+        "cancel": {
+          "action": {
+            "kind": "cancelPick"
+          },
+          "disabled": false,
+          "label": "Cancel · Esc",
+          "variant": "quiet"
+        },
+        "errors": [],
+        "face": "glance",
+        "heading": "Send 3 files to",
+        "hint": "Arrow keys move · Enter sends",
+        "hot": "d1",
+        "shownHeading": "Send 3 files to",
+        "skipped": "1 folder skipped. Only files can be sent.",
+        "targets": [
+          {
+            "icon": "phones",
+            "id": "all",
+            "sub": "2 phones",
+            "title": "All phones",
+            "tone": "default"
+          },
+          {
+            "icon": "phone",
+            "id": "d1",
+            "sub": "Ready",
+            "title": "Pixel 8",
+            "tone": "default"
+          },
+          {
+            "icon": "phone",
+            "id": "d2",
+            "sub": "Waits until it opens sharebhai",
+            "title": "iPhone",
+            "tone": "away"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ]
+      },
+      "fn": "pickView",
+      "name": "pick three files with a skipped folder"
+    },
+    {
+      "args": [
+        {
+          "count": 2,
+          "folders": 2,
+          "name": "x"
+        },
+        [
+          {
+            "connected": true,
+            "connectedAt": 1,
+            "id": "d1",
+            "name": "Pixel 8",
+            "secure": false
+          }
+        ],
+        null,
+        false,
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "busy": false,
+        "cancel": {
+          "action": {
+            "kind": "cancelPick"
+          },
+          "disabled": false,
+          "label": "Cancel · Esc",
+          "variant": "quiet"
+        },
+        "errors": [],
+        "face": "glance",
+        "heading": "Send 2 files to",
+        "hint": "Arrow keys move · Enter sends",
+        "hot": "d1",
+        "shownHeading": "Send 2 files to",
+        "skipped": "2 folders skipped. Only files can be sent.",
+        "targets": [
+          {
+            "icon": "phone",
+            "id": "d1",
+            "sub": "Ready",
+            "title": "Pixel 8",
+            "tone": "default"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ]
+      },
+      "fn": "pickView",
+      "name": "pick two folders skipped"
+    },
+    {
+      "args": [
+        {
+          "count": 1,
+          "folders": 0,
+          "name": "report.pdf"
+        },
+        [
+          {
+            "connected": true,
+            "connectedAt": 1,
+            "id": "d1",
+            "name": "Pixel 8",
+            "secure": false
+          }
+        ],
+        null,
+        false,
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "busy": false,
+        "cancel": {
+          "action": {
+            "kind": "cancelPick"
+          },
+          "disabled": false,
+          "label": "Cancel · Esc",
+          "variant": "quiet"
+        },
+        "errors": [],
+        "face": "glance",
+        "heading": "Send report.pdf to",
+        "hint": "Arrow keys move · Enter sends",
+        "hot": "d1",
+        "shownHeading": "Send report.pdf to",
+        "targets": [
+          {
+            "icon": "phone",
+            "id": "d1",
+            "sub": "Ready",
+            "title": "Pixel 8",
+            "tone": "default"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ]
+      },
+      "fn": "pickView",
+      "name": "pick one file has its name in the heading"
+    },
+    {
+      "args": [
+        {
+          "count": 1,
+          "folders": 0,
+          "name": "Screenshot_2026-12-11_at_17.41.22_final_final_v3_really_long_name_for_the_overlap_check.jpg"
+        },
+        [
+          {
+            "connected": true,
+            "connectedAt": 1,
+            "id": "d1",
+            "name": "Pixel 8",
+            "secure": false
+          },
+          {
+            "connected": false,
+            "connectedAt": 1,
+            "id": "d2",
+            "name": "iPhone",
+            "secure": false
+          }
+        ],
+        null,
+        false,
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "busy": false,
+        "cancel": {
+          "action": {
+            "kind": "cancelPick"
+          },
+          "disabled": false,
+          "label": "Cancel · Esc",
+          "variant": "quiet"
+        },
+        "errors": [],
+        "face": "glance",
+        "heading": "Send Screenshot_2026-12-11_at_17.41.22_final_final_v3_really_long_name_for_the_overlap_check.jpg to",
+        "hint": "Arrow keys move · Enter sends",
+        "hot": "d1",
+        "shownHeading": "Send Screenshot_2026-12-11_at_17.41.22…_check.jpg to",
+        "targets": [
+          {
+            "icon": "phones",
+            "id": "all",
+            "sub": "2 phones",
+            "title": "All phones",
+            "tone": "default"
+          },
+          {
+            "icon": "phone",
+            "id": "d1",
+            "sub": "Ready",
+            "title": "Pixel 8",
+            "tone": "default"
+          },
+          {
+            "icon": "phone",
+            "id": "d2",
+            "sub": "Waits until it opens sharebhai",
+            "title": "iPhone",
+            "tone": "away"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ]
+      },
+      "fn": "pickView",
+      "name": "pick shortens a long name only in the shown heading"
+    },
+    {
+      "args": [
+        {
+          "count": 1,
+          "folders": 0,
+          "name": "report.pdf"
+        },
+        [],
+        null,
+        false,
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "busy": false,
+        "cancel": {
+          "action": {
+            "kind": "cancelPick"
+          },
+          "disabled": false,
+          "label": "Cancel · Esc",
+          "variant": "quiet"
+        },
+        "errors": [],
+        "face": "sleepy",
+        "heading": "Send report.pdf to",
+        "hint": "Arrow keys move · Enter sends",
+        "hot": "add",
+        "shownHeading": "Send report.pdf to",
+        "targets": [
+          {
+            "icon": "plus",
+            "id": "add",
+            "sub": "No phone is paired yet",
+            "title": "Add a phone",
+            "tone": "add"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ]
+      },
+      "fn": "pickView",
+      "name": "pick with no phone offers Add a phone and sleeps"
+    },
+    {
+      "args": [
+        {
+          "count": 1,
+          "errors": {
+            "gone": "That phone is no longer paired.",
+            "shelf": "Could not keep report.pdf. The file is no longer there."
+          },
+          "folders": 0,
+          "name": "report.pdf"
+        },
+        [
+          {
+            "connected": true,
+            "connectedAt": 1,
+            "id": "d1",
+            "name": "Pixel 8",
+            "secure": false
+          }
+        ],
+        null,
+        false,
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "busy": false,
+        "cancel": {
+          "action": {
+            "kind": "cancelPick"
+          },
+          "disabled": false,
+          "label": "Cancel · Esc",
+          "variant": "quiet"
+        },
+        "errors": [
+          "Could not keep report.pdf. The file is no longer there.",
+          "That phone is no longer paired."
+        ],
+        "face": "glance",
+        "heading": "Send report.pdf to",
+        "hint": "Arrow keys move · Enter sends",
+        "hot": "d1",
+        "shownHeading": "Send report.pdf to",
+        "targets": [
+          {
+            "icon": "phone",
+            "id": "d1",
+            "sub": "Ready",
+            "title": "Pixel 8",
+            "tone": "default"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ]
+      },
+      "fn": "pickView",
+      "name": "pick keeps the shelf error and an unknown one"
+    },
+    {
+      "args": [
+        {
+          "count": 1,
+          "errors": {
+            "d1": "Nope."
+          },
+          "folders": 0,
+          "name": "a.pdf"
+        },
+        [
+          {
+            "connected": true,
+            "connectedAt": 1,
+            "id": "d1",
+            "name": "Pixel 8",
+            "secure": false
+          }
+        ],
+        "Nope.",
+        false,
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "busy": false,
+        "cancel": {
+          "action": {
+            "kind": "cancelPick"
+          },
+          "disabled": false,
+          "label": "Cancel · Esc",
+          "variant": "quiet"
+        },
+        "errors": [
+          "Nope."
+        ],
+        "face": "glance",
+        "heading": "Send a.pdf to",
+        "hint": "Arrow keys move · Enter sends",
+        "hot": "d1",
+        "shownHeading": "Send a.pdf to",
+        "targets": [
+          {
+            "icon": "phone",
+            "id": "d1",
+            "sub": "Ready",
+            "title": "Pixel 8",
+            "tone": "default"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ]
+      },
+      "fn": "pickView",
+      "name": "pick repeats no error"
+    },
+    {
+      "args": [
+        {
+          "count": 1,
+          "folders": 0,
+          "name": "a.pdf"
+        },
+        [
+          {
+            "connected": true,
+            "connectedAt": 1,
+            "id": "d1",
+            "name": "Pixel 8",
+            "secure": false
+          },
+          {
+            "connected": false,
+            "connectedAt": 1,
+            "id": "d2",
+            "name": "iPhone",
+            "secure": false
+          }
+        ],
+        "That phone is not reachable.",
+        false,
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "busy": false,
+        "cancel": {
+          "action": {
+            "kind": "cancelPick"
+          },
+          "disabled": false,
+          "label": "Cancel · Esc",
+          "variant": "quiet"
+        },
+        "errors": [
+          "That phone is not reachable."
+        ],
+        "face": "glance",
+        "heading": "Send a.pdf to",
+        "hint": "Arrow keys move · Enter sends",
+        "hot": "d1",
+        "shownHeading": "Send a.pdf to",
+        "targets": [
+          {
+            "icon": "phones",
+            "id": "all",
+            "sub": "2 phones",
+            "title": "All phones",
+            "tone": "default"
+          },
+          {
+            "icon": "phone",
+            "id": "d1",
+            "sub": "Ready",
+            "title": "Pixel 8",
+            "tone": "default"
+          },
+          {
+            "icon": "phone",
+            "id": "d2",
+            "sub": "Waits until it opens sharebhai",
+            "title": "iPhone",
+            "tone": "away"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ]
+      },
+      "fn": "pickView",
+      "name": "pick adds a send failure"
+    },
+    {
+      "args": [
+        {
+          "count": 1,
+          "folders": 0,
+          "name": "a.pdf"
+        },
+        [
+          {
+            "connected": true,
+            "connectedAt": 1,
+            "id": "d1",
+            "name": "Pixel 8",
+            "secure": false
+          }
+        ],
+        "",
+        false,
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "busy": false,
+        "cancel": {
+          "action": {
+            "kind": "cancelPick"
+          },
+          "disabled": false,
+          "label": "Cancel · Esc",
+          "variant": "quiet"
+        },
+        "errors": [],
+        "face": "glance",
+        "heading": "Send a.pdf to",
+        "hint": "Arrow keys move · Enter sends",
+        "hot": "d1",
+        "shownHeading": "Send a.pdf to",
+        "targets": [
+          {
+            "icon": "phone",
+            "id": "d1",
+            "sub": "Ready",
+            "title": "Pixel 8",
+            "tone": "default"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ]
+      },
+      "fn": "pickView",
+      "name": "pick ignores an empty failure"
+    },
+    {
+      "args": [
+        {
+          "count": 3,
+          "folders": 1,
+          "name": "report.pdf"
+        },
+        [
+          {
+            "connected": true,
+            "connectedAt": 1,
+            "id": "d1",
+            "name": "Pixel 8",
+            "secure": false
+          }
+        ],
+        null,
+        true,
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "busy": true,
+        "cancel": {
+          "action": {
+            "kind": "cancelPick"
+          },
+          "disabled": false,
+          "label": "Cancel · Esc",
+          "variant": "quiet"
+        },
+        "errors": [],
+        "face": "glance",
+        "heading": "Send 3 files to",
+        "hint": "Arrow keys move · Enter sends",
+        "hot": "d1",
+        "shownHeading": "Send 3 files to",
+        "skipped": "1 folder skipped. Only files can be sent.",
+        "targets": [
+          {
+            "icon": "phone",
+            "id": "d1",
+            "sub": "Ready",
+            "title": "Pixel 8",
+            "tone": "default"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ]
+      },
+      "fn": "pickView",
+      "name": "pick while sending is busy"
+    },
+    {
+      "args": [
+        {
+          "count": 3,
+          "folders": 1,
+          "name": "report.pdf"
+        },
+        [
+          {
+            "connected": false,
+            "connectedAt": 1,
+            "id": "d2",
+            "name": "iPhone",
+            "secure": false
+          },
+          {
+            "connected": true,
+            "connectedAt": 1,
+            "id": "d1",
+            "name": "Pixel 8",
+            "secure": false
+          }
+        ],
+        null,
+        false,
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "busy": false,
+        "cancel": {
+          "action": {
+            "kind": "cancelPick"
+          },
+          "disabled": false,
+          "label": "Cancel · Esc",
+          "variant": "quiet"
+        },
+        "errors": [],
+        "face": "glance",
+        "heading": "Send 3 files to",
+        "hint": "Arrow keys move · Enter sends",
+        "hot": "d1",
+        "shownHeading": "Send 3 files to",
+        "skipped": "1 folder skipped. Only files can be sent.",
+        "targets": [
+          {
+            "icon": "phones",
+            "id": "all",
+            "sub": "2 phones",
+            "title": "All phones",
+            "tone": "default"
+          },
+          {
+            "icon": "phone",
+            "id": "d2",
+            "sub": "Waits until it opens sharebhai",
+            "title": "iPhone",
+            "tone": "away"
+          },
+          {
+            "icon": "phone",
+            "id": "d1",
+            "sub": "Ready",
+            "title": "Pixel 8",
+            "tone": "default"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ]
+      },
+      "fn": "pickView",
+      "name": "pick first hot skips an away phone"
+    },
+    {
+      "args": [
+        {
+          "count": 3,
+          "folders": 1,
+          "name": "report.pdf"
+        },
+        [
+          {
+            "connected": false,
+            "connectedAt": 1,
+            "id": "d2",
+            "name": "iPhone",
+            "secure": false
+          }
+        ],
+        null,
+        false,
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "busy": false,
+        "cancel": {
+          "action": {
+            "kind": "cancelPick"
+          },
+          "disabled": false,
+          "label": "Cancel · Esc",
+          "variant": "quiet"
+        },
+        "errors": [],
+        "face": "glance",
+        "heading": "Send 3 files to",
+        "hint": "Arrow keys move · Enter sends",
+        "hot": "d2",
+        "shownHeading": "Send 3 files to",
+        "skipped": "1 folder skipped. Only files can be sent.",
+        "targets": [
+          {
+            "icon": "phone",
+            "id": "d2",
+            "sub": "Waits until it opens sharebhai",
+            "title": "iPhone",
+            "tone": "away"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ]
+      },
+      "fn": "pickView",
+      "name": "pick with only away phones starts on the first target"
+    },
+    {
+      "args": [
+        {
+          "count": 3,
+          "folders": 1,
+          "name": "report.pdf"
+        },
+        [
+          {
+            "connected": true,
+            "connectedAt": 1,
+            "id": "d1",
+            "name": "Pixel 8",
+            "secure": false
+          }
+        ],
+        null,
+        false,
+        {
+          "energy": "lively",
+          "reducedMotion": false,
+          "showBhai": false
+        }
+      ],
+      "expected": {
+        "busy": false,
+        "cancel": {
+          "action": {
+            "kind": "cancelPick"
+          },
+          "disabled": false,
+          "label": "Cancel · Esc",
+          "variant": "quiet"
+        },
+        "errors": [],
+        "heading": "Send 3 files to",
+        "hint": "Arrow keys move · Enter sends",
+        "hot": "d1",
+        "shownHeading": "Send 3 files to",
+        "skipped": "1 folder skipped. Only files can be sent.",
+        "targets": [
+          {
+            "icon": "phone",
+            "id": "d1",
+            "sub": "Ready",
+            "title": "Pixel 8",
+            "tone": "default"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ]
+      },
+      "fn": "pickView",
+      "name": "pick with Bhai off has no face"
+    },
+    {
+      "args": [
+        {
+          "count": 3,
+          "folders": 1,
+          "name": "report.pdf"
+        },
+        [
+          {
+            "connected": true,
+            "connectedAt": 1,
+            "id": "d1",
+            "name": "Pixel 8",
+            "secure": false
+          }
+        ],
+        null,
+        false,
+        {
+          "energy": "lively",
+          "reducedMotion": true,
+          "showBhai": true
+        }
+      ],
+      "expected": {
+        "busy": false,
+        "cancel": {
+          "action": {
+            "kind": "cancelPick"
+          },
+          "disabled": false,
+          "label": "Cancel · Esc",
+          "variant": "quiet"
+        },
+        "errors": [],
+        "face": "rest",
+        "heading": "Send 3 files to",
+        "hint": "Arrow keys move · Enter sends",
+        "hot": "d1",
+        "shownHeading": "Send 3 files to",
+        "skipped": "1 folder skipped. Only files can be sent.",
+        "targets": [
+          {
+            "icon": "phone",
+            "id": "d1",
+            "sub": "Ready",
+            "title": "Pixel 8",
+            "tone": "default"
+          },
+          {
+            "icon": "shelf",
+            "id": "shelf",
+            "sub": "Choose later",
+            "title": "Keep on shelf",
+            "tone": "default"
+          }
+        ]
+      },
+      "fn": "pickView",
+      "name": "pick with reduced motion rests"
+    }
+  ]
+}

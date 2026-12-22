@@ -1,0 +1,18 @@
+{
+ "surface": "peek",
+ "view": {
+  "kind": "folder",
+  "role": "status",
+  "lead": {
+   "kind": "bhai",
+   "state": "worried"
+  },
+  "title": "Folders are skipped. Only files can be sent.",
+  "body": {
+   "kind": "none"
+  },
+  "errors": [],
+  "actions": [],
+  "held": false
+ }
+}

@@ -1,0 +1,55 @@
+@layer pages {
+  .sheetHead {
+    display: flex;
+    align-items: center;
+    gap: var(--sb-space-3);
+    margin-bottom: var(--sb-space-2);
+    font: var(--sb-type-title);
+    letter-spacing: var(--sb-track-title);
+  }
+  .kv {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sb-space-4);
+    min-height: var(--sb-h-touch);
+    border-top: 1px solid var(--sb-line);
+    font: var(--sb-type-body-lg);
+  }
+  .kv > span:first-child {
+    color: var(--sb-soft);
+  }
+  .kv[data-strong] > span:first-child {
+    color: var(--sb-text);
+  }
+  .addr {
+    font: var(--sb-type-mono);
+    color: var(--sb-text);
+  }
+  .sheetNote {
+    margin: var(--sb-space-2) 0;
+    font: var(--sb-type-body);
+    color: var(--sb-soft);
+  }
+  .sheetActions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sb-space-3);
+    margin-top: var(--sb-space-3);
+  }
+  .sent {
+    margin-top: var(--sb-space-3);
+    font: var(--sb-type-small);
+    color: var(--sb-ok);
+    text-align: center;
+  }
+  .sentBad {
+    margin-top: var(--sb-space-3);
+    font: var(--sb-type-small);
+    color: var(--sb-bad);
+    text-align: center;
+  }
+  .sheetNotice {
+    margin: var(--sb-space-3) 0;
+  }
+}

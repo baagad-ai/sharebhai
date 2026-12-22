@@ -18,6 +18,9 @@ export const cancelFile = (id: number) => post(`/pc/api/files/${id}/cancel`);
 export const sendFile = (id: number, target: "all" | string[]) =>
   post(`/pc/api/files/${id}/send`, target === "all" ? { all: true } : { devices: target });
 
+export const webReady = () => post("/pc/api/island/web", { event: "ready" });
+export const webLeave = (to: "strip" | "rest") => post("/pc/api/island/web", { event: "leave", to });
+
 export const retryItem = (id: number) => post(`/pc/api/items/${id}/retry`);
 
 export const openUrl = (url: string) => post("/pc/api/open-url", { url });

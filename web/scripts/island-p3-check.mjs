@@ -182,6 +182,8 @@ const EXPECT = {
   },
 };
 
+for (const id of ["strip-hover-copy", "strip-hover-tab", "strip-hover-chip", "strip-press-copy", "strip-focus-card", "strip-focus-chip"]) EXPECT[id] = EXPECT.strip;
+
 export const P3_IDS = Object.keys(EXPECT);
 
 export function p3StateIds(webRoot) {

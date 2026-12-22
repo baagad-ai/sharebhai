@@ -1,0 +1,11 @@
+{
+  "surface": "opening",
+  "view": {
+    "surface": {
+      "kind": "setup"
+    },
+    "state": "runtimeMissing",
+    "face": "worried",
+    "text": "sharebhai needs Microsoft Edge WebView2 to show this"
+  }
+}

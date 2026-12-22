@@ -37,7 +37,7 @@ describe("the Public network block", () => {
 
   it("leads with one click to make the network Private, says Windows will ask, and keeps Share anyway quiet", () => {
     const out = view();
-    expect(out).toContain("Phones can&#x27;t reach this PC");
+    expect(out).toMatch(/Phones can(?:'|&#x27;)t reach this PC/);
     expect(out).toContain("This Wi-Fi is set to Public.");
     expect(out).toContain("Windows asks for your permission once.");
     expect(out).toMatch(/data-variant="primary"[^>]*>(?:(?!<\/button>).)*Make this network Private/);
@@ -73,7 +73,7 @@ describe("the strip footer", () => {
   const phone = { id: "d1", name: "Android phone", connectedAt: 1, secure: false, connected: false };
   it("says Can't connect in amber while the network is Public", () => {
     const out = html(<DeviceLine devices={[phone]} blocked />);
-    expect(out).toContain("Android phone · Can&#x27;t connect");
+    expect(out).toMatch(/Android phone · Can(?:'|&#x27;)t connect/);
     expect(out).toContain('data-state="blocked"');
     expect(out).not.toContain("Away");
   });

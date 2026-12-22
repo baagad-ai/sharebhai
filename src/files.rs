@@ -1,13 +1,19 @@
-//! Pure rules for files: names, types, ranges. No disk, no network, so each rule
-//! can be tested alone.
+//! Rules for files: names, types, ranges, and the one reader that streams a
+//! file range to a download. No network.
 
+use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::mpsc as std_mpsc;
+
+use axum::body::Bytes;
+use tokio::sync::mpsc;
 
 const RESERVED: [&str; 22] = [
     "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8",
     "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
 ];
 const MAX_NAME_CHARS: usize = 150;
+const READ_BUFFERS: usize = 4;
 
 /// A file name that is safe to create in the receive folder, from whatever the
 /// phone called it. Never contains a path, a stream (`:`), a control character,
@@ -56,18 +62,38 @@ pub fn candidate(name: &str, n: u32) -> String {
     format!("{stem} ({n}){ext}")
 }
 
-/// Create an empty file with a name that did not exist, atomically (create-new),
-/// and return its path and name. An existing file is never touched.
-pub fn reserve_unique(dir: &Path, name: &str) -> std::io::Result<(PathBuf, String)> {
+#[cfg(windows)]
+fn rename_no_replace(from: &Path, to: &Path) -> std::io::Result<()> {
+    use windows::Win32::Storage::FileSystem::{MOVE_FILE_FLAGS, MoveFileExW};
+    use windows::core::HSTRING;
+
+    // SAFETY: both arguments are valid wide strings that outlive the call;
+    // flags 0 means an existing destination makes the call fail.
+    unsafe {
+        MoveFileExW(
+            &HSTRING::from(from.as_os_str()),
+            &HSTRING::from(to.as_os_str()),
+            MOVE_FILE_FLAGS(0),
+        )
+    }
+    .map_err(|e| std::io::Error::from_raw_os_error((e.code().0 as u32 & 0xFFFF) as i32))
+}
+
+#[cfg(not(windows))]
+fn rename_no_replace(from: &Path, to: &Path) -> std::io::Result<()> {
+    std::fs::hard_link(from, to)?;
+    std::fs::remove_file(from)
+}
+
+/// Move `from` into `dir` under `name`, or `stem (1).ext`, `stem (2).ext`, ...
+/// when that name is taken. The move itself refuses to replace anything, so an
+/// existing file is never touched. Returns the final path and name.
+pub fn move_unique(from: &Path, dir: &Path, name: &str) -> std::io::Result<(PathBuf, String)> {
     for n in 0..10_000 {
         let candidate = candidate(name, n);
         let path = dir.join(&candidate);
-        match std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&path)
-        {
-            Ok(_) => return Ok((path, candidate)),
+        match rename_no_replace(from, &path) {
+            Ok(()) => return Ok((path, candidate)),
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
             Err(e) => return Err(e),
         }
@@ -103,6 +129,34 @@ pub fn mime_for(name: &str) -> &'static str {
         "zip" => "application/zip",
         _ => "application/octet-stream",
     }
+}
+
+/// Extensions Windows never makes a thumbnail for. Asking the shell anyway
+/// loads its thumbnail machinery for nothing.
+pub fn never_has_thumbnail(name: &str) -> bool {
+    matches!(
+        ext_of(name).as_str(),
+        "" | "bin"
+            | "dat"
+            | "tmp"
+            | "log"
+            | "txt"
+            | "md"
+            | "csv"
+            | "json"
+            | "xml"
+            | "ini"
+            | "cfg"
+            | "zip"
+            | "7z"
+            | "rar"
+            | "gz"
+            | "tar"
+            | "iso"
+            | "exe"
+            | "dll"
+            | "msi"
+    )
 }
 
 /// Types the Quick look may show in the page itself. Anything that can carry
@@ -263,9 +317,110 @@ pub fn content_disposition(kind: &str, name: &str) -> String {
     )
 }
 
+struct Pooled {
+    buf: Vec<u8>,
+    len: usize,
+    home: std_mpsc::Sender<Vec<u8>>,
+}
+
+impl AsRef<[u8]> for Pooled {
+    fn as_ref(&self) -> &[u8] {
+        &self.buf[..self.len]
+    }
+}
+
+impl Drop for Pooled {
+    fn drop(&mut self) {
+        let _ = self.home.send(std::mem::take(&mut self.buf));
+    }
+}
+
+#[cfg(windows)]
+fn read_at(file: &std::fs::File, buf: &mut [u8], at: u64) -> io::Result<usize> {
+    std::os::windows::fs::FileExt::seek_read(file, buf, at)
+}
+
+#[cfg(not(windows))]
+fn read_at(file: &std::fs::File, buf: &mut [u8], at: u64) -> io::Result<usize> {
+    std::os::unix::fs::FileExt::read_at(file, buf, at)
+}
+
+/// Read `len` bytes of `file` from `start` on one blocking task, into a small
+/// pool of reused buffers, and hand them out in order. The task ends when the
+/// range is read, the file fails, or the receiver is dropped.
+pub fn read_range(
+    file: std::fs::File,
+    start: u64,
+    len: u64,
+    chunk: usize,
+) -> mpsc::Receiver<io::Result<Bytes>> {
+    let (tx, rx) = mpsc::channel(READ_BUFFERS);
+    let (home, pool) = std_mpsc::channel::<Vec<u8>>();
+    for _ in 0..READ_BUFFERS {
+        let _ = home.send(Vec::new());
+    }
+    tokio::task::spawn_blocking(move || {
+        let mut at = start;
+        let mut left = len;
+        while left > 0 {
+            let Ok(mut buf) = pool.recv() else { return };
+            let want = usize::try_from(left).map_or(chunk, |l| l.min(chunk));
+            buf.resize(want, 0);
+            let got = match read_at(&file, &mut buf, at) {
+                Ok(0) => Err(io::ErrorKind::UnexpectedEof.into()),
+                other => other,
+            };
+            match got {
+                Ok(n) => {
+                    at += n as u64;
+                    left -= n as u64;
+                    let item = Pooled {
+                        buf,
+                        len: n,
+                        home: home.clone(),
+                    };
+                    if tx.blocking_send(Ok(Bytes::from_owner(item))).is_err() {
+                        return;
+                    }
+                }
+                Err(e) => {
+                    let _ = tx.blocking_send(Err(e));
+                    return;
+                }
+            }
+        }
+    });
+    rx
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_shell_is_only_asked_about_files_that_can_have_a_thumbnail() {
+        for name in [
+            "a.bin",
+            "A.BIN",
+            "notes.txt",
+            "archive.zip",
+            "README",
+            "x.log",
+        ] {
+            assert!(never_has_thumbnail(name), "{name}");
+        }
+        for name in [
+            "photo.jpg",
+            "IMG_1.HEIC",
+            "clip.mp4",
+            "doc.pdf",
+            "deck.pptx",
+            "raw.cr2",
+            "model.stl",
+        ] {
+            assert!(!never_has_thumbnail(name), "{name}");
+        }
+    }
 
     #[test]
     fn names_lose_paths_streams_and_other_traps() {
@@ -308,16 +463,52 @@ mod tests {
         assert_eq!(candidate(".hidden", 1), ".hidden (1)");
     }
 
-    #[test]
-    fn reserving_never_returns_an_existing_file() {
-        let dir = std::env::temp_dir().join(format!("sharebhai-files-{}", crate::core::now_ms()));
+    fn scratch(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "sharebhai-move-{tag}-{}-{}",
+            std::process::id(),
+            crate::core::now_ms()
+        ));
         std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn moving_in_never_replaces_a_file_and_takes_the_next_free_name() {
+        let dir = scratch("never");
         std::fs::write(dir.join("a.txt"), "mine").unwrap();
-        let (p1, n1) = reserve_unique(&dir, "a.txt").unwrap();
-        let (p2, n2) = reserve_unique(&dir, "a.txt").unwrap();
-        assert_eq!((n1.as_str(), n2.as_str()), ("a (1).txt", "a (2).txt"));
-        assert_ne!(p1, p2);
+        std::fs::write(dir.join("a (1).txt"), "also mine").unwrap();
+        let part = dir.join("a.txt.xyz.part");
+        std::fs::write(&part, "uploaded").unwrap();
+        let (path, name) = move_unique(&part, &dir, "a.txt").unwrap();
+        assert_eq!(name, "a (2).txt");
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "uploaded");
         assert_eq!(std::fs::read_to_string(dir.join("a.txt")).unwrap(), "mine");
+        assert_eq!(
+            std::fs::read_to_string(dir.join("a (1).txt")).unwrap(),
+            "also mine"
+        );
+        assert!(!part.exists());
+    }
+
+    #[test]
+    fn moving_in_uses_the_plain_name_when_it_is_free() {
+        let dir = scratch("free");
+        let part = dir.join("b.bin.xyz.part");
+        std::fs::write(&part, "x").unwrap();
+        let (path, name) = move_unique(&part, &dir, "b.bin").unwrap();
+        assert_eq!(name, "b.bin");
+        assert_eq!(path, dir.join("b.bin"));
+    }
+
+    #[test]
+    fn moving_into_a_missing_folder_says_not_found() {
+        let dir = scratch("gone");
+        let part = dir.join("c.part");
+        std::fs::write(&part, "x").unwrap();
+        let err = move_unique(&part, &dir.join("nope"), "c.txt").unwrap_err();
+        assert_eq!(err.kind(), std::io::ErrorKind::NotFound);
+        assert!(part.exists());
     }
 
     #[test]

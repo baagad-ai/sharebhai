@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { PairedDevice, PcState, PendingRequest } from "../../pc/types";
 import {
   KIND_FILTERS,
@@ -17,13 +17,16 @@ import {
   type Section
 } from "../state";
 import { useServerItems } from "../useServerItems";
+import { LazyRoot, LazySlot } from "../../shared/LazySlot";
+import { useNow } from "../../shared/useNow";
 import { BhaiFace } from "../BhaiFace";
 import { Button, Field, FilterChips, Icon, Mark, PresenceDot, SectionLabel, Wordmark, type IconName } from "../../ui";
 import { Card } from "../cards/Card";
 import { BulkBar } from "../cards/BulkBar";
-import { FilesContext, useNow, useSlashSearch, type History } from "../common";
+import { FilesContext, NOW_MS, useSlashSearch, type History } from "../common";
 import { PairRows } from "../pairs";
-import { pruneSelection, rangeStep, rangeTo, select, type Selection } from "../selection";
+import { pruneSelection, rangeStep, rangeTo, select, type SelectMode, type Selection } from "../selection";
+import type { FeedItem } from "../../shared/feed";
 import { Banner } from "./Banner";
 import { askToSecure } from "../api";
 import { EmptyList } from "./EmptyList";
@@ -40,6 +43,8 @@ import phones from "./Phones.module.css";
 import styles from "./Panel.module.css";
 
 const NONE: Selection = { ids: [], anchor: null };
+const NO_ITEMS: FeedItem[] = [];
+const CARD_ESTIMATE_PX = 186;
 
 const titleOf = (section: Section) =>
   section.kind === "board"
@@ -54,7 +59,7 @@ const titleOf = (section: Section) =>
             ? "Moving now"
             : "Everything";
 
-export function Panel({
+function PanelBase({
   history,
   devices,
   pending,
@@ -71,7 +76,8 @@ export function Panel({
   addPhoneView?: React.ReactNode;
   startAtAddPhone?: boolean;
 }) {
-  const now = useNow(true);
+  const now = useNow(NOW_MS);
+  const [wallEl, setWallEl] = useState<HTMLDivElement | null>(null);
   const ctx = useContext(FilesContext);
   const [section, setSection] = useState<Section>(startAtAddPhone ? { kind: "addphone" } : { kind: "all" });
   const [phoneId, setPhoneId] = useState<string | null>(null);
@@ -88,17 +94,40 @@ export function Panel({
   const kind = chips ? filter : "all";
   const query = serverQuery(section, q, kind);
   const found = useServerItems(query, history.rev);
-  const list = found.items ?? (query ? [] : localList(history.feed, section, kind, q));
-  const count = (k: "received" | "sent" | "moving") => localList(history.feed, { kind: k }).length;
-  const groups = [
-    { label: "On the shelf", items: list.filter(isShelved) },
-    ...groupByDay(list.filter((i) => !isShelved(i)), now),
-  ].filter((g) => g.items.length > 0);
-  const order = groups.flatMap((g) => g.items.map((i) => i.id));
-  const kept = pruneSelection(picked, order);
+  const serverItems = found.items;
+  const serverOnly = query !== null;
+  const list = useMemo(
+    () => serverItems ?? (serverOnly ? NO_ITEMS : localList(history.feed, section, kind, q)),
+    [serverItems, serverOnly, history.feed, section, kind, q],
+  );
+  const counts = useMemo(
+    () => ({
+      received: localList(history.feed, { kind: "received" }).length,
+      sent: localList(history.feed, { kind: "sent" }).length,
+      moving: localList(history.feed, { kind: "moving" }).length,
+    }),
+    [history.feed],
+  );
+  const count = (k: "received" | "sent" | "moving") => counts[k];
+  const groups = useMemo(
+    () =>
+      [
+        { label: "On the shelf", items: list.filter(isShelved) },
+        ...groupByDay(list.filter((i) => !isShelved(i)), now),
+      ].filter((g) => g.items.length > 0),
+    [list, now],
+  );
+  const starts = useMemo(() => groups.map((_, n) => groups.slice(0, n).reduce((sum, g) => sum + g.items.length, 0)), [groups]);
+  const order = useMemo(() => groups.flatMap((g) => g.items.map((i) => i.id)), [groups]);
+  const kept = useMemo(() => pruneSelection(picked, order), [picked, order]);
   const selection = kept.ids;
+  const selectedIds = useMemo(() => new Set(selection), [selection]);
   const focus = selection.length === 1 ? list.find((i) => i.id === selection[0]) : undefined;
-  const boards = history.boards.map((b) => b.name);
+  const boardList = history.boards;
+  const boards = useMemo(() => boardList.map((b) => b.name), [boardList]);
+  const latest = useRef({ kept, order });
+  latest.current = { kept, order };
+  const onPick = useCallback((id: number, mode: SelectMode) => setPicked(select(latest.current.kept, latest.current.order, id, mode)), []);
 
   useEffect(() => {
     if (refocus.current === null) return;
@@ -220,32 +249,34 @@ export function Panel({
             </div>
             <PairRows pending={pending} />
             {blocked && section.kind === "all" && <PublicFix where="panel" />}
-            <div className={styles.wall} onKeyDownCapture={onKeyCapture}>
+            <div ref={setWallEl} className={styles.wall} onKeyDownCapture={onKeyCapture}>
               <header className={styles.pageHead}>
                 <h2 ref={heading} tabIndex={-1}>
                   {title}
                 </h2>
                 <span>{listSummary(section, list.length, found.hasMore)}</span>
               </header>
-              {groups.map((g) => (
-                <section key={g.label} className={styles.group} aria-label={g.label}>
-                  <h3 className={styles.day}>{g.label}</h3>
-                  <div className={styles.grid}>
-                    {g.items.map((item) => (
-                      <div key={item.id} className={styles.cell} data-card-id={item.id}>
-                        <Card
-                          item={item}
-                          now={now}
-                          boards={boards}
-                          selected={selection.includes(item.id)}
-                          selecting={selection.length > 0}
-                          onSelect={(mode) => setPicked(select(kept, order, item.id, mode))}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              ))}
+              <LazyRoot.Provider value={wallEl}>
+                {groups.map((g, gi) => (
+                  <section key={g.label} className={styles.group} aria-label={g.label}>
+                    <h3 className={styles.day}>{g.label}</h3>
+                    <div className={styles.grid}>
+                      {g.items.map((item, i) => (
+                        <LazySlot key={item.id} index={starts[gi] + i} estimate={CARD_ESTIMATE_PX} className={styles.cell} data-card-id={item.id}>
+                          <Card
+                            item={item}
+                            now={now}
+                            boards={boards}
+                            selected={selectedIds.has(item.id)}
+                            selecting={selection.length > 0}
+                            onSelect={onPick}
+                          />
+                        </LazySlot>
+                      ))}
+                    </div>
+                  </section>
+                ))}
+              </LazyRoot.Provider>
               {found.hasMore && (
                 <Button variant="glass" className={styles.more} onClick={() => void found.more()}>
                   Show older
@@ -381,3 +412,5 @@ export function Panel({
     </div>
   );
 }
+
+export const Panel = memo(PanelBase);

@@ -1,5 +1,6 @@
 import type { FeedItem } from "../shared/feed";
 import type { Transfer } from "../shared/size";
+import { staticProgress } from "../pc/progressStore";
 import type { Session } from "./useSession";
 import type { SecureInfo } from "./secureApi";
 import type { Upload } from "./uploads";
@@ -57,7 +58,7 @@ export function session(over: Partial<Session> = {}): Session {
   return {
     state: { phase: "connected", name: "Pixel 8" },
     items: FEED,
-    transfers: TRANSFERS,
+    progress: staticProgress(TRANSFERS),
     uploads: [],
     sendFiles: noop,
     cancelUpload: noop,

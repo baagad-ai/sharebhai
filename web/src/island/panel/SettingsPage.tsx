@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { updateSettings, type PostResult } from "../../pc/api";
-import type { BhaiEnergy, PcState, RotatingLine } from "../../pc/types";
+import type { BhaiEnergy, PcState } from "../../pc/types";
 import { fetchFirewall, forgetPublicNetworks, openLan, pickReceiveDir } from "../api";
 import { PublicFixView, usePublicFix } from "../PublicFix";
 import { isPublicBlocked } from "../publicBlock";
@@ -19,11 +19,9 @@ import { ClearUnpinned } from "./ClearUnpinned";
 import {
   ENERGY_OPTIONS,
   PUBLIC_SHARING_LINE,
-  ROTATING_OPTIONS,
   energyPatch,
   isEnergy,
   offersPublicChoice,
-  rotatingPatch,
   settingError,
   showBhaiPatch,
   turnOnOutcome,
@@ -145,33 +143,6 @@ function EnergyRow({ pc }: { pc: PcState }) {
           if (isEnergy(v)) void write(v);
         }}
       />
-    </SettingRow>
-  );
-}
-
-function RotatingRow({ pc }: { pc: PcState }) {
-  const { error, desired, write } = useSettingPost(
-    (lines: Partial<RotatingLine>) => updateSettings({ rotatingLine: lines }),
-    JSON.stringify(pc.rotatingLine),
-    (queued, next) => ({ ...queued, ...next }),
-  );
-  return (
-    <SettingRow label="Rotating line" help="What the island shows beside Bhai, one at a time." error={error}>
-      <fieldset className={styles.checks} aria-label="Rotating line">
-        {ROTATING_OPTIONS.map((o) => (
-          <label key={o.key} className={styles.check}>
-            <input
-              type="checkbox"
-              checked={desired?.[o.key] ?? pc.rotatingLine[o.key]}
-              onChange={(e) => void write(rotatingPatch(o.key, e.target.checked).rotatingLine)}
-            />
-            <span className={styles.box} aria-hidden="true">
-              <Icon name="check" size={16} />
-            </span>
-            {o.label}
-          </label>
-        ))}
-      </fieldset>
     </SettingRow>
   );
 }
@@ -311,10 +282,9 @@ export function SettingsPage({ pc, heading }: { pc: PcState; heading: React.Ref<
           checked={pc.showBhai}
           save={(on) => updateSettings(showBhaiPatch(on))}
           label="Show Bhai"
-          help="The face on the island. Off shows the last item instead."
+          help="The face on the island. Off shows a plain icon instead."
         />
         <EnergyRow pc={pc} />
-        <RotatingRow pc={pc} />
       </section>
       <section className={styles.card} aria-labelledby="set-clip-h">
         <h3 id="set-clip-h">Clipboard</h3>

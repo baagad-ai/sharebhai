@@ -37,6 +37,8 @@ function Finder({ x, y }: { x: number; y: number }) {
   );
 }
 
+const QR_CELLS = qrCells();
+
 export function Qr() {
   return (
     <svg className={styles.qr} viewBox={`-2 -2 ${GRID + 4} ${GRID + 4}`} aria-hidden="true" focusable="false">
@@ -50,7 +52,7 @@ export function Qr() {
       <Finder x={0} y={0} />
       <Finder x={GRID - 7} y={0} />
       <Finder x={0} y={GRID - 7} />
-      {qrCells().map(([x, y]) => (
+      {QR_CELLS.map(([x, y]) => (
         <rect key={`${x}-${y}`} className={styles.qrOn} x={x} y={y} width="1" height="1" />
       ))}
       <rect x="10" y="10" width="5" height="5" rx="1.3" fill="url(#qr-centre)" />

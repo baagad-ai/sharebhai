@@ -1,0 +1,550 @@
+{
+  "cases": [
+    {
+      "name": "auto-closes after 4.8 s and shows Copied for 1.2 s",
+      "fn": "constants",
+      "args": [],
+      "expected": {
+        "peekMs": 4800,
+        "copiedMs": 1200
+      }
+    },
+    {
+      "name": "titles text by phone",
+      "fn": "peekTitle",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "Meet at the east gate at 6.",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8"
+        }
+      ],
+      "expected": "Text from Pixel 8"
+    },
+    {
+      "name": "titles a link by phone",
+      "fn": "peekTitle",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "https://example.com/a",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8"
+        }
+      ],
+      "expected": "Link from Pixel 8"
+    },
+    {
+      "name": "titles an unnamed phone",
+      "fn": "peekTitle",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "Meet at the east gate at 6.",
+          "createdAt": 1799999760000
+        }
+      ],
+      "expected": "Text from a phone"
+    },
+    {
+      "name": "the pairing line shows the code in one sentence",
+      "fn": "pairSub",
+      "args": [
+        "4719"
+      ],
+      "expected": "Code 4719. Check it matches the phone."
+    },
+    {
+      "name": "says minutes ago",
+      "fn": "peekAge",
+      "args": [
+        1799999760000,
+        1800000000000
+      ],
+      "expected": "4 min ago"
+    },
+    {
+      "name": "says now",
+      "fn": "peekAge",
+      "args": [
+        1799999995000,
+        1800000000000
+      ],
+      "expected": "now"
+    },
+    {
+      "name": "says hours ago",
+      "fn": "peekAge",
+      "args": [
+        1799989200000,
+        1800000000000
+      ],
+      "expected": "3 h ago"
+    },
+    {
+      "name": "says it is on the clipboard",
+      "fn": "peekSub",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "Meet at the east gate at 6.",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8"
+        },
+        {
+          "toClipboard": true,
+          "copyFailed": false,
+          "now": 1800000000000
+        }
+      ],
+      "expected": "On your clipboard too"
+    },
+    {
+      "name": "says the age when it is not",
+      "fn": "peekSub",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "Meet at the east gate at 6.",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8"
+        },
+        {
+          "toClipboard": false,
+          "copyFailed": false,
+          "now": 1800000000000
+        }
+      ],
+      "expected": "4 min ago"
+    },
+    {
+      "name": "says the age when the copy failed",
+      "fn": "peekSub",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "Meet at the east gate at 6.",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8"
+        },
+        {
+          "toClipboard": true,
+          "copyFailed": true,
+          "now": 1800000000000
+        }
+      ],
+      "expected": "4 min ago"
+    },
+    {
+      "name": "megabytes with one decimal",
+      "fn": "sizeProgress",
+      "args": [
+        2100000,
+        5000000
+      ],
+      "expected": "2.1 of 5.0 MB"
+    },
+    {
+      "name": "kilobytes",
+      "fn": "sizeProgress",
+      "args": [
+        400,
+        5000
+      ],
+      "expected": "0.4 of 5.0 KB"
+    },
+    {
+      "name": "bytes",
+      "fn": "sizeProgress",
+      "args": [
+        0,
+        900
+      ],
+      "expected": "0 of 900 B"
+    },
+    {
+      "name": "gigabytes",
+      "fn": "sizeProgress",
+      "args": [
+        1500000000,
+        2000000000
+      ],
+      "expected": "1.5 of 2.0 GB"
+    },
+    {
+      "name": "a tie rounds up, as toFixed does",
+      "fn": "sizeProgress",
+      "args": [
+        250,
+        5000
+      ],
+      "expected": "0.3 of 5.0 KB"
+    },
+    {
+      "name": "rounds to one decimal",
+      "fn": "sizeProgress",
+      "args": [
+        1234000,
+        9999000
+      ],
+      "expected": "1.2 of 10.0 MB"
+    },
+    {
+      "name": "is busy while sending",
+      "fn": "noticePeek",
+      "args": [
+        "Sending report.pdf to Pixel 8"
+      ],
+      "expected": {
+        "state": "busy",
+        "title": "Sending report.pdf to Pixel 8"
+      }
+    },
+    {
+      "name": "is busy for several files",
+      "fn": "noticePeek",
+      "args": [
+        "Sending 2 files to Pixel 8. Folders were skipped."
+      ],
+      "expected": {
+        "state": "busy",
+        "title": "Sending 2 files to Pixel 8. Folders were skipped."
+      }
+    },
+    {
+      "name": "is happy when files are kept on the shelf",
+      "fn": "noticePeek",
+      "args": [
+        "Kept report.pdf on the shelf"
+      ],
+      "expected": {
+        "state": "happy",
+        "title": "Kept report.pdf on the shelf"
+      }
+    },
+    {
+      "name": "explains a drop outside the targets",
+      "fn": "noticePeek",
+      "args": [
+        "Drop onto a device or Keep on shelf"
+      ],
+      "expected": {
+        "state": "glance",
+        "title": "Drop onto a device or Keep on shelf",
+        "sub": "The file was let go outside the targets."
+      }
+    },
+    {
+      "name": "is worried for folders",
+      "fn": "noticePeek",
+      "args": [
+        "Folders are skipped. Only files can be sent."
+      ],
+      "expected": {
+        "state": "worried",
+        "title": "Folders are skipped. Only files can be sent."
+      }
+    },
+    {
+      "name": "is worried for no phones",
+      "fn": "noticePeek",
+      "args": [
+        "No phones yet. Add a phone first, then send again."
+      ],
+      "expected": {
+        "state": "worried",
+        "title": "No phones yet. Add a phone first, then send again."
+      }
+    },
+    {
+      "name": "is worried for an unpaired phone",
+      "fn": "noticePeek",
+      "args": [
+        "That phone is no longer paired. Pair it again, then send again."
+      ],
+      "expected": {
+        "state": "worried",
+        "title": "That phone is no longer paired. Pair it again, then send again."
+      }
+    },
+    {
+      "name": "not held with nothing on it",
+      "fn": "peekHeld",
+      "args": [
+        {
+          "hover": false,
+          "focus": false
+        }
+      ],
+      "expected": false
+    },
+    {
+      "name": "held by the pointer",
+      "fn": "peekHeld",
+      "args": [
+        {
+          "hover": true,
+          "focus": false
+        }
+      ],
+      "expected": true
+    },
+    {
+      "name": "held by focus",
+      "fn": "peekHeld",
+      "args": [
+        {
+          "hover": false,
+          "focus": true
+        }
+      ],
+      "expected": true
+    },
+    {
+      "name": "held by both",
+      "fn": "peekHeld",
+      "args": [
+        {
+          "hover": true,
+          "focus": true
+        }
+      ],
+      "expected": true
+    },
+    {
+      "name": "the last folder only",
+      "fn": "savedTo",
+      "args": [
+        "C:\\Users\\Sam\\Downloads"
+      ],
+      "expected": "Downloads"
+    },
+    {
+      "name": "the sharebhai folder under Downloads",
+      "fn": "savedTo",
+      "args": [
+        "C:\\Users\\Sam\\Downloads\\sharebhai"
+      ],
+      "expected": "Downloads\\sharebhai"
+    },
+    {
+      "name": "a drive folder",
+      "fn": "savedTo",
+      "args": [
+        "D:\\Inbox"
+      ],
+      "expected": "Inbox"
+    },
+    {
+      "name": "the last two segments",
+      "fn": "savedTo",
+      "args": [
+        "D:\\Files\\Share\\Inbox"
+      ],
+      "expected": "Share\\Inbox"
+    },
+    {
+      "name": "drops the user folder, then keeps the last two",
+      "fn": "savedTo",
+      "args": [
+        "C:\\Users\\Sam\\Documents\\Work\\Inbox"
+      ],
+      "expected": "Work\\Inbox"
+    },
+    {
+      "name": "a single folder under the user",
+      "fn": "savedTo",
+      "args": [
+        "C:\\Users\\Sam\\Documents"
+      ],
+      "expected": "Documents"
+    },
+    {
+      "name": "never shows the account name",
+      "fn": "savedTo",
+      "args": [
+        "C:\\Users\\Sam"
+      ],
+      "expected": "your user folder"
+    },
+    {
+      "name": "a trailing slash",
+      "fn": "savedTo",
+      "args": [
+        "C:\\Users\\Sam\\"
+      ],
+      "expected": "your user folder"
+    },
+    {
+      "name": "forward slashes",
+      "fn": "savedTo",
+      "args": [
+        "C:/Users/Sam"
+      ],
+      "expected": "your user folder"
+    },
+    {
+      "name": "deep under the user",
+      "fn": "savedTo",
+      "args": [
+        "C:\\Users\\Sam\\Desktop\\a\\b"
+      ],
+      "expected": "a\\b"
+    },
+    {
+      "name": "a users folder is case-insensitive",
+      "fn": "savedTo",
+      "args": [
+        "C:\\USERS\\Sam\\Downloads"
+      ],
+      "expected": "Downloads"
+    },
+    {
+      "name": "a bare Users folder",
+      "fn": "savedTo",
+      "args": [
+        "C:\\Users"
+      ],
+      "expected": "your user folder"
+    },
+    {
+      "name": "is empty for nothing",
+      "fn": "savedTo",
+      "args": [
+        ""
+      ],
+      "expected": ""
+    },
+    {
+      "name": "is empty for a bare drive",
+      "fn": "savedTo",
+      "args": [
+        "C:\\"
+      ],
+      "expected": ""
+    },
+    {
+      "name": "leaves short names alone",
+      "fn": "middleEllipsis",
+      "args": [
+        "report.pdf",
+        30
+      ],
+      "expected": "report.pdf"
+    },
+    {
+      "name": "keeps the start, the end and the extension",
+      "fn": "middleEllipsis",
+      "args": [
+        "Screenshot_2026-12-11_at_17.41.22_final_final_v3_really_long_name.jpg",
+        32
+      ],
+      "expected": "Screenshot_2026-12-11…g_name.jpg"
+    },
+    {
+      "name": "handles a name with no extension",
+      "fn": "middleEllipsis",
+      "args": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        20
+      ],
+      "expected": "aaaaaaaaaaaaa…aaaaaa"
+    },
+    {
+      "name": "a name exactly at the limit stays",
+      "fn": "middleEllipsis",
+      "args": [
+        "aaaaaaaaaaaaaaaaaaaa",
+        20
+      ],
+      "expected": "aaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "name": "counts UTF-16 units",
+      "fn": "middleEllipsis",
+      "args": [
+        "ééééééééééééééééééééééééé",
+        10
+      ],
+      "expected": "éééééé…ééé"
+    },
+    {
+      "name": "a long extension is not an extension",
+      "fn": "middleEllipsis",
+      "args": [
+        "name.xxxxxxxxxxxxxxxxxxxx",
+        12
+      ],
+      "expected": "name.xxx…xxx"
+    },
+    {
+      "name": "bytes",
+      "fn": "fmtBytes",
+      "args": [
+        999
+      ],
+      "expected": "999 B"
+    },
+    {
+      "name": "kilobytes with a decimal under ten",
+      "fn": "fmtBytes",
+      "args": [
+        1500
+      ],
+      "expected": "1.5 KB"
+    },
+    {
+      "name": "whole megabytes from ten up",
+      "fn": "fmtBytes",
+      "args": [
+        12400000
+      ],
+      "expected": "12 MB"
+    },
+    {
+      "name": "a tie under ten rounds up, as toFixed does",
+      "fn": "fmtBytes",
+      "args": [
+        1250
+      ],
+      "expected": "1.3 KB"
+    },
+    {
+      "name": "a tie from ten up rounds up",
+      "fn": "fmtBytes",
+      "args": [
+        12500
+      ],
+      "expected": "13 KB"
+    },
+    {
+      "name": "gigabytes",
+      "fn": "fmtBytes",
+      "args": [
+        2100000000
+      ],
+      "expected": "2.1 GB"
+    },
+    {
+      "name": "a negative size is empty",
+      "fn": "fmtBytes",
+      "args": [
+        -1
+      ],
+      "expected": ""
+    }
+  ]
+}

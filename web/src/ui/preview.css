@@ -1,5 +1,6 @@
 @layer tokens, base, legacy, components, pages;
 @import "./tokens.css" layer(tokens);
+@import "./fonts-mono.css" layer(base);
 @import "./base.css" layer(base);
 @import "./scrollbar.css" layer(base);
 

@@ -3,6 +3,9 @@ import type { PairedDevice, PendingRequest, SendOutcome } from "../pc/types";
 import type { FeedItem } from "../shared/feed";
 import type { Transfer } from "../shared/size";
 import { Capsule } from "./Capsule";
+import type { CapsuleView } from "./capsuleView";
+import type { DropModel, PeekModel, PickModel } from "./surfaceViews";
+import type { StripModel } from "./stripViews";
 import { useReaction } from "./useReaction";
 import { DropView, PickView } from "./Trays";
 import { PeekView } from "./views";
@@ -30,6 +33,7 @@ const device = (id: string, name: string, connected: boolean): PairedDevice => (
 const pixel = device("d1", "Pixel 8", true);
 const iphone = device("d2", "iPhone", false);
 const iphoneHere = device("d2", "iPhone", true);
+const tablet = device("d4", "Galaxy Tab", true);
 const both = [pixel, iphone];
 
 const link: FeedItem = {
@@ -84,8 +88,24 @@ const moving = (id: number, name: string, done: number, size: number, direction:
 
 const ok = async () => ({ ok: true as const, response: new Response(null, { status: 204 }) });
 
+export interface IslandViewWindow {
+  __islandView?: { surface: "rest" | "peek" | "drop" | "pick" | "strip"; view: CapsuleView | PeekModel | DropModel | PickModel | StripModel };
+}
+
+export const publishStrip = (view: StripModel) => {
+  (window as IslandViewWindow).__islandView = { surface: "strip", view };
+};
+
+const publish = (surface: "rest" | "peek" | "drop" | "pick") => (view: CapsuleView | PeekModel | DropModel | PickModel) => {
+  (window as IslandViewWindow).__islandView = { surface, view };
+};
+const publishView = publish("rest");
+const publishPeek = publish("peek");
+const publishDrop = publish("drop");
+const publishPick = publish("pick");
+
 const capsule = (props: Partial<Parameters<typeof Capsule>[0]> = {}, hold: Parameters<typeof Capsule>[0]["hold"] = {}) => (
-  <Capsule feed={[link]} devices={both} live loaded energy="lively" onRetry={ok} hold={hold} {...props} />
+  <Capsule feed={[link]} devices={both} live loaded energy="lively" onRetry={ok} hold={hold} onView={publishView} {...props} />
 );
 
 const expose = (api: Record<string, unknown>) => Object.assign(window, { p2: api });
@@ -93,24 +113,6 @@ const bump = (key: string) => {
   const w = window as unknown as { p2log?: Record<string, number> };
   w.p2log = { ...w.p2log, [key]: (w.p2log?.[key] ?? 0) + 1 };
 };
-
-function LiveRotate() {
-  const [lastTipAt, setLastTipAt] = useState(0);
-  return (
-    <Capsule
-      feed={[link]}
-      devices={both}
-      live
-      loaded
-      energy="still"
-      lastTipAt={lastTipAt}
-      onTip={(at) => {
-        bump("tip");
-        setLastTipAt(at);
-      }}
-    />
-  );
-}
 
 function LiveReaction() {
   const [devices, setDevices] = useState<PairedDevice[]>([pixel]);
@@ -178,11 +180,11 @@ const longName: FeedItem = {
 };
 
 export const P2_STATES: P2State[] = [
-  { id: "rest", mode: "rest", render: () => capsule({}, { line: "lastItem" }) },
-  { id: "blink", mode: "rest", render: () => capsule({}, { line: "lastItem", blink: true }) },
-  { id: "phones-here", mode: "rest", render: () => capsule({ devices: [pixel, iphoneHere] }, { line: "phonesHere" }) },
-  { id: "tip", mode: "rest", render: () => capsule({}, { line: "tip" }) },
-  { id: "glance", mode: "rest", render: () => capsule({ glance: { kind: "lastItem", text: "Photo from iPhone", em: "· now" } }) },
+  { id: "rest", mode: "rest", render: () => capsule() },
+  { id: "blink", mode: "rest", render: () => capsule({}, { blink: true }) },
+  { id: "phones-two", mode: "rest", render: () => capsule({ devices: [pixel, iphoneHere] }) },
+  { id: "phones-many", mode: "rest", render: () => capsule({ devices: [pixel, iphoneHere, tablet] }) },
+  { id: "glance", mode: "rest", render: () => capsule({ glance: { text: "Photo from iPhone", em: "· now" } }) },
   { id: "surprised", mode: "rest", render: () => capsule({ pending: [request] }) },
   { id: "busy-one", mode: "rest", render: () => capsule({ moving: [moving(1, "report.pdf", 2_100_000, 5_000_000)] }) },
   {
@@ -200,57 +202,55 @@ export const P2_STATES: P2State[] = [
   { id: "sleepy-reconnecting", mode: "rest", render: () => capsule({ live: false }) },
   { id: "sleepy-nophone", mode: "rest", render: () => capsule({ devices: [], feed: [] }) },
   { id: "bhai-off", mode: "rest", render: () => capsule({ showBhai: false }) },
-  { id: "live-rotate", mode: "rest", render: () => <LiveRotate /> },
   { id: "live-reaction", mode: "rest", render: () => <LiveReaction /> },
   { id: "live-retry", mode: "rest", render: () => <LiveRetry /> },
   {
     id: "live-peek-hold",
     mode: "peek",
-    render: () => <PeekView peek={{ kind: "item", itemId: 2 }} item={gate} toClipboard energy="lively" onHold={(h) => bump(h ? "holdOn" : "holdOff")} />,
+    render: () => <PeekView onModel={publishPeek} peek={{ kind: "item", itemId: 2 }} item={gate} toClipboard energy="lively" onHold={(h) => bump(h ? "holdOn" : "holdOff")} />,
   },
   {
     id: "live-pair",
     mode: "peek",
-    render: () => <PeekView peek={{ kind: "pair", requestId: "r1" }} request={request} toClipboard={false} energy="lively" />,
+    render: () => <PeekView onModel={publishPeek} peek={{ kind: "pair", requestId: "r1" }} request={request} toClipboard={false} energy="lively" />,
   },
   {
     id: "live-pick-busy",
     mode: "pick",
-    render: () => <PickView pick={{ count: 1, name: "report.pdf", folders: 0 }} devices={both} onChoose={slow} onCancel={() => {}} energy="lively" />,
+    render: () => <PickView onModel={publishPick} pick={{ count: 1, name: "report.pdf", folders: 0 }} devices={both} onChoose={slow} onCancel={() => {}} energy="lively" />,
   },
-  { id: "rest-long", mode: "rest", render: () => capsule({ devices: [longPhone, iphone], feed: [{ ...longName, createdAt: min(1) }] }, { line: "lastItem" }) },
   {
     id: "peek-pair",
     mode: "peek",
-    render: () => <PeekView peek={{ kind: "pair", requestId: "r1" }} request={request} toClipboard={false} energy="lively" />,
+    render: () => <PeekView onModel={publishPeek} peek={{ kind: "pair", requestId: "r1" }} request={request} toClipboard={false} energy="lively" />,
   },
   {
     id: "peek-text",
     mode: "peek",
-    render: () => <PeekView peek={{ kind: "item", itemId: 2 }} item={{ ...gate, createdAt: NOW - 4_000 }} toClipboard energy="lively" />,
+    render: () => <PeekView onModel={publishPeek} peek={{ kind: "item", itemId: 2 }} item={{ ...gate, createdAt: NOW - 4_000 }} toClipboard energy="lively" />,
   },
   {
     id: "peek-copied",
     mode: "peek",
     after: "copy-ok",
-    render: () => <PeekView peek={{ kind: "item", itemId: 2 }} item={{ ...gate, createdAt: NOW - 4_000 }} toClipboard energy="lively" />,
+    render: () => <PeekView onModel={publishPeek} peek={{ kind: "item", itemId: 2 }} item={{ ...gate, createdAt: NOW - 4_000 }} toClipboard energy="lively" />,
   },
   {
     id: "peek-blocked",
     mode: "peek",
     after: "copy-fail",
-    render: () => <PeekView peek={{ kind: "item", itemId: 2 }} item={gate} toClipboard energy="lively" />,
+    render: () => <PeekView onModel={publishPeek} peek={{ kind: "item", itemId: 2 }} item={gate} toClipboard energy="lively" />,
   },
   {
     id: "peek-link",
     mode: "peek",
-    render: () => <PeekView peek={{ kind: "item", itemId: 3 }} item={freshLink} toClipboard={false} energy="lively" />,
+    render: () => <PeekView onModel={publishPeek} peek={{ kind: "item", itemId: 3 }} item={freshLink} toClipboard={false} energy="lively" />,
   },
   {
     id: "peek-file",
     mode: "peek",
     render: () => (
-      <PeekView peek={{ kind: "item", itemId: 4 }} item={photo} toClipboard={false} receiveDir="C:\\Users\\Sam\\Downloads" energy="lively" />
+      <PeekView onModel={publishPeek} peek={{ kind: "item", itemId: 4 }} item={photo} toClipboard={false} receiveDir="C:\\Users\\Sam\\Downloads" energy="lively" />
     ),
   },
   {
@@ -258,6 +258,7 @@ export const P2_STATES: P2State[] = [
     mode: "peek",
     render: () => (
       <PeekView
+        onModel={publishPeek}
         peek={{ kind: "notice", id: 1, text: "Sending report.pdf to Pixel 8" }}
         toClipboard={false}
         sending={moving(9, "report.pdf", 2_100_000, 5_000_000, "pc->phone")}
@@ -268,33 +269,33 @@ export const P2_STATES: P2State[] = [
   {
     id: "peek-missed",
     mode: "peek",
-    render: () => <PeekView peek={{ kind: "notice", id: 2, text: "Drop onto a device or Keep on shelf" }} toClipboard={false} energy="lively" />,
+    render: () => <PeekView onModel={publishPeek} peek={{ kind: "notice", id: 2, text: "Drop onto a device or Keep on shelf" }} toClipboard={false} energy="lively" />,
   },
   {
     id: "peek-folder",
     mode: "peek",
-    render: () => <PeekView peek={{ kind: "notice", id: 3, text: "Folders are skipped. Only files can be sent." }} toClipboard={false} energy="lively" />,
+    render: () => <PeekView onModel={publishPeek} peek={{ kind: "notice", id: 3, text: "Folders are skipped. Only files can be sent." }} toClipboard={false} energy="lively" />,
   },
   {
     id: "peek-long",
     mode: "peek",
-    render: () => <PeekView peek={{ kind: "item", itemId: 6 }} item={longText} toClipboard energy="lively" />,
+    render: () => <PeekView onModel={publishPeek} peek={{ kind: "item", itemId: 6 }} item={longText} toClipboard energy="lively" />,
   },
   {
     id: "peek-file-long",
     mode: "peek",
-    render: () => <PeekView peek={{ kind: "item", itemId: 7 }} item={longName} toClipboard={false} receiveDir="C:\\Users\\Sam\\Downloads" energy="lively" />,
+    render: () => <PeekView onModel={publishPeek} peek={{ kind: "item", itemId: 7 }} item={longName} toClipboard={false} receiveDir="C:\\Users\\Sam\\Downloads" energy="lively" />,
   },
   {
     id: "drop",
     mode: "drop",
-    render: () => <DropView devices={both} hot="d1" files={{ name: "report.pdf", more: 2 }} energy="lively" />,
+    render: () => <DropView onModel={publishDrop} devices={both} hot="d1" files={{ name: "report.pdf", more: 2 }} energy="lively" />,
   },
   {
     id: "pick",
     mode: "pick",
     render: () => (
-      <PickView pick={{ count: 3, name: "report.pdf", folders: 1 }} devices={both} onChoose={ok} onCancel={() => {}} energy="lively" />
+      <PickView onModel={publishPick} pick={{ count: 3, name: "report.pdf", folders: 1 }} devices={both} onChoose={ok} onCancel={() => {}} energy="lively" />
     ),
   },
   {
@@ -302,6 +303,7 @@ export const P2_STATES: P2State[] = [
     mode: "pick",
     render: () => (
       <PickView
+        onModel={publishPick}
         pick={{ count: 1, name: "report.pdf", folders: 0, errors: { shelf: "Could not keep report.pdf. The file is no longer there." } }}
         devices={[]}
         onChoose={ok}
@@ -315,6 +317,7 @@ export const P2_STATES: P2State[] = [
     mode: "pick",
     render: () => (
       <PickView
+        onModel={publishPick}
         pick={{ count: 1, name: longName.text, folders: 0, errors: { d3: "That phone is no longer paired. Pair it again, then send again." } }}
         devices={[longPhone, iphone]}
         onChoose={ok}

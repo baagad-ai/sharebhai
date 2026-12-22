@@ -1,0 +1,41 @@
+{
+ "surface": "peek",
+ "view": {
+  "kind": "item",
+  "role": "status",
+  "lead": {
+   "kind": "bhai",
+   "state": "happy"
+  },
+  "title": "Screenshot_2026-12-11_a…_check.jpg",
+  "body": {
+   "kind": "thumb",
+   "itemId": 7
+  },
+  "errors": [],
+  "actions": [
+   {
+    "action": {
+     "kind": "showInFolder"
+    },
+    "label": "Show in folder",
+    "variant": "glass",
+    "disabled": false,
+    "icon": "folder"
+   },
+   {
+    "action": {
+     "kind": "view",
+     "itemId": 7
+    },
+    "label": "View",
+    "variant": "primary",
+    "disabled": false,
+    "icon": "eye"
+   }
+  ],
+  "held": false,
+  "sub": "From Pixel 8 Pro of a person with a very long name · 4.2 MB · saved to Downloads",
+  "fullTitle": "Screenshot_2026-12-11_at_17.41.22_final_final_v3_really_long_name_for_the_overlap_check.jpg"
+ }
+}

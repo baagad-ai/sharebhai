@@ -1,0 +1,1103 @@
+{
+  "cases": [
+    {
+      "name": "records the first snapshot without a peek",
+      "fn": "detectArrival",
+      "args": [
+        null,
+        [
+          {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t1",
+            "createdAt": 1000,
+            "fromDevice": "iPhone"
+          },
+          {
+            "id": 2,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t2",
+            "createdAt": 2000,
+            "fromDevice": "iPhone"
+          }
+        ],
+        [
+          {
+            "id": "a",
+            "deviceName": "Pixel",
+            "code": "1234",
+            "createdAt": 1
+          }
+        ]
+      ],
+      "expected": {
+        "peek": null,
+        "seen": {
+          "lastItemId": 2,
+          "pairs": [
+            "a"
+          ],
+          "doneFiles": [],
+          "noticeId": 0
+        }
+      }
+    },
+    {
+      "name": "records done received files at the start",
+      "fn": "detectArrival",
+      "args": [
+        null,
+        [
+          {
+            "id": 5,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f5.jpg",
+            "createdAt": 5000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "f5.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "done",
+              "thumb": true
+            }
+          },
+          {
+            "id": 6,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t6",
+            "createdAt": 6000,
+            "fromDevice": "iPhone"
+          }
+        ],
+        []
+      ],
+      "expected": {
+        "peek": null,
+        "seen": {
+          "lastItemId": 6,
+          "pairs": [],
+          "doneFiles": [
+            5
+          ],
+          "noticeId": 0
+        }
+      }
+    },
+    {
+      "name": "records the notice id at the start",
+      "fn": "detectArrival",
+      "args": [
+        null,
+        [],
+        [],
+        {
+          "id": 3,
+          "text": "old"
+        }
+      ],
+      "expected": {
+        "peek": null,
+        "seen": {
+          "lastItemId": 0,
+          "pairs": [],
+          "doneFiles": [],
+          "noticeId": 3
+        }
+      }
+    },
+    {
+      "name": "peeks at a new item from a phone",
+      "fn": "arrivalPeeks",
+      "args": [
+        [
+          {
+            "feed": [
+              {
+                "id": 1,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t1",
+                "createdAt": 1000,
+                "fromDevice": "iPhone"
+              }
+            ],
+            "pending": []
+          },
+          {
+            "feed": [
+              {
+                "id": 1,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t1",
+                "createdAt": 1000,
+                "fromDevice": "iPhone"
+              },
+              {
+                "id": 2,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t2",
+                "createdAt": 2000,
+                "fromDevice": "iPhone"
+              }
+            ],
+            "pending": []
+          }
+        ]
+      ],
+      "expected": [
+        null,
+        {
+          "kind": "item",
+          "itemId": 2
+        }
+      ]
+    },
+    {
+      "name": "not at one from this PC",
+      "fn": "arrivalPeeks",
+      "args": [
+        [
+          {
+            "feed": [
+              {
+                "id": 1,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t1",
+                "createdAt": 1000,
+                "fromDevice": "iPhone"
+              }
+            ],
+            "pending": []
+          },
+          {
+            "feed": [
+              {
+                "id": 1,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t1",
+                "createdAt": 1000,
+                "fromDevice": "iPhone"
+              },
+              {
+                "id": 2,
+                "direction": "pc->phone",
+                "kind": "text",
+                "text": "t2",
+                "createdAt": 2000,
+                "fromDevice": "iPhone"
+              }
+            ],
+            "pending": []
+          }
+        ]
+      ],
+      "expected": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "a new pairing request beats a new item, and is announced once",
+      "fn": "arrivalPeeks",
+      "args": [
+        [
+          {
+            "feed": [
+              {
+                "id": 1,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t1",
+                "createdAt": 1000,
+                "fromDevice": "iPhone"
+              }
+            ],
+            "pending": []
+          },
+          {
+            "feed": [
+              {
+                "id": 1,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t1",
+                "createdAt": 1000,
+                "fromDevice": "iPhone"
+              },
+              {
+                "id": 2,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t2",
+                "createdAt": 2000,
+                "fromDevice": "iPhone"
+              }
+            ],
+            "pending": [
+              {
+                "id": "a",
+                "deviceName": "Pixel",
+                "code": "1234",
+                "createdAt": 1
+              }
+            ]
+          },
+          {
+            "feed": [
+              {
+                "id": 1,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t1",
+                "createdAt": 1000,
+                "fromDevice": "iPhone"
+              },
+              {
+                "id": 2,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t2",
+                "createdAt": 2000,
+                "fromDevice": "iPhone"
+              }
+            ],
+            "pending": [
+              {
+                "id": "a",
+                "deviceName": "Pixel",
+                "code": "1234",
+                "createdAt": 1
+              }
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        null,
+        {
+          "kind": "pair",
+          "requestId": "a"
+        },
+        null
+      ]
+    },
+    {
+      "name": "an item is announced once",
+      "fn": "arrivalPeeks",
+      "args": [
+        [
+          {
+            "feed": [
+              {
+                "id": 1,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t1",
+                "createdAt": 1000,
+                "fromDevice": "iPhone"
+              }
+            ],
+            "pending": []
+          },
+          {
+            "feed": [
+              {
+                "id": 1,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t1",
+                "createdAt": 1000,
+                "fromDevice": "iPhone"
+              },
+              {
+                "id": 2,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t2",
+                "createdAt": 2000,
+                "fromDevice": "iPhone"
+              }
+            ],
+            "pending": []
+          },
+          {
+            "feed": [
+              {
+                "id": 1,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t1",
+                "createdAt": 1000,
+                "fromDevice": "iPhone"
+              },
+              {
+                "id": 2,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t2",
+                "createdAt": 2000,
+                "fromDevice": "iPhone"
+              }
+            ],
+            "pending": []
+          }
+        ]
+      ],
+      "expected": [
+        null,
+        {
+          "kind": "item",
+          "itemId": 2
+        },
+        null
+      ]
+    },
+    {
+      "name": "the newest of several new items wins",
+      "fn": "arrivalPeeks",
+      "args": [
+        [
+          {
+            "feed": [
+              {
+                "id": 1,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t1",
+                "createdAt": 1000,
+                "fromDevice": "iPhone"
+              }
+            ],
+            "pending": []
+          },
+          {
+            "feed": [
+              {
+                "id": 1,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t1",
+                "createdAt": 1000,
+                "fromDevice": "iPhone"
+              },
+              {
+                "id": 2,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t2",
+                "createdAt": 2000,
+                "fromDevice": "iPhone"
+              },
+              {
+                "id": 3,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t3",
+                "createdAt": 3000,
+                "fromDevice": "iPhone"
+              }
+            ],
+            "pending": []
+          }
+        ]
+      ],
+      "expected": [
+        null,
+        {
+          "kind": "item",
+          "itemId": 3
+        }
+      ]
+    },
+    {
+      "name": "a received file is announced once, when done, not while it arrives",
+      "fn": "arrivalPeeks",
+      "args": [
+        [
+          {
+            "feed": [
+              {
+                "id": 1,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t1",
+                "createdAt": 1000,
+                "fromDevice": "iPhone"
+              }
+            ],
+            "pending": []
+          },
+          {
+            "feed": [
+              {
+                "id": 1,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t1",
+                "createdAt": 1000,
+                "fromDevice": "iPhone"
+              },
+              {
+                "id": 2,
+                "direction": "phone->pc",
+                "kind": "file",
+                "text": "f2.jpg",
+                "createdAt": 2000,
+                "fromDevice": "iPhone",
+                "file": {
+                  "name": "f2.jpg",
+                  "size": 1000,
+                  "mime": "image/jpeg",
+                  "state": "receiving",
+                  "thumb": true
+                }
+              }
+            ],
+            "pending": []
+          },
+          {
+            "feed": [
+              {
+                "id": 1,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t1",
+                "createdAt": 1000,
+                "fromDevice": "iPhone"
+              },
+              {
+                "id": 2,
+                "direction": "phone->pc",
+                "kind": "file",
+                "text": "f2.jpg",
+                "createdAt": 2000,
+                "fromDevice": "iPhone",
+                "file": {
+                  "name": "f2.jpg",
+                  "size": 1000,
+                  "mime": "image/jpeg",
+                  "state": "done",
+                  "thumb": true
+                }
+              }
+            ],
+            "pending": []
+          },
+          {
+            "feed": [
+              {
+                "id": 1,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t1",
+                "createdAt": 1000,
+                "fromDevice": "iPhone"
+              },
+              {
+                "id": 2,
+                "direction": "phone->pc",
+                "kind": "file",
+                "text": "f2.jpg",
+                "createdAt": 2000,
+                "fromDevice": "iPhone",
+                "file": {
+                  "name": "f2.jpg",
+                  "size": 1000,
+                  "mime": "image/jpeg",
+                  "state": "done",
+                  "thumb": true
+                }
+              }
+            ],
+            "pending": []
+          }
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        {
+          "kind": "item",
+          "itemId": 2
+        },
+        null
+      ]
+    },
+    {
+      "name": "does not announce a file this PC sent",
+      "fn": "arrivalPeeks",
+      "args": [
+        [
+          {
+            "feed": [
+              {
+                "id": 5,
+                "direction": "phone->pc",
+                "kind": "file",
+                "text": "f5.jpg",
+                "createdAt": 5000,
+                "fromDevice": "iPhone",
+                "file": {
+                  "name": "f5.jpg",
+                  "size": 1000,
+                  "mime": "image/jpeg",
+                  "state": "done",
+                  "thumb": true
+                }
+              }
+            ],
+            "pending": []
+          },
+          {
+            "feed": [
+              {
+                "id": 5,
+                "direction": "phone->pc",
+                "kind": "file",
+                "text": "f5.jpg",
+                "createdAt": 5000,
+                "fromDevice": "iPhone",
+                "file": {
+                  "name": "f5.jpg",
+                  "size": 1000,
+                  "mime": "image/jpeg",
+                  "state": "done",
+                  "thumb": true
+                }
+              },
+              {
+                "id": 6,
+                "direction": "pc->phone",
+                "kind": "file",
+                "text": "f6.jpg",
+                "createdAt": 6000,
+                "fromDevice": "iPhone",
+                "file": {
+                  "name": "f6.jpg",
+                  "size": 1000,
+                  "mime": "image/jpeg",
+                  "state": "done",
+                  "thumb": true
+                }
+              }
+            ],
+            "pending": []
+          }
+        ]
+      ],
+      "expected": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "does not announce a file already done at start",
+      "fn": "arrivalPeeks",
+      "args": [
+        [
+          {
+            "feed": [
+              {
+                "id": 5,
+                "direction": "phone->pc",
+                "kind": "file",
+                "text": "f5.jpg",
+                "createdAt": 5000,
+                "fromDevice": "iPhone",
+                "file": {
+                  "name": "f5.jpg",
+                  "size": 1000,
+                  "mime": "image/jpeg",
+                  "state": "done",
+                  "thumb": true
+                }
+              }
+            ],
+            "pending": []
+          },
+          {
+            "feed": [
+              {
+                "id": 5,
+                "direction": "phone->pc",
+                "kind": "file",
+                "text": "f5.jpg",
+                "createdAt": 5000,
+                "fromDevice": "iPhone",
+                "file": {
+                  "name": "f5.jpg",
+                  "size": 1000,
+                  "mime": "image/jpeg",
+                  "state": "done",
+                  "thumb": true
+                }
+              }
+            ],
+            "pending": []
+          }
+        ]
+      ],
+      "expected": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "shows a notice once, after the first snapshot",
+      "fn": "arrivalPeeks",
+      "args": [
+        [
+          {
+            "feed": [],
+            "pending": [],
+            "notice": {
+              "id": 3,
+              "text": "old"
+            }
+          },
+          {
+            "feed": [],
+            "pending": [],
+            "notice": {
+              "id": 3,
+              "text": "old"
+            }
+          },
+          {
+            "feed": [],
+            "pending": [],
+            "notice": {
+              "id": 4,
+              "text": "Sending 3 files to Pixel 8"
+            }
+          },
+          {
+            "feed": [],
+            "pending": [],
+            "notice": {
+              "id": 4,
+              "text": "Sending 3 files to Pixel 8"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        {
+          "kind": "notice",
+          "id": 4,
+          "text": "Sending 3 files to Pixel 8"
+        },
+        null
+      ]
+    },
+    {
+      "name": "a notice with no text is ignored",
+      "fn": "arrivalPeeks",
+      "args": [
+        [
+          {
+            "feed": [],
+            "pending": [],
+            "notice": {
+              "id": 1,
+              "text": "a"
+            }
+          },
+          {
+            "feed": [],
+            "pending": [],
+            "notice": {
+              "id": 2,
+              "text": ""
+            }
+          }
+        ]
+      ],
+      "expected": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "a pairing request beats a notice",
+      "fn": "arrivalPeeks",
+      "args": [
+        [
+          {
+            "feed": [],
+            "pending": [],
+            "notice": {
+              "id": 3,
+              "text": "old"
+            }
+          },
+          {
+            "feed": [],
+            "pending": [
+              {
+                "id": "a",
+                "deviceName": "Pixel",
+                "code": "1234",
+                "createdAt": 1
+              }
+            ],
+            "notice": {
+              "id": 5,
+              "text": "z"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        null,
+        {
+          "kind": "pair",
+          "requestId": "a"
+        }
+      ]
+    },
+    {
+      "name": "a notice beats an item",
+      "fn": "arrivalPeeks",
+      "args": [
+        [
+          {
+            "feed": [
+              {
+                "id": 1,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t1",
+                "createdAt": 1000,
+                "fromDevice": "iPhone"
+              }
+            ],
+            "pending": []
+          },
+          {
+            "feed": [
+              {
+                "id": 1,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t1",
+                "createdAt": 1000,
+                "fromDevice": "iPhone"
+              },
+              {
+                "id": 2,
+                "direction": "phone->pc",
+                "kind": "text",
+                "text": "t2",
+                "createdAt": 2000,
+                "fromDevice": "iPhone"
+              }
+            ],
+            "pending": [],
+            "notice": {
+              "id": 1,
+              "text": "z"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        null,
+        {
+          "kind": "notice",
+          "id": 1,
+          "text": "z"
+        }
+      ]
+    },
+    {
+      "name": "the first request already pending is not announced",
+      "fn": "arrivalPeeks",
+      "args": [
+        [
+          {
+            "feed": [],
+            "pending": [
+              {
+                "id": "a",
+                "deviceName": "Pixel",
+                "code": "1234",
+                "createdAt": 1
+              }
+            ]
+          },
+          {
+            "feed": [],
+            "pending": [
+              {
+                "id": "a",
+                "deviceName": "Pixel",
+                "code": "1234",
+                "createdAt": 1
+              }
+            ]
+          },
+          {
+            "feed": [],
+            "pending": [
+              {
+                "id": "a",
+                "deviceName": "Pixel",
+                "code": "1234",
+                "createdAt": 1
+              },
+              {
+                "id": "b",
+                "deviceName": "Pixel",
+                "code": "1234",
+                "createdAt": 1
+              }
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        null,
+        null,
+        {
+          "kind": "pair",
+          "requestId": "b"
+        }
+      ]
+    },
+    {
+      "name": "shows live progress over the snapshot",
+      "fn": "activeTransfers",
+      "args": [
+        [
+          {
+            "id": 1,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "x",
+            "size": 1000,
+            "done": 100,
+            "state": "receiving"
+          },
+          {
+            "id": 2,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "x",
+            "size": 1000,
+            "done": 0,
+            "state": "sending"
+          }
+        ],
+        {
+          "1": {
+            "id": 1,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "x",
+            "size": 1000,
+            "done": 600,
+            "state": "receiving"
+          },
+          "2": {
+            "id": 2,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "x",
+            "size": 1000,
+            "done": 1000,
+            "state": "done"
+          },
+          "3": {
+            "id": 3,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "x",
+            "size": 1000,
+            "done": 5,
+            "state": "receiving"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": 1,
+          "deviceId": "d",
+          "direction": "phone->pc",
+          "name": "x",
+          "size": 1000,
+          "done": 600,
+          "state": "receiving"
+        },
+        {
+          "id": 3,
+          "deviceId": "d",
+          "direction": "phone->pc",
+          "name": "x",
+          "size": 1000,
+          "done": 5,
+          "state": "receiving"
+        }
+      ]
+    },
+    {
+      "name": "sorts by id",
+      "fn": "activeTransfers",
+      "args": [
+        [
+          {
+            "id": 5,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "x",
+            "size": 1000,
+            "done": 1,
+            "state": "receiving"
+          },
+          {
+            "id": 2,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "x",
+            "size": 1000,
+            "done": 1,
+            "state": "receiving"
+          }
+        ],
+        {}
+      ],
+      "expected": [
+        {
+          "id": 2,
+          "deviceId": "d",
+          "direction": "phone->pc",
+          "name": "x",
+          "size": 1000,
+          "done": 1,
+          "state": "receiving"
+        },
+        {
+          "id": 5,
+          "deviceId": "d",
+          "direction": "phone->pc",
+          "name": "x",
+          "size": 1000,
+          "done": 1,
+          "state": "receiving"
+        }
+      ]
+    },
+    {
+      "name": "drops offered, failed and cancelled",
+      "fn": "activeTransfers",
+      "args": [
+        [
+          {
+            "id": 1,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "x",
+            "size": 1000,
+            "done": 1,
+            "state": "offered"
+          },
+          {
+            "id": 2,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "x",
+            "size": 1000,
+            "done": 1,
+            "state": "failed"
+          },
+          {
+            "id": 3,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "x",
+            "size": 1000,
+            "done": 1,
+            "state": "cancelled"
+          },
+          {
+            "id": 4,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "x",
+            "size": 1000,
+            "done": 1,
+            "state": "sending"
+          }
+        ],
+        {}
+      ],
+      "expected": [
+        {
+          "id": 4,
+          "deviceId": "d",
+          "direction": "phone->pc",
+          "name": "x",
+          "size": 1000,
+          "done": 1,
+          "state": "sending"
+        }
+      ]
+    },
+    {
+      "name": "is nothing for never",
+      "fn": "skipNoticeLeft",
+      "args": [
+        0,
+        10000
+      ],
+      "expected": 0
+    },
+    {
+      "name": "shows for six seconds",
+      "fn": "skipNoticeLeft",
+      "args": [
+        10000,
+        12000
+      ],
+      "expected": 4000
+    },
+    {
+      "name": "ends at six seconds",
+      "fn": "skipNoticeLeft",
+      "args": [
+        10000,
+        16000
+      ],
+      "expected": 0
+    },
+    {
+      "name": "is nothing after",
+      "fn": "skipNoticeLeft",
+      "args": [
+        10000,
+        20000
+      ],
+      "expected": 0
+    },
+    {
+      "name": "is the whole six seconds at once",
+      "fn": "skipNoticeLeft",
+      "args": [
+        10000,
+        10000
+      ],
+      "expected": 6000
+    }
+  ]
+}

@@ -33,7 +33,7 @@ export function ItemAside({
       <div className={`${aside.stage} ${aside.view}`}>
         {focus.file ? (
           focus.file.thumb ? (
-            <img className={aside.thumb} src={thumbUrl(focus.id)} alt={focus.file.name} />
+            <img className={aside.thumb} src={thumbUrl(focus.id)} alt={focus.file.name} decoding="async" />
           ) : (
             <div className={aside.fileFace}>
               <span className={aside.fileTile}>

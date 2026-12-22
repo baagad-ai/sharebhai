@@ -1,0 +1,320 @@
+{
+  "cases": [
+    {
+      "name": "a finished file, in canvas order",
+      "fn": "cardMenuRows",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1,
+          "file": {
+            "name": "beach.jpg",
+            "size": 10,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": true
+          }
+        },
+        {}
+      ],
+      "expected": [
+        {
+          "id": "reveal",
+          "label": "Show in folder",
+          "icon": "folder",
+          "disabled": false
+        },
+        {
+          "id": "open",
+          "label": "Open",
+          "icon": "open",
+          "disabled": false
+        },
+        {
+          "id": "send",
+          "label": "Send to…",
+          "icon": "send",
+          "disabled": false,
+          "trailing": "chev"
+        },
+        {
+          "id": "pin",
+          "label": "Pin",
+          "icon": "pin"
+        },
+        {
+          "id": "board",
+          "label": "Add to board",
+          "icon": "board"
+        },
+        {
+          "id": "delete",
+          "label": "Delete",
+          "icon": "trash",
+          "danger": true,
+          "separatorBefore": true
+        }
+      ]
+    },
+    {
+      "name": "a file still arriving keeps its rows disabled, with the note",
+      "fn": "cardMenuRows",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1,
+          "file": {
+            "name": "beach.jpg",
+            "size": 10,
+            "mime": "image/jpeg",
+            "state": "receiving",
+            "thumb": true
+          }
+        },
+        {
+          "2": {
+            "id": 2,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "beach.jpg",
+            "size": 10,
+            "done": 3,
+            "state": "receiving"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "reveal",
+          "label": "Show in folder",
+          "icon": "folder",
+          "disabled": true,
+          "noteOf": "send"
+        },
+        {
+          "id": "open",
+          "label": "Open",
+          "icon": "open",
+          "disabled": true,
+          "noteOf": "send"
+        },
+        {
+          "id": "send",
+          "label": "Send to…",
+          "icon": "send",
+          "disabled": true,
+          "note": "Open, Show in folder and Send to… work once the file has finished.",
+          "trailing": "chev"
+        },
+        {
+          "id": "pin",
+          "label": "Pin",
+          "icon": "pin"
+        },
+        {
+          "id": "board",
+          "label": "Add to board",
+          "icon": "board"
+        },
+        {
+          "id": "delete",
+          "label": "Delete",
+          "icon": "trash",
+          "danger": true,
+          "separatorBefore": true
+        }
+      ]
+    },
+    {
+      "name": "text has no file rows",
+      "fn": "cardMenuRows",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "hello",
+          "createdAt": 1
+        },
+        {}
+      ],
+      "expected": [
+        {
+          "id": "pin",
+          "label": "Pin",
+          "icon": "pin"
+        },
+        {
+          "id": "board",
+          "label": "Add to board",
+          "icon": "board"
+        },
+        {
+          "id": "delete",
+          "label": "Delete",
+          "icon": "trash",
+          "danger": true,
+          "separatorBefore": true
+        }
+      ]
+    },
+    {
+      "name": "pinned, on a board",
+      "fn": "cardMenuRows",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "hello",
+          "createdAt": 1,
+          "pinned": true,
+          "board": "Trip"
+        },
+        {}
+      ],
+      "expected": [
+        {
+          "id": "pin",
+          "label": "Unpin",
+          "icon": "pin"
+        },
+        {
+          "id": "board",
+          "label": "Change board",
+          "icon": "board"
+        },
+        {
+          "id": "unboard",
+          "label": "Remove from Trip",
+          "icon": "x"
+        },
+        {
+          "id": "delete",
+          "label": "Delete",
+          "icon": "trash",
+          "danger": true,
+          "separatorBefore": true
+        }
+      ]
+    },
+    {
+      "name": "an away phone waits, Ready only when asked",
+      "fn": "sendTargets",
+      "args": [
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connected": false
+          }
+        ],
+        false
+      ],
+      "expected": [
+        {
+          "id": "d1",
+          "title": "Pixel 8",
+          "icon": "phone",
+          "tone": "default"
+        },
+        {
+          "id": "d2",
+          "title": "iPhone",
+          "sub": "waits",
+          "icon": "phone",
+          "tone": "away"
+        },
+        {
+          "id": "all",
+          "title": "All phones",
+          "icon": "phones",
+          "tone": "default"
+        }
+      ]
+    },
+    {
+      "name": "Ready when asked",
+      "fn": "sendTargets",
+      "args": [
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connected": false
+          }
+        ],
+        true
+      ],
+      "expected": [
+        {
+          "id": "d1",
+          "title": "Pixel 8",
+          "sub": "Ready",
+          "icon": "phone",
+          "tone": "default"
+        },
+        {
+          "id": "d2",
+          "title": "iPhone",
+          "sub": "waits",
+          "icon": "phone",
+          "tone": "away"
+        },
+        {
+          "id": "all",
+          "title": "All phones",
+          "icon": "phones",
+          "tone": "default"
+        }
+      ]
+    },
+    {
+      "name": "one phone has no All phones",
+      "fn": "sendTargets",
+      "args": [
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connected": true
+          }
+        ],
+        false
+      ],
+      "expected": [
+        {
+          "id": "d1",
+          "title": "Pixel 8",
+          "icon": "phone",
+          "tone": "default"
+        }
+      ]
+    },
+    {
+      "name": "no phones, no targets",
+      "fn": "sendTargets",
+      "args": [
+        [],
+        false
+      ],
+      "expected": []
+    }
+  ]
+}

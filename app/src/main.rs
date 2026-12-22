@@ -22,8 +22,13 @@ use tokio::task::AbortHandle;
 
 const ERROR: &str = "error";
 
+pub const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,msEdgeDash,AutofillServerCommunication,OptimizationHints,MediaRouter,Translate --enable-features=NetworkServiceInProcess,NetworkServiceInProcess2 --in-process-gpu --disable-component-update --disable-background-networking --disable-domain-reliability";
+
 /// Bring the island back if it was hidden.
 fn show_island(app: &AppHandle) {
+    if island::native::enabled() {
+        island::native::set_hidden(false);
+    }
     if let Some(i) = app.try_state::<Arc<island::Island>>() {
         i.set_user_hidden(app, false);
     }
@@ -37,6 +42,7 @@ fn show_error(app: &AppHandle, error: &StartError) {
         .and_then(|u| {
             WebviewWindowBuilder::new(app, ERROR, WebviewUrl::CustomProtocol(u))
                 .title(start_error::TITLE)
+                .additional_browser_args(BROWSER_ARGS)
                 .inner_size(520.0, 260.0)
                 .resizable(false)
                 .build()
@@ -58,44 +64,89 @@ fn first_port() -> u16 {
         .unwrap_or(8787)
 }
 
-fn start(
-    app: &AppHandle,
-    rt: &tokio::runtime::Runtime,
-    verb: &'static str,
-) -> Result<(AbortHandle, Arc<island::Island>), StartError> {
-    // Start on this PC only. The LAN address opens later, after the person has
-    // been told what Windows will ask (first run), or at once on later runs.
+type Started = (Arc<phone_share::core::Core>, AbortHandle);
+
+async fn start_server(verb: &'static str) -> Result<Started, StartError> {
     let (first, last) = (first_port(), first_port() + 13);
-    let listener = rt
-        .block_on(net::bind_loopback(first..=last))
+    let listener = net::bind_loopback(first..=last)
+        .await
         .map_err(|e| StartError::from_bind(&e, first, last))?;
     let port = listener.local_addr().map(|a| a.port()).unwrap_or(0);
-    let (core, https) = rt.block_on(server::make_core_on(
+    let (core, https) = server::make_core_on(
         Config::default(),
         port,
         net::detect_lan_ip(),
         std::net::IpAddr::V4(std::net::Ipv4Addr::LOCALHOST),
-    ));
-    app.manage(core.clone());
+    )
+    .await;
     if core.settings().lan_enabled {
         let c = core.clone();
-        rt.spawn(async move {
+        tokio::spawn(async move {
             if let Err(e) = server::open_lan(c, false).await {
                 tracing::warn!("the network address did not open: {e}");
             }
         });
     }
     clipboard::start_watcher(core.clone());
-    let island_core = core.clone();
-    app.manage(sendhub::Dispatch::start(core.clone()));
-    rt.spawn(sendhub::registry_sync(core.clone(), verb));
-    let task = rt.spawn(async move {
-        if let Err(e) = server::serve_all(listener, https, core).await {
+    tokio::spawn(sendhub::registry_sync(core.clone(), verb));
+    let served = core.clone();
+    let task = tokio::spawn(async move {
+        if let Err(e) = server::serve_all(listener, https, served).await {
             tracing::error!("server stopped: {e}");
         }
     });
-    let island = island::create(app, island_core).map_err(StartError::Other)?;
-    Ok((task.abort_handle(), island))
+    Ok((core, task.abort_handle()))
+}
+
+fn begin_start<T, W>(
+    rt: &tokio::runtime::Runtime,
+    work: W,
+    deliver: impl FnOnce(T) + Send + 'static,
+) where
+    T: Send + 'static,
+    W: std::future::Future<Output = T> + Send + 'static,
+{
+    rt.spawn(async move { deliver(work.await) });
+}
+
+fn finish_start(
+    app: &AppHandle,
+    started: Result<Started, StartError>,
+    t0: std::time::Instant,
+    rt: tokio::runtime::Handle,
+) {
+    let ready = started.and_then(|(core, server)| {
+        app.manage(core.clone());
+        app.manage(sendhub::Dispatch::start(core.clone()));
+        if island::route(island::native::enabled()) == island::Route::Host {
+            let face = island::native::start(core.clone()).map_err(StartError::Other)?;
+            let island = island::detached(core.clone());
+            let web = island::panel::start(app, core, island.clone(), rt, t0, Some(face.clone()));
+            face.set_host(web.clone());
+            app.manage(web);
+            return Ok((server, Some(island)));
+        }
+        let island = island::create(app, core).map_err(StartError::Other)?;
+        Ok((server, Some(island)))
+    });
+    match ready {
+        Ok((server, island)) => {
+            if let Some(island) = island {
+                app.manage(island);
+            }
+            register_hotkey(app);
+            if let Err(e) = add_tray(app, server) {
+                show_error(app, &StartError::Other(e.to_string()));
+                return;
+            }
+            sendhub::handle_args(app, std::env::args().skip(1).collect());
+            tracing::info!(
+                "island and tray up {} ms after main began",
+                t0.elapsed().as_millis()
+            );
+        }
+        Err(error) => show_error(app, &error),
+    }
 }
 
 fn add_tray(app: &AppHandle, server: AbortHandle) -> tauri::Result<()> {
@@ -123,11 +174,17 @@ fn add_tray(app: &AppHandle, server: AbortHandle) -> tauri::Result<()> {
                 }
             }
             "island-show" | "island-hide" => {
+                if island::native::enabled() {
+                    island::native::set_hidden(event.id.as_ref() == "island-hide");
+                }
                 if let Some(i) = app.try_state::<Arc<island::Island>>() {
                     i.set_user_hidden(app, event.id.as_ref() == "island-hide");
                 }
             }
             "quit" => {
+                if let Some(web) = app.try_state::<Arc<island::panel::WebHandle>>() {
+                    web.quit();
+                }
                 server.abort();
                 app.exit(0);
             }
@@ -170,6 +227,10 @@ fn main() {
     if let Some(code) = phone_share::elevate::from_command_line() {
         std::process::exit(code);
     }
+    let t0 = std::time::Instant::now();
+    if island::native::enabled() {
+        island::native::prewarm();
+    }
     tracing_subscriber::fmt().init();
     // Lives for the whole process; Quit ends the process, which stops the server.
     let rt: &'static tokio::runtime::Runtime = Box::leak(Box::new(
@@ -207,7 +268,9 @@ fn main() {
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, _shortcut, event| {
-                    if event.state() == ShortcutState::Pressed
+                    if event.state() == ShortcutState::Pressed && island::native::enabled() {
+                        island::native::toggle();
+                    } else if event.state() == ShortcutState::Pressed
                         && let Some(i) = app.try_state::<Arc<island::Island>>()
                     {
                         i.toggle_strip(app);
@@ -223,18 +286,25 @@ fn main() {
                 i.on_drag(window.app_handle(), drag);
             }
         })
-        .setup(|app| {
-            let handle = app.handle();
-            match start(handle, rt, verb) {
-                Ok((server, island)) => {
-                    app.manage(island);
-                    register_hotkey(handle);
-                    add_tray(handle, server)?;
-                    // Launched by Explorer's menu: the file to send came on our command line.
-                    sendhub::handle_args(handle, std::env::args().skip(1).collect());
+        .setup(move |app| {
+            let handle = app.handle().clone();
+            let runtime = rt.handle().clone();
+            begin_start(rt, start_server(verb), move |started| {
+                tracing::info!(
+                    "server ready {} ms after main began",
+                    t0.elapsed().as_millis()
+                );
+                let on_main = handle.clone();
+                let posted =
+                    handle.run_on_main_thread(move || finish_start(&on_main, started, t0, runtime));
+                if let Err(e) = posted {
+                    tracing::error!("could not hand the started app to the main thread: {e}");
                 }
-                Err(error) => show_error(handle, &error),
-            }
+            });
+            tracing::info!(
+                "setup returned {} ms after main began",
+                t0.elapsed().as_millis()
+            );
             Ok(())
         })
         .build(context)
@@ -244,9 +314,39 @@ fn main() {
         // Closing a window must not end the app while the island lives; only Quit does.
         if let RunEvent::ExitRequested { api, code, .. } = event
             && code.is_none()
-            && app.get_webview_window(island::LABEL).is_some()
+            && (island::native::enabled() || app.get_webview_window(island::LABEL).is_some())
         {
             api.prevent_exit();
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn starting_returns_at_once_and_delivers_when_the_work_finishes() {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        let (release, gate) = tokio::sync::oneshot::channel::<()>();
+        let (done, delivered) = std::sync::mpsc::channel();
+        let began = std::time::Instant::now();
+        begin_start(
+            &rt,
+            async move {
+                let _ = gate.await;
+                7
+            },
+            move |v| done.send(v).unwrap(),
+        );
+        assert!(began.elapsed() < std::time::Duration::from_millis(200));
+        assert!(delivered.try_recv().is_err());
+        release.send(()).unwrap();
+        assert_eq!(
+            delivered
+                .recv_timeout(std::time::Duration::from_secs(5))
+                .unwrap(),
+            7
+        );
+    }
 }

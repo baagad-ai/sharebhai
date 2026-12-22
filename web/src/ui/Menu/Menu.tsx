@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { rovingNext } from "../keys";
 import styles from "./Menu.module.css";
@@ -42,8 +42,11 @@ export function Menu({ label, items, onClose, opener, heading, onBack, backIcon 
   const latestClose = useRef(onClose);
   latestClose.current = onClose;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     refs.current[0]?.focus();
+  }, []);
+
+  useEffect(() => {
     const away = (e: PointerEvent) => {
       const target = e.target as Node;
       if (root.current?.contains(target) || opener?.current?.contains(target)) return;

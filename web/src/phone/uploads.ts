@@ -51,6 +51,9 @@ export function sendFileXhr(file: File, session: string, hooks: SendHooks, Xhr: 
   });
 }
 
+export const MAX_PARALLEL_UPLOADS = 3;
+export const LARGE_UPLOAD_BYTES = 8 * 1024 * 1024;
+
 export interface UploadStoreOptions {
   send: SendFile;
   maxBytes: () => number;
@@ -61,7 +64,6 @@ export class UploadStore {
   private list: Upload[] = [];
   private listeners = new Set<() => void>();
   private aborts = new Map<number, AbortController>();
-  private queue: Promise<void> = Promise.resolve();
   private next = 1;
 
   constructor(private readonly opts: UploadStoreOptions) {}
@@ -84,17 +86,17 @@ export class UploadStore {
         this.list = [...this.list, { ...upload, status: "error", error: NOT_CONNECTED, retryable: canRetryUpload({ kind: "local" }) }];
       } else {
         this.list = [...this.list, upload];
-        this.enqueue(key);
       }
     }
     this.emit();
+    this.pump();
   }
 
   resend(key: number): void {
     const u = this.list.find((x) => x.key === key);
     if (!u || u.status !== "error" || !u.retryable) return;
     this.patch(key, { status: "queued", sent: 0, error: undefined, retryable: undefined });
-    this.enqueue(key);
+    this.pump();
   }
 
   cancel(key: number): void {
@@ -113,8 +115,15 @@ export class UploadStore {
     this.emit();
   }
 
-  private enqueue(key: number): void {
-    this.queue = this.queue.then(() => this.run(key));
+  private pump(): void {
+    while (this.aborts.size < MAX_PARALLEL_UPLOADS) {
+      const largeRunning = this.list.some((u) => this.aborts.has(u.key) && u.size >= LARGE_UPLOAD_BYTES);
+      const next = this.list.find(
+        (u) => u.status === "queued" && !this.aborts.has(u.key) && (u.size < LARGE_UPLOAD_BYTES || !largeRunning),
+      );
+      if (!next) return;
+      void this.run(next.key);
+    }
   }
 
   private async run(key: number): Promise<void> {
@@ -127,7 +136,7 @@ export class UploadStore {
     try {
       result = await this.opts.send(u.file, {
         signal: ctl.signal,
-        onProgress: (loaded, total) => this.patch(key, { sent: total > 0 ? Math.round((loaded / total) * u.size) : 0 }),
+        onProgress: (loaded, total) => this.progress(key, u.size, total > 0 ? Math.round((loaded / total) * u.size) : 0),
       });
     } catch {
       result = { ok: false, failure: { kind: "network" }, message: DROPPED };
@@ -139,6 +148,13 @@ export class UploadStore {
       this.list = this.list.filter((x) => x.key !== key);
       this.emit();
     } else this.patch(key, { status: "error", error: result.message, retryable: canRetryUpload(result.failure) });
+    this.pump();
+  }
+
+  private progress(key: number, size: number, sent: number): void {
+    const cur = this.list.find((x) => x.key === key);
+    if (!cur || percent(cur.sent, size) === percent(sent, size)) return;
+    this.patch(key, { sent });
   }
 
   private patch(key: number, p: Partial<Upload>): void {

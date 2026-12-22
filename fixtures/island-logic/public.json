@@ -1,0 +1,135 @@
+{
+  "cases": [
+    {
+      "name": "no state is not blocked",
+      "fn": "isPublicBlocked",
+      "args": [
+        null
+      ],
+      "expected": false
+    },
+    {
+      "name": "open and flagged is not blocked",
+      "fn": "isPublicBlocked",
+      "args": [
+        {
+          "lan": {
+            "open": true,
+            "publicBlocked": true
+          }
+        }
+      ],
+      "expected": false
+    },
+    {
+      "name": "closed and flagged is blocked",
+      "fn": "isPublicBlocked",
+      "args": [
+        {
+          "lan": {
+            "open": false,
+            "publicBlocked": true
+          }
+        }
+      ],
+      "expected": true
+    },
+    {
+      "name": "closed and not flagged is not blocked",
+      "fn": "isPublicBlocked",
+      "args": [
+        {
+          "lan": {
+            "open": false,
+            "publicBlocked": false
+          }
+        }
+      ],
+      "expected": false
+    },
+    {
+      "name": "a connected phone is here",
+      "fn": "presenceOf",
+      "args": [
+        true,
+        false
+      ],
+      "expected": {
+        "state": "here",
+        "label": "Here now"
+      }
+    },
+    {
+      "name": "a connected phone is here even when blocked",
+      "fn": "presenceOf",
+      "args": [
+        true,
+        true
+      ],
+      "expected": {
+        "state": "here",
+        "label": "Here now"
+      }
+    },
+    {
+      "name": "an unknown phone is away",
+      "fn": "presenceOf",
+      "args": [
+        null,
+        false
+      ],
+      "expected": {
+        "state": "away",
+        "label": "Away"
+      }
+    },
+    {
+      "name": "a disconnected phone is away",
+      "fn": "presenceOf",
+      "args": [
+        false,
+        false
+      ],
+      "expected": {
+        "state": "away",
+        "label": "Away"
+      }
+    },
+    {
+      "name": "a disconnected phone on a blocked network cannot connect",
+      "fn": "presenceOf",
+      "args": [
+        false,
+        true
+      ],
+      "expected": {
+        "state": "blocked",
+        "label": "Can't connect"
+      }
+    },
+    {
+      "name": "an unknown phone on a blocked network cannot connect",
+      "fn": "presenceOf",
+      "args": [
+        null,
+        true
+      ],
+      "expected": {
+        "state": "blocked",
+        "label": "Can't connect"
+      }
+    },
+    {
+      "name": "the Public words",
+      "fn": "strings",
+      "args": [],
+      "expected": {
+        "capsule": "Public Wi-Fi blocks phones",
+        "title": "Phones can't reach this PC",
+        "body": "This Wi-Fi is set to Public.",
+        "asks": "Windows asks for your permission once.",
+        "risk": "Others on this Wi-Fi can find this PC. New phones still need your OK here."
+      }
+    }
+  ]
+}

@@ -1,28 +1,13 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import { copyViaCommand } from "../shared/copy";
 import { Bhai, BHAI_LABEL, Button, Fingerprint, Icon, Notice, Segmented, Steps, type BhaiState } from "../ui";
-import { detectPlatform, loadSecureInfo, requestHandoff, type SecureInfo } from "./secureApi";
+import { detectPlatform, requestHandoff, type SecureInfo } from "./secureApi";
 import { clearFlow, flowReducer, markSecured, saveFlow, welcomeBack, type FlowState, type Step } from "./secureFlow";
 import { useTrust } from "./useTrust";
 import { Body, Center, Foot, Heading, HTTP_CHIP, Lead, Screen } from "./Shell";
 import styles from "./secure.module.css";
 
 const SESSION = "ps_session";
-
-export interface SecureState {
-  info: SecureInfo | null;
-  why: string;
-}
-
-export function useSecureInfo(connected: boolean): SecureState {
-  const [state, setState] = useState<SecureState>({ info: null, why: "" });
-  const onHttps = location.protocol === "https:";
-  useEffect(() => {
-    if (onHttps || !connected) return;
-    void loadSecureInfo().then((r) => setState(r.ok ? { info: r.info, why: "" } : { info: null, why: r.error }));
-  }, [onHttps, connected]);
-  return state;
-}
 
 async function crossToHttps(): Promise<string> {
   const token = localStorage.getItem(SESSION);

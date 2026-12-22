@@ -128,3 +128,36 @@ export function secureAskOpens(a: { secure: boolean; hasInfo: boolean }): "flow"
   if (a.secure) return null;
   return a.hasInfo ? "flow" : "sheet";
 }
+
+export function holdsPairView(returning: boolean, phase: string): boolean {
+  return returning && (phase === "scan" || phase === "connecting" || phase === "requesting");
+}
+
+export const REVEAL_FIRST = 12;
+export const REVEAL_STEP = 12;
+
+export interface Reveal {
+  scope: string;
+  limit: number;
+}
+
+export function revealLimit(reveal: Reveal, scope: string): number {
+  return reveal.scope === scope ? reveal.limit : REVEAL_FIRST;
+}
+
+export function revealMore(reveal: Reveal, scope: string): Reveal {
+  return { scope, limit: revealLimit(reveal, scope) + REVEAL_STEP };
+}
+
+export function olderLabel(remaining: number): string {
+  const n = Math.min(remaining, REVEAL_STEP);
+  return `Show ${n} older ${n === 1 ? "item" : "items"}`;
+}
+
+export function revealFocusTarget(ids: readonly number[], limit: number): number | null {
+  return ids[limit] ?? null;
+}
+
+export function isBooting(phase: string): boolean {
+  return phase !== "connected" && phase !== "reconnecting";
+}

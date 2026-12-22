@@ -188,18 +188,12 @@ const EXPECT = {
       "Saved as you change them",
       "Island and Bhai",
       "Show Bhai",
-      "The face on the island. Off shows the last item instead.",
+      "The face on the island. Off shows a plain icon instead.",
       "Bhai's energy",
       "Still is used when Windows reduces motion.",
       "Lively",
       "Calm",
       "Still",
-      "Rotating line",
-      "What the island shows beside Bhai, one at a time.",
-      "Last item",
-      "Phones here",
-      "Tips",
-      "Today",
       "Clipboard",
       "Send PC copies to phones",
       "Put phone text on this PC's clipboard",
@@ -230,13 +224,12 @@ const EXPECT = {
       "Boards",
       "Clear unpinned items",
     ],
-    absent: ["Wi-Fi sharing is off"],
+    absent: ["Wi-Fi sharing is off", "Rotating line", "Phones here", "Tips"],
     variants: { Change: "glass", "Clear unpinned items": "danger" },
     landmarks: ["On this PC"],
     chip: "On",
     switches: ["Show Bhai", "Send PC copies to phones", "Put phone text on this PC's clipboard", "Start with Windows", "Share from the right-click menu"],
     groups: { "Bhai's energy": 3, "Largest file a phone may send": 4, "Keep unpinned items for": 4, "Keep at most": 3 },
-    checkboxes: ["Last item", "Phones here", "Tips", "Today"],
     scrollProbe: true,
     tall: true,
     checks: ["saves", "last-write-wins"],
@@ -701,8 +694,6 @@ async function runCheck(name, page, base, id, expect, failures, label) {
       await post(() => row("Show Bhai").first().click(), { showBhai: true });
       await post(() => page.locator("label", { hasText: /^Still$/ }).click(), { bhaiEnergy: "still" });
       await post(() => page.locator("label", { hasText: /^Lively$/ }).click(), { bhaiEnergy: "lively" });
-      await post(() => page.locator("label", { hasText: /^Today$/ }).click(), { rotatingLine: { today: true } });
-      await post(() => page.locator("label", { hasText: /^Tips$/ }).click(), { rotatingLine: { tips: false } });
       await post(() => page.locator("label", { hasText: /^1 GB$/ }).click(), { maxFileBytes: 1024 ** 3 });
       await post(() => page.locator("label", { hasText: /^90 days$/ }).click(), { retentionDays: 90 });
       await page.locator("label", { hasText: /^Calm$/ }).locator("input").focus();
@@ -1018,13 +1009,6 @@ async function runCheck(name, page, base, id, expect, failures, label) {
       const energy = (await calls(page)).slice(before).filter((c) => c.url === "/pc/api/settings").map((c) => c.body.bhaiEnergy);
       if (JSON.stringify(energy) !== JSON.stringify(["still", "calm"])) bad(`three quick energy choices sent ${JSON.stringify(energy)}, expected ["still","calm"]`);
       if (!(await page.locator("label", { hasText: /^Calm$/ }).locator("input").isChecked())) bad("the last choice (Calm) is not the one shown");
-      const mark = (await calls(page)).length;
-      await page.locator("label", { hasText: /^Tips$/ }).click();
-      await page.locator("label", { hasText: /^Today$/ }).click();
-      await page.waitForTimeout(1000);
-      const lines = (await calls(page)).slice(mark).filter((c) => c.url === "/pc/api/settings").map((c) => c.body.rotatingLine);
-      const merged = Object.assign({}, ...lines);
-      if (merged.tips !== false || merged.today !== true) bad(`two quick line choices lost one: ${JSON.stringify(lines)}`);
       break;
     }
     case "moving-search": {

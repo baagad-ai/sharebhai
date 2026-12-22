@@ -1,16 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { copyViaCommand } from "../shared/copy";
 import type { FeedItem } from "../shared/feed";
-import { percent, type Transfer } from "../shared/size";
+import { LazySlot } from "../shared/LazySlot";
 import { useNow } from "../shared/useNow";
 import { Bhai, BHAI_LABEL, Button, Field, FilterChips, Icon, IconButton, Notice } from "../ui";
 import { useAutoRead, type AutoRead } from "./autoRead";
 import { FeedCard, UploadCard, type CardState } from "./cards";
-import { ConnSheet } from "./connection";
 import { Composer } from "./dock";
-import { filterItems, headerFace, hintOnce, noMatches, secureAskOpens, type KindFilter } from "./logic";
+import { filterItems, headerFace, isBooting, hintOnce, noMatches, REVEAL_FIRST, revealFocusTarget, revealLimit, revealMore, secureAskOpens, type KindFilter, type Reveal } from "./logic";
 import { canSend } from "./pairing";
-import { SecuredElsewhere, SecureFlow, type SecureState } from "./secure";
+import { RevealMore } from "./RevealMore";
+import { ConnSheet, SecuredElsewhere, SecureFlow } from "./lazyScreens";
+import type { SecureState } from "./secureInfo";
 import { loadFlow, wasSecured, type FlowState } from "./secureFlow";
 import { Body, Center, Foot, Heading, HTTPS_CHIP, HTTP_CHIP, Lead, Screen, Stack } from "./Shell";
 import { useInstall } from "./useInstall";
@@ -20,6 +21,9 @@ import styles from "./home.module.css";
 
 const AUTO_BLOCKED = "The browser blocked reading your clipboard. Tap the status at the top to turn automatic sending off, or allow it in this site's settings.";
 const HINT = "Plain HTTP can't read your clipboard. Press and hold in the box, then choose Paste.";
+const FEED_CARD_ESTIMATE_PX = 144;
+const PHONE_EAGER_SLOTS = 6;
+const PHONE_MARGIN_PX = 150;
 const NO_CLIPBOARD = "Your clipboard has no text.";
 
 export interface HomeSeed {
@@ -36,12 +40,6 @@ export interface HomeSeed {
   states?: Record<number, CardState>;
   auto?: AutoRead;
   clip?: boolean;
-}
-
-function transferOf(item: FeedItem, transfers: Record<number, Transfer>): { state: string; pct?: number } {
-  const t = transfers[item.id];
-  const state = t?.state ?? item.file?.state ?? "";
-  return { state, pct: t && (state === "sending" || state === "receiving") ? percent(t.done, t.size) : undefined };
 }
 
 const FILTERS = [
@@ -62,12 +60,13 @@ function Offer({ text, children }: { text: string; children: ReactNode }) {
 }
 
 export function HomeScreen({ session, secureState, seed = {} }: { session: Session; secureState: SecureState; seed?: HomeSeed }) {
-  const { state, items, transfers, uploads, send, sendFiles, cancelUpload, resendUpload, removeUpload, clearUploads, download, problem } = session;
+  const { state, items, progress, uploads, send, sendFiles, cancelUpload, resendUpload, removeUpload, clearUploads, download, problem } = session;
   const connected = canSend(state);
   const away = state.phase === "reconnecting";
+  const booting = isBooting(state.phase);
   const name = state.phase === "connected" ? state.name : "this phone";
   const secure = seed.secure ?? location.protocol === "https:";
-  const clock = useNow(30_000);
+  const clock = useNow(60_000);
   const now = seed.now ?? clock;
   const [text, setText] = useState("");
   const [searching, setSearching] = useState(seed.searching ?? false);
@@ -76,6 +75,10 @@ export function HomeScreen({ session, secureState, seed = {} }: { session: Sessi
   const [states, setStates] = useState<Record<number, CardState>>(seed.states ?? {});
   const [hint, setHint] = useState(seed.hint ?? false);
   const [sheet, setSheet] = useState(seed.sheet ?? false);
+  const [reveal, setReveal] = useState<Reveal>({ scope: "", limit: REVEAL_FIRST });
+  const [focusId, setFocusId] = useState<number | null>(null);
+  const sheetSeen = useRef(false);
+  if (sheet) sheetSeen.current = true;
   const [composing, setComposing] = useState(seed.composing ?? false);
   const [secureOpen, setSecureOpen] = useState(false);
   const [resume, setResume] = useState<FlowState | null>(null);
@@ -121,16 +124,21 @@ export function HomeScreen({ session, secureState, seed = {} }: { session: Sessi
     }
   };
 
-  const mark = (id: number, s: CardState) => setStates((cur) => ({ ...cur, [id]: s }));
-  const copy = (item: FeedItem) => {
+  const reportCopied = useRef(session.reportCopied);
+  reportCopied.current = session.reportCopied;
+  const downloadFile = useRef(download);
+  downloadFile.current = download;
+  const copy = useCallback((item: FeedItem) => {
+    const mark = (s: CardState) => setStates((cur) => ({ ...cur, [item.id]: s }));
     if (copyViaCommand(item.text)) {
-      session.reportCopied(item);
-      mark(item.id, "copied");
-      setTimeout(() => mark(item.id, "idle"), 1600);
+      reportCopied.current(item);
+      mark("copied");
+      setTimeout(() => mark("idle"), 1600);
     } else {
-      mark(item.id, "selected");
+      mark("selected");
     }
-  };
+  }, []);
+  const downloadItem = useCallback((id: number) => void downloadFile.current(id).then(setNote), []);
 
   useEffect(() => {
     const id = Object.entries(states).find(([, s]) => s === "selected")?.[0];
@@ -165,16 +173,40 @@ export function HomeScreen({ session, secureState, seed = {} }: { session: Sessi
 
   const sorted = useMemo(() => [...items].sort((a, b) => b.createdAt - a.createdAt), [items]);
   const shown = useMemo(() => filterItems(sorted, searching ? q : "", searching ? filter : "all"), [sorted, searching, q, filter]);
+  const scope = searching ? `${q}|${filter}` : "";
+  const limit = revealLimit(reveal, scope);
+  const more = useCallback(
+    (focus: boolean) => {
+      if (focus) setFocusId(revealFocusTarget(shown.map((i) => i.id), limit));
+      setReveal((r) => revealMore(r, scope));
+    },
+    [scope, shown, limit],
+  );
+  useEffect(() => {
+    if (focusId === null) return;
+    document.querySelector<HTMLElement>(`[data-id="${focusId}"]`)?.focus();
+    setFocusId(null);
+  }, [focusId]);
   const visibleUploads = uploads.slice(-8);
   const sending = uploads.some((u) => u.status === "sending");
   const selected = Object.values(states).includes("selected");
   const empty = connected && items.length === 0 && visibleUploads.length === 0 && !searching && !composing;
 
-  if (jump && jumpTrust.trust === "yes" && !stay) return <SecuredElsewhere onStay={() => setStay(true)} />;
-  if (secureOpen && info) return <SecureFlow info={info} initial={resume} onClose={() => setSecureOpen(false)} />;
+  if (jump && jumpTrust.trust === "yes" && !stay)
+    return (
+      <Suspense fallback={null}>
+        <SecuredElsewhere onStay={() => setStay(true)} />
+      </Suspense>
+    );
+  if (secureOpen && info)
+    return (
+      <Suspense fallback={null}>
+        <SecureFlow info={info} initial={resume} onClose={() => setSecureOpen(false)} />
+      </Suspense>
+    );
 
   const face = headerFace({ away, sending, empty });
-  const label = away ? "Can't reach your PC" : `Connected as ${name}`;
+  const label = booting ? "Connecting to your PC" : away ? "Can't reach your PC" : `Connected as ${name}`;
   const chip = secure ? HTTPS_CHIP : HTTP_CHIP;
   const onFiles = (files: File[]) => sendFiles(files);
 
@@ -203,24 +235,26 @@ export function HomeScreen({ session, secureState, seed = {} }: { session: Sessi
     </>
   );
 
-  const sheetEl = (
-    <ConnSheet
-      open={sheet}
-      name={name}
-      host={location.hostname}
-      secure={secure}
-      secureState={secureState}
-      install={install}
-      auto={auto}
-      canReadClipboard={clip}
-      send={send}
-      onClose={() => setSheet(false)}
-      onSecure={() => {
-        setSheet(false);
-        setResume(null);
-        setSecureOpen(true);
-      }}
-    />
+  const sheetEl = sheetSeen.current && (
+    <Suspense fallback={null}>
+      <ConnSheet
+        open={sheet}
+        name={name}
+        host={location.hostname}
+        secure={secure}
+        secureState={secureState}
+        install={install}
+        auto={auto}
+        canReadClipboard={clip}
+        send={send}
+        onClose={() => setSheet(false)}
+        onSecure={() => {
+          setSheet(false);
+          setResume(null);
+          setSecureOpen(true);
+        }}
+      />
+    </Suspense>
   );
 
   if (empty) {
@@ -279,6 +313,21 @@ export function HomeScreen({ session, secureState, seed = {} }: { session: Sessi
       problem={problem || paste || (auto.pref === "on" && auto.blocked ? AUTO_BLOCKED : "") || undefined}
     />
   );
+
+  if (booting) {
+    return (
+      <>
+        <Screen face={face} label={label} chip={chip} dim onTap={() => setSheet(true)} dock={dock}>
+          <Body tight>
+            <p className={styles.soft} role="status">
+              Connecting to your PC.
+            </p>
+          </Body>
+        </Screen>
+        {sheetEl}
+      </>
+    );
+  }
 
   return (
     <>
@@ -355,9 +404,7 @@ export function HomeScreen({ session, secureState, seed = {} }: { session: Sessi
           ) : items.length === 0 && visibleUploads.length > 0 ? null : (
             <div className={styles.psec}>
               <h2>Recent</h2>
-              <em>
-                {items.length} {items.length === 1 ? "item" : "items"}
-              </em>
+              <em>{`${items.length} ${items.length === 1 ? "item" : "items"}`}</em>
               <span className={styles.push}>
                 <IconButton label="Search history" size="touch" onClick={() => setSearching(true)}>
                   <Icon name="search" />
@@ -371,23 +418,21 @@ export function HomeScreen({ session, secureState, seed = {} }: { session: Sessi
             </p>
           )}
           <div className={styles.feed}>
-            {shown.map((item) => {
-              const t = item.file ? transferOf(item, transfers) : null;
-              return (
+            {shown.slice(0, limit).map((item, i) => (
+              <LazySlot key={item.id} index={i} estimate={FEED_CARD_ESTIMATE_PX} eager={item.id === focusId ? i + 1 : PHONE_EAGER_SLOTS} margin={PHONE_MARGIN_PX} className={styles.slot}>
                 <FeedCard
-                  key={item.id}
                   item={item}
                   now={now}
                   query={searching ? q : ""}
                   state={states[item.id] ?? "idle"}
                   away={away}
-                  transferState={t?.state}
-                  transferPct={t?.pct}
-                  onCopy={() => copy(item)}
-                  onDownload={() => void download(item.id).then(setNote)}
+                  progress={progress}
+                  onCopy={copy}
+                  onDownload={downloadItem}
                 />
-              );
-            })}
+              </LazySlot>
+            ))}
+            {shown.length > limit && <RevealMore remaining={shown.length - limit} onMore={more} />}
           </div>
           {none && (
             <div className={styles.empty}>

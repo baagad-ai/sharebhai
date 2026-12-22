@@ -4,7 +4,7 @@ import { boardItems, deleteItems, openFile, pinItems, revealFile, sendFile } fro
 import type { PostResult } from "../../pc/api";
 import type { FeedItem } from "../../shared/feed";
 import { deleteCopy } from "../cards";
-import { FilesContext } from "../common";
+import { FilesContext, useProgressOf } from "../common";
 import { Button, Confirm, Icon, Menu, TargetList, type MenuItem, type Target } from "../../ui";
 import { BoardForm } from "./BoardForm";
 import { Popover } from "./Popover";
@@ -31,6 +31,7 @@ export function CardSheet({
   onProblem: (line: string) => void;
 }) {
   const ctx = useContext(FilesContext);
+  const live = useProgressOf(item.id);
   const [sure, setSure] = useState(false);
   const [name, setName] = useState(item.board ?? "");
   const [error, setError] = useState("");
@@ -79,7 +80,7 @@ export function CardSheet({
     delete: () => setSure(true),
   };
   const keep = new Set<MenuId>(["send", "board", "delete"]);
-  const items: MenuItem[] = cardMenuRows(item, ctx.progress).map((r) => ({
+  const items: MenuItem[] = cardMenuRows(item, live).map((r) => ({
     id: r.id,
     label: r.label,
     icon: <Icon name={r.icon} size={20} />,

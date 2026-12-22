@@ -1,0 +1,40 @@
+{
+ "surface": "peek",
+ "view": {
+  "kind": "item",
+  "role": "status",
+  "lead": {
+   "kind": "bhai",
+   "state": "happy"
+  },
+  "title": "beach.jpg",
+  "body": {
+   "kind": "thumb",
+   "itemId": 4
+  },
+  "errors": [],
+  "actions": [
+   {
+    "action": {
+     "kind": "showInFolder"
+    },
+    "label": "Show in folder",
+    "variant": "glass",
+    "disabled": false,
+    "icon": "folder"
+   },
+   {
+    "action": {
+     "kind": "view",
+     "itemId": 4
+    },
+    "label": "View",
+    "variant": "primary",
+    "disabled": false,
+    "icon": "eye"
+   }
+  ],
+  "held": false,
+  "sub": "From iPhone · 4.2 MB · saved to Downloads"
+ }
+}

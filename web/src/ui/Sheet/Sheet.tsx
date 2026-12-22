@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { FOCUSABLE, trapTab } from "../keys";
 import styles from "./Sheet.module.css";
@@ -14,7 +14,7 @@ export interface SheetProps {
 export function Sheet({ open, label, onClose, opener, children }: SheetProps) {
   const sheet = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     const returnTo = opener?.current ?? (document.activeElement as HTMLElement | null);
     const el = sheet.current;

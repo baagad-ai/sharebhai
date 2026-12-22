@@ -1,0 +1,7 @@
+{
+  "rest": 65,
+  "peek": 2,
+  "drop": 1,
+  "pick": 3,
+  "strip": 20
+}

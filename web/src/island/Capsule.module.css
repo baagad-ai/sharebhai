@@ -5,8 +5,22 @@
     align-items: center;
     gap: var(--sb-space-3);
     height: 100%;
-    padding: 0 var(--sb-space-5) 0 var(--sb-space-2);
+    padding: 0 var(--sb-space-4) 0 var(--sb-space-2);
     color: var(--sb-text);
+  }
+  .capsule[data-bare] {
+    gap: var(--sb-space-2);
+    padding-right: var(--sb-space-3);
+  }
+  .phones {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--sb-space-1);
+    color: var(--sb-electric-text);
+  }
+  .count {
+    font: var(--sb-type-mono);
   }
   .kicon {
     display: grid;
@@ -20,7 +34,7 @@
     color: var(--sb-electric-text);
   }
   .line {
-    flex: 1;
+    flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
     font: var(--sb-type-body);
@@ -48,14 +62,6 @@
   .text {
     display: inline;
   }
-  .text[data-rise] {
-    display: inline-block;
-    max-width: 100%;
-    vertical-align: top;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    animation: rise var(--sb-dur-2) var(--sb-ease-out) both;
-  }
   .em {
     font-style: normal;
     color: var(--sb-soft);
@@ -71,11 +77,5 @@
     left: var(--sb-space-5);
     right: var(--sb-space-5);
     bottom: var(--sb-space-1);
-  }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(var(--sb-space-1));
-    }
   }
 }

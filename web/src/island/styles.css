@@ -1,5 +1,7 @@
 @layer tokens, base, legacy, components, pages;
 @import "../ui/tokens.css" layer(tokens);
+@import "../ui/fonts.css" layer(base);
+@import "../ui/fonts-mono.css" layer(base);
 @import "../ui/base.css" layer(base);
 @import "../ui/scrollbar.css" layer(base);
 @import "./island.css" layer(legacy);

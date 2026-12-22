@@ -19,26 +19,34 @@ export function Popover({ anchor, children }: { anchor: RefObject<HTMLElement | 
       const s = stage.getBoundingClientRect();
       const a = from.getBoundingClientRect();
       const mine = el.getBoundingClientRect();
-      setAt(
-        placePopover(
-          { left: a.left - s.left, top: a.top - s.top, width: a.width, height: a.height },
-          { width: mine.width, height: mine.height },
-          { left: 0, top: 0, width: s.width, height: s.height },
-          GAP,
-        ),
+      const next = placePopover(
+        { left: a.left - s.left, top: a.top - s.top, width: a.width, height: a.height },
+        { width: mine.width, height: mine.height },
+        { left: 0, top: 0, width: s.width, height: s.height },
+        GAP,
       );
+      setAt((cur) => (cur && cur.left === next.left && cur.top === next.top ? cur : next));
+    };
+    let frame = 0;
+    const schedule = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        place();
+      });
     };
     place();
-    const watch = new ResizeObserver(place);
+    const watch = new ResizeObserver(schedule);
     watch.observe(el);
-    document.addEventListener("scroll", place, true);
-    window.addEventListener("resize", place);
+    document.addEventListener("scroll", schedule, true);
+    window.addEventListener("resize", schedule);
     return () => {
+      cancelAnimationFrame(frame);
       watch.disconnect();
-      document.removeEventListener("scroll", place, true);
-      window.removeEventListener("resize", place);
+      document.removeEventListener("scroll", schedule, true);
+      window.removeEventListener("resize", schedule);
     };
-  }, [anchor, stage, children]);
+  }, [anchor, stage]);
 
   if (!stage) return null;
   return createPortal(

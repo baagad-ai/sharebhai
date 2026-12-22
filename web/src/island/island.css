@@ -81,9 +81,18 @@ input {
   transition: none;
 }
 .s-rest {
-  --w: 400px;
+  --w: max-content;
   --h: 48px;
   border-radius: calc(var(--sb-r-xl) - var(--sb-space-1));
+}
+.shell.s-rest {
+  max-width: 400px;
+}
+.shell.s-rest .in {
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+  height: 100%;
 }
 .s-peek {
   --w: min(460px, calc(100vw - 24px));

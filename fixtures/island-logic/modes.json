@@ -1,0 +1,965 @@
+{
+  "cases": [
+    {
+      "name": "hover opens the strip from rest",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "hover-open"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "strip"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "leaving closes the strip",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "hover-close"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "rest"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "hover-close keeps the panel",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "open-panel"
+          },
+          {
+            "t": "hover-close"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "panel"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "hover-close closes an open strip",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "hover-open"
+          },
+          {
+            "t": "hover-close"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "rest"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "hover-open does not take over a panel",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "open-panel"
+          },
+          {
+            "t": "hover-open"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "panel"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "Escape steps back from the panel",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "open-panel"
+          },
+          {
+            "t": "escape"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "strip"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "Escape twice reaches rest",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "open-panel"
+          },
+          {
+            "t": "escape"
+          },
+          {
+            "t": "escape"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "rest"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "Escape at rest stays",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "escape"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "rest"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "the hotkey opens the strip",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "toggle"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "strip"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "the hotkey twice closes it",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "toggle"
+          },
+          {
+            "t": "toggle"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "rest"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "the hotkey closes the panel",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "open-panel"
+          },
+          {
+            "t": "toggle"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "rest"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "the hotkey opens the strip over a peek",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "peek",
+          "peek": {
+            "kind": "item",
+            "itemId": 1
+          },
+          "held": false
+        },
+        [
+          {
+            "t": "toggle"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "strip",
+        "peek": null
+      },
+      "match": "subset"
+    },
+    {
+      "name": "a peek does not take over an open strip",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "strip",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "peek",
+            "peek": {
+              "kind": "item",
+              "itemId": 1
+            }
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "strip",
+        "peek": null,
+        "held": false
+      }
+    },
+    {
+      "name": "a peek at rest opens",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "peek",
+            "peek": {
+              "kind": "item",
+              "itemId": 1
+            }
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "peek",
+        "peek": {
+          "kind": "item",
+          "itemId": 1
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "a held peek stays through the timeout",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "peek",
+          "peek": {
+            "kind": "item",
+            "itemId": 1
+          },
+          "held": false
+        },
+        [
+          {
+            "t": "hold",
+            "held": true
+          },
+          {
+            "t": "peek-timeout"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "peek"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "an unheld peek closes on timeout",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "peek",
+          "peek": {
+            "kind": "item",
+            "itemId": 1
+          },
+          "held": false
+        },
+        [
+          {
+            "t": "hold",
+            "held": true
+          },
+          {
+            "t": "hold",
+            "held": false
+          },
+          {
+            "t": "peek-timeout"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "rest"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "a held peek is dismissed when its item goes",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "peek",
+          "peek": {
+            "kind": "item",
+            "itemId": 1
+          },
+          "held": false
+        },
+        [
+          {
+            "t": "hold",
+            "held": true
+          },
+          {
+            "t": "dismiss"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "rest"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "a peek stays open on focus alone",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "peek",
+          "peek": {
+            "kind": "notice",
+            "id": 1,
+            "text": "x"
+          },
+          "held": false
+        },
+        [
+          {
+            "t": "hold",
+            "held": true
+          },
+          {
+            "t": "peek-timeout"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "peek"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "hold does nothing outside a peek",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "strip",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "hold",
+            "held": true
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "strip",
+        "held": false
+      },
+      "match": "subset"
+    },
+    {
+      "name": "a pairing request is not pushed aside by an item",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "peek",
+          "peek": {
+            "kind": "pair",
+            "requestId": "a"
+          },
+          "held": false
+        },
+        [
+          {
+            "t": "peek",
+            "peek": {
+              "kind": "item",
+              "itemId": 3
+            }
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "peek",
+        "peek": {
+          "kind": "pair",
+          "requestId": "a"
+        },
+        "held": false
+      }
+    },
+    {
+      "name": "a pairing request replaces an item peek",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "peek",
+          "peek": {
+            "kind": "item",
+            "itemId": 1
+          },
+          "held": false
+        },
+        [
+          {
+            "t": "peek",
+            "peek": {
+              "kind": "pair",
+              "requestId": "a"
+            }
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "peek",
+        "peek": {
+          "kind": "pair",
+          "requestId": "a"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "a newer item replaces an item peek",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "peek",
+          "peek": {
+            "kind": "item",
+            "itemId": 1
+          },
+          "held": false
+        },
+        [
+          {
+            "t": "peek",
+            "peek": {
+              "kind": "item",
+              "itemId": 2
+            }
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "peek",
+        "peek": {
+          "kind": "item",
+          "itemId": 2
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "a drag opens the tray",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "drag-enter"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "drop"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "a drag opens the tray over the panel",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "open-panel"
+          },
+          {
+            "t": "drag-enter"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "drop"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "the tray closes when the drag leaves",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "drag-enter"
+          },
+          {
+            "t": "drag-leave"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "rest"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "drag-leave at rest stays",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "drag-leave"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "rest"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "Esc backs out of the tray",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "drag-enter"
+          },
+          {
+            "t": "escape"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "rest"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "a peek cannot take the tray over",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "drop",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "peek",
+            "peek": {
+              "kind": "notice",
+              "id": 1,
+              "text": "x"
+            }
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "drop",
+        "peek": null,
+        "held": false
+      }
+    },
+    {
+      "name": "a notice does not replace a waiting pairing request",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "peek",
+          "peek": {
+            "kind": "pair",
+            "requestId": "a"
+          },
+          "held": false
+        },
+        [
+          {
+            "t": "peek",
+            "peek": {
+              "kind": "notice",
+              "id": 6,
+              "text": "z"
+            }
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "peek",
+        "peek": {
+          "kind": "pair",
+          "requestId": "a"
+        },
+        "held": false
+      }
+    },
+    {
+      "name": "the picker opens over anything",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "pick-open"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "pick"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "the picker opens over the panel",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "open-panel"
+          },
+          {
+            "t": "pick-open"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "pick"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "Esc does not close the picker",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "pick",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "escape"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "pick",
+        "peek": null,
+        "held": false
+      }
+    },
+    {
+      "name": "a peek does not take over the picker",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "pick",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "peek",
+            "peek": {
+              "kind": "notice",
+              "id": 1,
+              "text": "x"
+            }
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "pick",
+        "peek": null,
+        "held": false
+      }
+    },
+    {
+      "name": "setup does not take over the picker",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "pick",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "setup-open"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "pick",
+        "peek": null,
+        "held": false
+      }
+    },
+    {
+      "name": "pick-close closes the picker",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "pick-open"
+          },
+          {
+            "t": "pick-close"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "rest"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "pick-close at rest stays",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "pick-close"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "rest"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "setup opens from rest",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "setup-open"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "setup"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "setup closes",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "setup-open"
+          },
+          {
+            "t": "setup-close"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "rest"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "setup-close elsewhere stays",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "rest",
+          "peek": null,
+          "held": false
+        },
+        [
+          {
+            "t": "open-panel"
+          },
+          {
+            "t": "setup-close"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "panel"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "open-panel clears a peek",
+      "fn": "run",
+      "args": [
+        {
+          "mode": "peek",
+          "peek": {
+            "kind": "item",
+            "itemId": 1
+          },
+          "held": false
+        },
+        [
+          {
+            "t": "open-panel"
+          }
+        ]
+      ],
+      "expected": {
+        "mode": "panel",
+        "peek": null,
+        "held": false
+      },
+      "match": "subset"
+    }
+  ]
+}

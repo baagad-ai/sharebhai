@@ -2,8 +2,10 @@ import type { ReactNode } from "react";
 import type { PairedDevice } from "../pc/types";
 import type { FeedItem } from "../shared/feed";
 import type { Transfer } from "../shared/size";
+import { staticProgress } from "../pc/progressStore";
 import { FilesProvider, type FilesCtx, type History } from "./common";
 import { Panel, QuickLook, Strip } from "./views";
+import { publishStrip } from "./p2States";
 
 export type P3Mode = "strip" | "panel";
 
@@ -82,7 +84,7 @@ const history = (feed: FeedItem[], pinned = 3): History => ({
 const thumbs = ["/ui/media/beach-480.webp", "/ui/media/cafe-480.webp", "/ui/media/dosa-480.webp"];
 
 const base = (over: Partial<FilesCtx> = {}): FilesCtx => ({
-  progress: {},
+  progress: staticProgress({}),
   devices: both,
   look: () => {},
   thumbFor: (id) => thumbs[id % thumbs.length],
@@ -95,7 +97,7 @@ const base = (over: Partial<FilesCtx> = {}): FilesCtx => ({
 
 const stripOf = (feed: FeedItem[], devices = both, ctx: Partial<FilesCtx> = {}, pinned = 3, publicBlocked = false) => (
   <FilesProvider value={base({ devices, ...ctx })}>
-    <Strip history={history(feed, pinned)} devices={devices} pending={[]} onOpenPanel={() => {}} onAddPhone={() => {}} publicBlocked={publicBlocked} />
+    <Strip history={history(feed, pinned)} devices={devices} pending={[]} onOpenPanel={() => {}} onAddPhone={() => {}} publicBlocked={publicBlocked} onModel={publishStrip} />
   </FilesProvider>
 );
 
@@ -117,7 +119,7 @@ const pdfGone = upload(23, "report.pdf", "application/pdf", { createdAt: min(6) 
 export const MISSING_IDS = [23];
 
 export const P3_STATES: P3State[] = [
-  { id: "strip", mode: "strip", render: () => stripOf([gate, link, beach, sending], both, { progress: live }) },
+  { id: "strip", mode: "strip", render: () => stripOf([gate, link, beach, sending], both, { progress: staticProgress(live) }) },
   { id: "strip-failed", mode: "strip", render: () => stripOf([failed, gate, link, beach], both, {}) },
   { id: "strip-nophone", mode: "strip", render: () => stripOf([], [], {}, 0) },
   { id: "strip-nothing", mode: "strip", render: () => stripOf([], both, {}, 0) },
@@ -125,11 +127,17 @@ export const P3_STATES: P3State[] = [
   { id: "strip-files", mode: "strip", render: () => stripOf([gate, link, beach], both, {}, 0) },
   { id: "strip-nomatch", mode: "strip", render: () => stripOf([gate, link, beach], both, {}, 0) },
   { id: "strip-nopinned", mode: "strip", render: () => stripOf([gate, link, beach], both, {}, 0) },
-  { id: "menu", mode: "strip", render: () => stripOf([gate, link, beach, sending], both, { progress: live }) },
-  { id: "menu-arriving", mode: "strip", render: () => stripOf([gate, link, beach, sending], both, { progress: live }) },
+  { id: "strip-hover-copy", mode: "strip", render: () => stripOf([gate, link, beach, sending], both, { progress: staticProgress(live) }) },
+  { id: "strip-hover-tab", mode: "strip", render: () => stripOf([gate, link, beach, sending], both, { progress: staticProgress(live) }) },
+  { id: "strip-hover-chip", mode: "strip", render: () => stripOf([gate, link, beach, sending], both, { progress: staticProgress(live) }) },
+  { id: "strip-press-copy", mode: "strip", render: () => stripOf([gate, link, beach, sending], both, { progress: staticProgress(live) }) },
+  { id: "strip-focus-card", mode: "strip", render: () => stripOf([gate, link, beach, sending], both, { progress: staticProgress(live) }) },
+  { id: "strip-focus-chip", mode: "strip", render: () => stripOf([gate, link, beach, sending], both, { progress: staticProgress(live) }) },
+  { id: "menu", mode: "strip", render: () => stripOf([gate, link, beach, sending], both, { progress: staticProgress(live) }) },
+  { id: "menu-arriving", mode: "strip", render: () => stripOf([gate, link, beach, sending], both, { progress: staticProgress(live) }) },
   { id: "menu-send", mode: "strip", render: () => stripOf([gate, link, beach, sentReport]) },
-  { id: "menu-board", mode: "strip", render: () => stripOf([gate, link, beach, sending], both, { progress: live }) },
-  { id: "menu-delete", mode: "strip", render: () => stripOf([gate, link, beach, sending], both, { progress: live }) },
+  { id: "menu-board", mode: "strip", render: () => stripOf([gate, link, beach, sending], both, { progress: staticProgress(live) }) },
+  { id: "menu-delete", mode: "strip", render: () => stripOf([gate, link, beach, sending], both, { progress: staticProgress(live) }) },
   { id: "bulk", mode: "panel", render: () => panelOf(bulkFeed) },
   { id: "bulk-delete", mode: "panel", render: () => panelOf(bulkFeed) },
   { id: "look", mode: "panel", render: () => panelOf(bulkFeed, photoLook) },

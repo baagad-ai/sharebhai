@@ -1,5 +1,5 @@
 import type { PostResult } from "../../pc/api";
-import type { BhaiEnergy, PcState, RotatingLine } from "../../pc/types";
+import type { BhaiEnergy, PcState } from "../../pc/types";
 
 export const ENERGY_OPTIONS: { value: BhaiEnergy; label: string }[] = [
   { value: "lively", label: "Lively" },
@@ -7,18 +7,10 @@ export const ENERGY_OPTIONS: { value: BhaiEnergy; label: string }[] = [
   { value: "still", label: "Still" },
 ];
 
-export const ROTATING_OPTIONS: { key: keyof RotatingLine; label: string }[] = [
-  { key: "lastItem", label: "Last item" },
-  { key: "phonesHere", label: "Phones here" },
-  { key: "tips", label: "Tips" },
-  { key: "today", label: "Today" },
-];
-
 export const isEnergy = (value: string): value is BhaiEnergy => ENERGY_OPTIONS.some((o) => o.value === value);
 
 export const showBhaiPatch = (showBhai: boolean) => ({ showBhai });
 export const energyPatch = (bhaiEnergy: BhaiEnergy) => ({ bhaiEnergy });
-export const rotatingPatch = (key: keyof RotatingLine, on: boolean) => ({ rotatingLine: { [key]: on } });
 
 export const settingError = (
   fromPc: PcState["settingErrors"],

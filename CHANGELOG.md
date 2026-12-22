@@ -2,9 +2,34 @@
 
 All notable changes to sharebhai are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - Unreleased
+## [0.2.0] - 2026-12-22
 
-First beta. Not released. The installer is not code-signed.
+A smaller, calmer and faster sharebhai.
+
+### New
+
+- **Bhai takes up less room.** At rest, the island is only as wide as his face, plus a small phone icon when a phone is connected. With two or more phones it shows how many. The line of rotating text beside him is gone, and so is its setting.
+- **Tray only, everywhere.** Some docks and custom desktops still showed a sharebhai button, and clicking it hid the island. That button is gone.
+- **Sending many files from a phone is quicker.** Up to three go at once instead of one after another. Large files still take turns, so small ones don't wait behind them.
+
+### Faster
+
+Measured on one PC, against the code 0.1.0 was built from. Your numbers will differ, and your Wi-Fi is usually the limit.
+
+- The phone page is a 55 KB download, down from 405 KB.
+- Sending a file to a phone takes about 80% less processor time on the PC. Receiving one takes about 65% less.
+- The part of sharebhai that talks to your phone starts in 82 ms, down from 221 ms.
+- Long histories stay light: only the cards near the screen are drawn.
+
+### Fixed
+
+- If you use a custom desktop or shell, clicking the desktop no longer hides the island. It hides only when Windows reports an app that really fills the screen, such as a game or a full-screen video.
+- A short Wi-Fi drop no longer wipes the message you were typing on the phone. The page stays where it was and says it is reconnecting.
+- When several phones are paired, each one now gets its full recent history.
+
+## [0.1.0] - 2026-12-17
+
+First beta. The installer is not code-signed.
 
 ### Added
 
@@ -36,4 +61,5 @@ First beta. Not released. The installer is not code-signed.
 
 - Image clipboard items, extra hotkeys, the Android share sheet, a light theme.
 
-[0.1.0]: #
+[0.2.0]: https://github.com/baagad-ai/sharebhai/releases/tag/v0.2.0
+[0.1.0]: https://github.com/baagad-ai/sharebhai/releases/tag/v0.1.0

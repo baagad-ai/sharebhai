@@ -5,6 +5,7 @@ import {
   publicBlocksQr,
   blockedCheckLine,
   publicCheckLine,
+  firewallDelay,
   qrExpired,
   setupStepOf,
 } from "./setupRules";
@@ -183,7 +184,7 @@ describe("errors name the next action", () => {
 
 describe("live regions", () => {
   it("keeps the status line in the page even when it is empty", () => {
-    expect(html(<FirewallScreen {...firewall({ view: "blocked" })} />)).toContain('class="fr-status" role="status"');
+    expect(html(<FirewallScreen {...firewall({ view: "blocked" })} />)).toMatch(/<(?=[^>]*class="fr-status")(?=[^>]*role="status")[^>]*>/);
   });
   it("announces an expired code from a status region that is always there", () => {
     expect(html(qr({}))).toContain('role="status" aria-live="polite" class="sr-only"');
@@ -273,7 +274,7 @@ describe("QR screen", () => {
     const out = html(qr({ expired: true }));
     expect(out).toContain('data-state="sleepy"');
     expect(out).toContain("This code expired.");
-    expect(out).toContain("Codes only last a couple of minutes, so an old photo of the screen can&#x27;t be used.");
+    expect(out).toMatch(/Codes only last a couple of minutes, so an old photo of the screen can(?:'|&#x27;)t be used\./);
     expect(out.match(/<button[^>]*>(?:(?!<\/button>).)*New code/g)).toHaveLength(2);
     expect(out).toContain('data-dim="true"');
   });
@@ -283,6 +284,12 @@ describe("QR screen", () => {
     expect(qrExpired(expiresAt, expiresAt)).toBe(true);
     expect(qrExpired(expiresAt, expiresAt + 10 * 60_000)).toBe(true);
     expect(qrExpired(expiresAt + 120_000, expiresAt + 5_000)).toBe(false);
+  });
+});
+
+describe("firewall check rhythm", () => {
+  it("asks every 1.5 s at first, then every 5 s, then every 15 s while nothing changes", () => {
+    expect([0, 4, 5, 10, 11, 40].map(firewallDelay)).toEqual([1500, 1500, 5000, 5000, 15000, 15000]);
   });
 });
 
@@ -302,7 +309,7 @@ describe("request, connected and tour offer", () => {
     expect(out).toContain('data-state="wink"');
     expect(out).toContain("Pixel 8 is connected");
     expect(out).toContain("You can send text, links and files between Pixel 8 and this PC now.");
-    expect(out).toContain("This PC&#x27;s fingerprint");
+    expect(out).toMatch(/This PC(?:'|&#x27;)s fingerprint/);
     expect(out).toContain("7F3A");
     expect(out).toContain("Done");
   });

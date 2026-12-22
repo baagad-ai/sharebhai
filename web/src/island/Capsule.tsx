@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import type { PostResult } from "../pc/api";
-import type { BhaiEnergy, PairedDevice, PendingRequest, RotatingLine, SendOutcome } from "../pc/types";
+import type { BhaiEnergy, PairedDevice, PendingRequest, SendOutcome } from "../pc/types";
 import type { FeedItem } from "../shared/feed";
 import type { Transfer } from "../shared/size";
 import { Bhai, BHAI_LABEL, Button, Icon, Progress, nextBlinkDelay, shouldBlink } from "../ui";
@@ -9,19 +9,25 @@ import { useReducedMotion } from "./useReducedMotion";
 import {
   capsuleView,
   failedSend,
-  itemLabel,
   type CapsuleInput,
+  type CapsuleView,
+  type Glance,
   type Reaction,
 } from "./capsuleView";
-import { ROTATE_MS, currentLine, nextLine, rotatingLine, rotationHeld, type Line, type LineKind } from "./rotatingLine";
 import { usePublicFix } from "./PublicFix";
 import { PUBLIC_ASKS } from "./publicBlock";
 
 const BLINK_MS = 120;
-const CLOCK_MS = 30_000;
 
-export const DEFAULT_ROTATING: RotatingLine = { lastItem: true, phonesHere: true, tips: true, today: false };
 const NO_OUTCOME: SendOutcome = { id: 0, kind: "none", text: "", itemId: null };
+const NO_PENDING: PendingRequest[] = [];
+const NO_MOVING: Transfer[] = [];
+
+function newestOf(feed: FeedItem[]): FeedItem | null {
+  let best: FeedItem | null = null;
+  for (const i of feed) if (!best || i.id > best.id) best = i;
+  return best;
+}
 
 export interface CapsuleProps {
   feed: FeedItem[];
@@ -30,31 +36,18 @@ export interface CapsuleProps {
   loaded: boolean;
   moving?: Transfer[];
   notice?: string;
-  onAddPhone?: () => void;
   showBhai?: boolean;
   energy?: BhaiEnergy;
-  rotating?: RotatingLine;
-  todayCount?: number;
-  lastTipAt?: number;
   lastWinkAt?: number;
   sharingOn?: boolean;
   outcome?: SendOutcome;
   pending?: PendingRequest[];
-  glance?: Line | null;
+  glance?: Glance | null;
   onRetry?: (itemId: number) => Promise<PostResult>;
   reaction?: Reaction | null;
-  onTip?: (at: number) => void;
-  hold?: { blink?: boolean; line?: LineKind; reaction?: Reaction };
+  hold?: { blink?: boolean; reaction?: Reaction };
   publicBlocked?: boolean;
-}
-
-function useClock(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), CLOCK_MS);
-    return () => clearInterval(t);
-  }, []);
-  return now;
+  onView?: (view: CapsuleView) => void;
 }
 
 function CapsuleFix() {
@@ -80,58 +73,53 @@ function CapsuleFix() {
   );
 }
 
-export function Capsule(p: CapsuleProps) {
-  const now = useClock();
+function CapsuleBase(p: CapsuleProps) {
   const reduced = useReducedMotion();
   const reaction = p.reaction ?? p.hold?.reaction ?? null;
   const [blink, setBlink] = useState(!!p.hold?.blink);
-  const [kind, setKind] = useState<LineKind | null>(p.hold?.line ?? null);
-  const [hover, setHover] = useState(false);
-  const [focus, setFocus] = useState(false);
   const [retry, setRetry] = useState<{ itemId: number; busy: boolean; error: string }>({ itemId: 0, busy: false, error: "" });
   const energy = p.energy ?? "calm";
   const showBhai = p.showBhai ?? true;
   const frozen = !!p.hold;
-  const last = useMemo(() => [...p.feed].sort((a, b) => b.id - a.id)[0] ?? null, [p.feed]);
-  const failed = failedSend(p.outcome ?? NO_OUTCOME, p.feed);
-  const lines = useMemo(
-    () =>
-      rotatingLine({
-        now,
-        settings: p.rotating ?? DEFAULT_ROTATING,
-        last: last ? { label: itemLabel(last), at: last.createdAt } : null,
-        devices: p.devices,
-        lastTipAt: p.lastTipAt ?? 0,
-        todayCount: p.todayCount ?? 0,
-      }),
-    [now, p.rotating, last, p.devices, p.lastTipAt, p.todayCount],
-  );
-  const line = currentLine(lines, kind);
+  const last = useMemo(() => newestOf(p.feed), [p.feed]);
+  const outcome = p.outcome ?? NO_OUTCOME;
+  const failed = useMemo(() => failedSend(outcome, p.feed), [outcome, p.feed]);
 
-  const input: CapsuleInput = {
-    loaded: p.loaded,
-    live: p.live,
-    sharingOn: p.sharingOn ?? true,
-    devices: p.devices,
-    showBhai,
-    energy,
-    reducedMotion: reduced,
-    blink: false,
-    moving: p.moving ?? [],
-    pendingNames: (p.pending ?? []).map((r) => r.deviceName),
-    failed,
-    reaction,
-    glance: p.glance ?? null,
-    notice: p.notice,
-    line,
-    last,
-    now,
-    publicBlocked: !!p.publicBlocked,
-  };
-  const calm = capsuleView(input);
+  const pendingNames = useMemo(() => (p.pending ?? NO_PENDING).map((r) => r.deviceName), [p.pending]);
+  const moving = p.moving ?? NO_MOVING;
+  const glance = p.glance ?? null;
+  const sharingOn = p.sharingOn ?? true;
+  const publicBlocked = !!p.publicBlocked;
+  const input: CapsuleInput = useMemo(
+    () => ({
+      loaded: p.loaded,
+      live: p.live,
+      sharingOn,
+      devices: p.devices,
+      showBhai,
+      energy,
+      reducedMotion: reduced,
+      blink: false,
+      moving,
+      pendingNames,
+      failed,
+      reaction,
+      glance,
+      notice: p.notice,
+      last,
+      publicBlocked,
+    }),
+    [p.loaded, p.live, sharingOn, p.devices, showBhai, energy, reduced, moving, pendingNames, failed, reaction, glance, p.notice, last, publicBlocked],
+  );
+  const calm = useMemo(() => capsuleView(input), [input]);
   const atRest = calm.lead.kind === "bhai" && calm.lead.state === "rest";
-  const view = blink && atRest ? capsuleView({ ...input, blink: true }) : calm;
+  const view = useMemo(() => (blink && atRest ? capsuleView({ ...input, blink: true }) : calm), [blink, atRest, input, calm]);
   const retrying = failed && retry.itemId === failed.itemId ? retry : null;
+  const onView = useRef(p.onView);
+  onView.current = p.onView;
+  useEffect(() => {
+    onView.current?.(view);
+  }, [view]);
 
   useEffect(() => {
     if (frozen || !atRest || !shouldBlink("rest", energy, reduced)) return;
@@ -139,40 +127,18 @@ export function Capsule(p: CapsuleProps) {
     return () => clearTimeout(t);
   }, [frozen, atRest, energy, reduced, blink]);
 
-  const held = rotationHeld({ hover, focus, transfer: view.transfer, error: view.error });
-  const linesRef = useRef(lines);
-  linesRef.current = lines;
-  const shownKind = line?.kind ?? null;
-  const several = lines.length > 1;
-  useEffect(() => {
-    if (frozen || !view.rotates || held || !several || shownKind === null) return;
-    const t = setTimeout(() => setKind(nextLine(linesRef.current, shownKind)?.kind ?? null), ROTATE_MS);
-    return () => clearTimeout(t);
-  }, [frozen, view.rotates, held, several, shownKind]);
-
-  const tip = view.rotates && line?.kind === "tip";
-  const onTip = useRef(p.onTip);
-  onTip.current = p.onTip;
-  useEffect(() => {
-    if (!tip || frozen) return;
-    return () => onTip.current?.(Date.now());
-  }, [tip, frozen]);
-
   const text = retrying?.error ? retrying.error : view.text;
   const em = retrying?.error ? undefined : view.em;
   const right = view.right;
   const label = view.lead.kind === "bhai" ? BHAI_LABEL[view.lead.state] : undefined;
-  const lineKey = `${view.lead.kind === "bhai" ? "b" : "i"}:${view.rotates ? line?.kind : "state"}:${text}`;
+  const lineKey = `${view.lead.kind === "bhai" ? "b" : "i"}:${text}`;
 
   return (
     <div
       data-ui="capsule"
       className={styles.capsule}
-      aria-live={view.rotates ? "off" : "polite"}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      onFocus={() => setFocus(true)}
-      onBlur={() => setFocus(false)}
+      data-bare={text === "" && right === "none" ? "" : undefined}
+      aria-live="polite"
     >
       {view.lead.kind === "bhai" ? (
         <Bhai state={view.lead.state} size={44} label={label} />
@@ -181,12 +147,25 @@ export function Capsule(p: CapsuleProps) {
           <Icon name={view.lead.name} size={16} />
         </span>
       )}
-      <span className={styles.line} data-ui="capsule-line" data-tone={retrying?.error ? "bad" : view.tone} data-wrap={retrying?.error ? "" : undefined}>
-        <span key={lineKey} className={styles.text} data-rise={view.rotates ? "" : undefined}>
-          {text}
-          {em && <em className={styles.em}> {em}</em>}
+      {view.phones > 0 && (
+        <span
+          className={styles.phones}
+          data-ui="capsule-phones"
+          role="img"
+          aria-label={view.phones === 1 ? "1 phone connected" : `${view.phones} phones connected`}
+        >
+          <Icon name="phone" size={16} />
+          {view.phones > 1 && <span className={styles.count}>{view.phones}</span>}
         </span>
-      </span>
+      )}
+      {text !== "" && (
+        <span className={styles.line} data-ui="capsule-line" data-tone={retrying?.error ? "bad" : view.tone} data-wrap={retrying?.error ? "" : undefined}>
+          <span key={lineKey} className={styles.text}>
+            {text}
+            {em && <em className={styles.em}> {em}</em>}
+          </span>
+        </span>
+      )}
       {right === "pct" && <span className={styles.pct}>{view.pct}%</span>}
       {right === "retry" && failed && (
         <Button
@@ -203,11 +182,6 @@ export function Capsule(p: CapsuleProps) {
         </Button>
       )}
       {right === "fix" && <CapsuleFix />}
-      {right === "add" && (
-        <Button variant="primary" size="compact" icon={<Icon name="plus" size={16} />} onClick={p.onAddPhone}>
-          Add your phone
-        </Button>
-      )}
       {view.pct !== undefined && (
         <span className={styles.bar}>
           <Progress value={view.pct} label="Progress" size="hair" />
@@ -216,3 +190,5 @@ export function Capsule(p: CapsuleProps) {
     </div>
   );
 }
+
+export const Capsule = memo(CapsuleBase);

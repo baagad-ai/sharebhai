@@ -1,0 +1,16 @@
+{
+ "surface": "rest",
+ "view": {
+  "lead": {
+   "kind": "bhai",
+   "state": "rest"
+  },
+  "text": "Link from Pixel 8",
+  "tone": "normal",
+  "right": "none",
+  "rotates": true,
+  "transfer": false,
+  "error": false,
+  "em": "\u00b7 2 min"
+ }
+}

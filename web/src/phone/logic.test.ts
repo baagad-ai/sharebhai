@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FeedItem } from "../shared/feed";
-import { canRetryUpload, displayLink, filterItems, extLabel, headerFace, highlight, hintOnce, itemKind, noMatches, pairReason, secureAskOpens, slowConnect } from "./logic";
+import { canRetryUpload, displayLink, filterItems, extLabel, headerFace, highlight, hintOnce, holdsPairView, isBooting, itemKind, noMatches, olderLabel, REVEAL_FIRST, REVEAL_STEP, revealFocusTarget, revealLimit, revealMore, pairReason, secureAskOpens, slowConnect } from "./logic";
 
 const text = (id: number, t: string): FeedItem => ({ id, direction: "pc->phone", kind: "text", text: t, createdAt: id });
 const file = (id: number, name: string, mime: string): FeedItem => ({
@@ -162,5 +162,60 @@ describe("the PC asking this phone to secure", () => {
     expect(secureAskOpens({ secure: false, hasInfo: true })).toBe("flow");
     expect(secureAskOpens({ secure: false, hasInfo: false })).toBe("sheet");
     expect(secureAskOpens({ secure: true, hasInfo: true })).toBe(null);
+  });
+});
+
+describe("holdsPairView", () => {
+  it("holds the pairing screen back for a phone that already has a session while it connects", () => {
+    expect(holdsPairView(true, "scan")).toBe(true);
+    expect(holdsPairView(true, "connecting")).toBe(true);
+    expect(holdsPairView(true, "requesting")).toBe(true);
+  });
+  it("shows it at once to a phone with no session", () => {
+    expect(holdsPairView(false, "scan")).toBe(false);
+  });
+  it("never holds back a code, a connected page or a reconnect", () => {
+    expect(holdsPairView(true, "waiting")).toBe(false);
+    expect(holdsPairView(true, "connected")).toBe(false);
+    expect(holdsPairView(true, "reconnecting")).toBe(false);
+  });
+});
+
+describe("progressive reveal", () => {
+  it("starts with a small first batch for a fresh list or a new search", () => {
+    expect(revealLimit({ scope: "all|", limit: 96 }, "all|")).toBe(96);
+    expect(revealLimit({ scope: "all|", limit: 96 }, "all|cat")).toBe(REVEAL_FIRST);
+  });
+  it("grows by one batch from the current limit", () => {
+    expect(revealMore({ scope: "a", limit: REVEAL_FIRST }, "a")).toEqual({ scope: "a", limit: REVEAL_FIRST + REVEAL_STEP });
+  });
+  it("starts over from the first batch when the scope changed", () => {
+    expect(revealMore({ scope: "old", limit: 200 }, "new")).toEqual({ scope: "new", limit: REVEAL_FIRST + REVEAL_STEP });
+  });
+  it("names the button by how many older items it adds", () => {
+    expect(olderLabel(1)).toBe("Show 1 older item");
+    expect(olderLabel(5)).toBe("Show 5 older items");
+    expect(olderLabel(1976)).toBe(`Show ${REVEAL_STEP} older items`);
+  });
+});
+
+describe("revealFocusTarget", () => {
+  it("points at the first card the reveal adds, so focus does not fall to the page when the button goes", () => {
+    expect(revealFocusTarget([9, 8, 7, 6], 2)).toBe(7);
+  });
+  it("has no target when nothing is hidden", () => {
+    expect(revealFocusTarget([9, 8], 2)).toBeNull();
+  });
+});
+
+describe("isBooting", () => {
+  it("is true until the socket is ready, so the home shell shows a connecting state", () => {
+    expect(isBooting("scan")).toBe(true);
+    expect(isBooting("connecting")).toBe(true);
+    expect(isBooting("requesting")).toBe(true);
+  });
+  it("is false once connected or reconnecting", () => {
+    expect(isBooting("connected")).toBe(false);
+    expect(isBooting("reconnecting")).toBe(false);
   });
 });

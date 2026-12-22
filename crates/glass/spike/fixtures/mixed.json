@@ -1,0 +1,16 @@
+{
+ "surface": "rest",
+ "view": {
+  "lead": {
+   "kind": "bhai",
+   "state": "rest"
+  },
+  "text": "Priya ❤️ प्रिया sent a link",
+  "tone": "normal",
+  "right": "none",
+  "rotates": true,
+  "transfer": false,
+  "error": false,
+  "em": "· 2 min"
+ }
+}

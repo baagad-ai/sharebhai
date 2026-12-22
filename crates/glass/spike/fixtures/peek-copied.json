@@ -1,0 +1,29 @@
+{
+ "surface": "peek",
+ "view": {
+  "kind": "copied",
+  "role": "status",
+  "lead": {
+   "kind": "bhai",
+   "state": "happy"
+  },
+  "title": "Text from Pixel 8",
+  "body": {
+   "kind": "text",
+   "text": "Meet at the east gate at 6. Gate code 4471."
+  },
+  "errors": [],
+  "actions": [
+   {
+    "action": {
+     "kind": "copy"
+    },
+    "label": "Copied",
+    "variant": "done",
+    "disabled": false
+   }
+  ],
+  "held": false,
+  "sub": "On your clipboard too"
+ }
+}

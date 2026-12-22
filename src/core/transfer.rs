@@ -205,10 +205,6 @@ impl Core {
         if size > max {
             return Err(CoreError::FileTooLarge);
         }
-        std::fs::create_dir_all(&dir).map_err(|_| CoreError::Storage)?;
-        if shell::free_bytes(&dir) < size.saturating_add(SPACE_RESERVE) {
-            return Err(CoreError::NoSpace);
-        }
         let receiving = self
             .transfers_lock()
             .values()
@@ -222,6 +218,7 @@ impl Core {
         let name = files::safe_name(raw_name);
         let mime = files::mime_for(&name);
         let mut made = None;
+        let mut folder_made = false;
         for _ in 0..20 {
             let part = dir.join(format!("{name}.{}.part", random_b64(6)));
             match std::fs::OpenOptions::new()
@@ -234,10 +231,19 @@ impl Core {
                     break;
                 }
                 Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound && !folder_made => {
+                    std::fs::create_dir_all(&dir).map_err(|_| CoreError::Storage)?;
+                    folder_made = true;
+                }
                 Err(_) => return Err(CoreError::Storage),
             }
         }
         let (file, part) = made.ok_or(CoreError::Storage)?;
+        if shell::free_bytes(&dir) < size.saturating_add(SPACE_RESERVE) {
+            drop(file);
+            let _ = std::fs::remove_file(&part);
+            return Err(CoreError::NoSpace);
+        }
         let item = match self.store.insert_file(
             Direction::PhoneToPc,
             &name,
@@ -275,7 +281,7 @@ impl Core {
             },
         );
         self.emit(Event::Progress(view));
-        self.emit(Event::Item(item.clone()));
+        self.emit(Event::Item(Arc::new(item.clone())));
         self.changed();
         Ok(Upload {
             id: item.id,
@@ -312,16 +318,11 @@ impl Core {
             ));
         }
         let dir = self.receive_dir();
-        let landed = (|| {
-            std::fs::create_dir_all(&dir)?;
-            let (path, name) = files::reserve_unique(&dir, &fr.name)?;
-            // The empty file just created is ours; moving over it is safe.
-            if let Err(e) = std::fs::rename(&fr.path, &path) {
-                let _ = std::fs::remove_file(&path);
-                return Err(e);
-            }
-            Ok((path, name))
-        })();
+        let landed = match files::move_unique(&fr.path, &dir, &fr.name) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => std::fs::create_dir_all(&dir)
+                .and_then(|()| files::move_unique(&fr.path, &dir, &fr.name)),
+            other => other,
+        };
         let (path, name) = match landed {
             Ok(v) => v,
             Err(e) => {
@@ -393,6 +394,12 @@ impl Core {
     /// This is for code inside the app (the Explorer menu, the drop tray, the
     /// forward action): the page can never name a path.
     pub fn offer_path(&self, path: &Path, targets: &Targets) -> Result<Vec<Item>, CoreError> {
+        let items = self.offer_one(path, targets)?;
+        self.changed();
+        Ok(items)
+    }
+
+    pub(super) fn offer_one(&self, path: &Path, targets: &Targets) -> Result<Vec<Item>, CoreError> {
         let meta =
             std::fs::metadata(path)
                 .ok()
@@ -433,7 +440,7 @@ impl Core {
                 Some((&d.id, &d.name)),
                 now_ms(),
             ))?;
-            self.emit(Event::Item(item.clone()));
+            self.emit(Event::Item(Arc::new(item.clone())));
             items.push(item);
         }
         let label = match (devices.as_slice(), targets) {
@@ -442,7 +449,6 @@ impl Core {
             (many, _) => format!("{} phones", many.len()),
         };
         self.expect_delivery(items.iter().map(|i| i.id).collect(), label);
-        self.changed();
         Ok(items)
     }
 
@@ -529,7 +535,7 @@ impl Core {
         Self::storage(self.store.set_file_state(id, "offered"))?;
         self.expect_delivery(vec![id], device.name.clone());
         let item = Self::storage(self.store.get(id))?.ok_or(CoreError::NotFound)?;
-        self.emit(Event::Item(item.clone()));
+        self.emit(Event::Item(Arc::new(item.clone())));
         self.changed();
         Ok(item)
     }
@@ -653,9 +659,10 @@ impl Core {
     /// Make a thumbnail with the Windows Shell and remember it. No network.
     pub fn make_thumb(&self, id: u64) {
         let Some(fr) = self.file_for(id) else { return };
-        if fr.state == "receiving" || !fr.path.is_file() {
+        if fr.state == "receiving" || files::never_has_thumbnail(&fr.name) || !fr.path.is_file() {
             return;
         }
+        let _one_at_a_time = self.thumb_gate.lock().unwrap_or_else(|e| e.into_inner());
         let dest = self.thumb_dir().join(format!("{id}.png"));
         if shell::thumbnail(&fr.path, &dest) && self.store.set_thumb(id, &dest).is_ok() {
             self.changed();

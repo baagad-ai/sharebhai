@@ -1,0 +1,561 @@
+{
+  "cases": [
+    {
+      "name": "only the shelf with no phone",
+      "fn": "dropTargets",
+      "args": [
+        []
+      ],
+      "expected": [
+        {
+          "id": "shelf",
+          "title": "Keep on shelf",
+          "line": "Choose later"
+        }
+      ]
+    },
+    {
+      "name": "one phone, then the shelf",
+      "fn": "dropTargets",
+      "args": [
+        [
+          {
+            "id": "a",
+            "name": "Pixel 8"
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "id": "a",
+          "title": "Pixel 8",
+          "line": "Waits until it opens sharebhai"
+        },
+        {
+          "id": "shelf",
+          "title": "Keep on shelf",
+          "line": "Choose later"
+        }
+      ]
+    },
+    {
+      "name": "two phones add All phones first",
+      "fn": "dropTargets",
+      "args": [
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connected": false
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "id": "all",
+          "title": "All phones",
+          "line": "2 phones"
+        },
+        {
+          "id": "d1",
+          "title": "Pixel 8",
+          "line": "Ready"
+        },
+        {
+          "id": "d2",
+          "title": "iPhone",
+          "line": "Waits until it opens sharebhai"
+        },
+        {
+          "id": "shelf",
+          "title": "Keep on shelf",
+          "line": "Choose later"
+        }
+      ]
+    },
+    {
+      "name": "Add a phone first when none is paired",
+      "fn": "pickTargets",
+      "args": [
+        []
+      ],
+      "expected": [
+        {
+          "id": "add",
+          "title": "Add a phone",
+          "line": "No phone is paired yet"
+        },
+        {
+          "id": "shelf",
+          "title": "Keep on shelf",
+          "line": "Choose later"
+        }
+      ]
+    },
+    {
+      "name": "one phone, then the shelf",
+      "fn": "pickTargets",
+      "args": [
+        [
+          {
+            "id": "a",
+            "name": "Pixel 8",
+            "connected": true
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "id": "a",
+          "title": "Pixel 8",
+          "line": "Ready"
+        },
+        {
+          "id": "shelf",
+          "title": "Keep on shelf",
+          "line": "Choose later"
+        }
+      ]
+    },
+    {
+      "name": "two phones match the tray",
+      "fn": "pickTargets",
+      "args": [
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connected": false
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "id": "all",
+          "title": "All phones",
+          "line": "2 phones"
+        },
+        {
+          "id": "d1",
+          "title": "Pixel 8",
+          "line": "Ready"
+        },
+        {
+          "id": "d2",
+          "title": "iPhone",
+          "line": "Waits until it opens sharebhai"
+        },
+        {
+          "id": "shelf",
+          "title": "Keep on shelf",
+          "line": "Choose later"
+        }
+      ]
+    },
+    {
+      "name": "names one file",
+      "fn": "pickHeading",
+      "args": [
+        1,
+        "photo.jpg"
+      ],
+      "expected": "Send photo.jpg to"
+    },
+    {
+      "name": "counts several files",
+      "fn": "pickHeading",
+      "args": [
+        3,
+        "photo.jpg"
+      ],
+      "expected": "Send 3 files to"
+    },
+    {
+      "name": "all phones",
+      "fn": "targetLook",
+      "args": [
+        "all",
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connected": false
+          }
+        ]
+      ],
+      "expected": {
+        "icon": "phones",
+        "tone": "default"
+      }
+    },
+    {
+      "name": "the shelf",
+      "fn": "targetLook",
+      "args": [
+        "shelf",
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connected": false
+          }
+        ]
+      ],
+      "expected": {
+        "icon": "shelf",
+        "tone": "default"
+      }
+    },
+    {
+      "name": "add a phone",
+      "fn": "targetLook",
+      "args": [
+        "add",
+        []
+      ],
+      "expected": {
+        "icon": "plus",
+        "tone": "add"
+      }
+    },
+    {
+      "name": "a phone that is here",
+      "fn": "targetLook",
+      "args": [
+        "d1",
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connected": false
+          }
+        ]
+      ],
+      "expected": {
+        "icon": "phone",
+        "tone": "default"
+      }
+    },
+    {
+      "name": "a phone that is away",
+      "fn": "targetLook",
+      "args": [
+        "d2",
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connected": false
+          }
+        ]
+      ],
+      "expected": {
+        "icon": "phone",
+        "tone": "away"
+      }
+    },
+    {
+      "name": "a phone that is unknown",
+      "fn": "targetLook",
+      "args": [
+        "zz",
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connected": false
+          }
+        ]
+      ],
+      "expected": {
+        "icon": "phone",
+        "tone": "default"
+      }
+    },
+    {
+      "name": "the first phone that is here",
+      "fn": "firstHotPick",
+      "args": [
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connected": false
+          }
+        ]
+      ],
+      "expected": "d1"
+    },
+    {
+      "name": "the first phone, when none is here",
+      "fn": "firstHotPick",
+      "args": [
+        [
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connected": false
+          }
+        ]
+      ],
+      "expected": "d2"
+    },
+    {
+      "name": "add, when none is paired",
+      "fn": "firstHotPick",
+      "args": [
+        []
+      ],
+      "expected": "add"
+    },
+    {
+      "name": "skips an away phone for one that is here",
+      "fn": "firstHotPick",
+      "args": [
+        [
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connected": false
+          },
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connected": true
+          }
+        ]
+      ],
+      "expected": "d1"
+    },
+    {
+      "name": "nothing failed, no map",
+      "fn": "pickErrorsFor",
+      "args": [
+        null,
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connected": false
+          }
+        ]
+      ],
+      "expected": []
+    },
+    {
+      "name": "nothing failed, empty map",
+      "fn": "pickErrorsFor",
+      "args": [
+        {},
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connected": false
+          }
+        ]
+      ],
+      "expected": []
+    },
+    {
+      "name": "target order, once",
+      "fn": "pickErrorsFor",
+      "args": [
+        {
+          "shelf": "Could not keep report.pdf. The file is no longer there.",
+          "d2": "That phone is no longer paired. Pair it again, then send again."
+        },
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connected": false
+          }
+        ]
+      ],
+      "expected": [
+        "That phone is no longer paired. Pair it again, then send again.",
+        "Could not keep report.pdf. The file is no longer there."
+      ]
+    },
+    {
+      "name": "the same line is listed once",
+      "fn": "pickErrorsFor",
+      "args": [
+        {
+          "d1": "same",
+          "d2": "same"
+        },
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connected": false
+          }
+        ]
+      ],
+      "expected": [
+        "same"
+      ]
+    },
+    {
+      "name": "keeps a line for a target no longer listed",
+      "fn": "pickErrorsFor",
+      "args": [
+        {
+          "gone": "That phone is no longer paired. Pair it again, then send again."
+        },
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connected": false
+          }
+        ]
+      ],
+      "expected": [
+        "That phone is no longer paired. Pair it again, then send again."
+      ]
+    },
+    {
+      "name": "names the first file and how many more",
+      "fn": "draggedLabel",
+      "args": [
+        {
+          "name": "report.pdf",
+          "more": 2
+        }
+      ],
+      "expected": {
+        "name": "report.pdf",
+        "more": 2
+      }
+    },
+    {
+      "name": "no more",
+      "fn": "draggedLabel",
+      "args": [
+        {
+          "name": "report.pdf",
+          "more": 0
+        }
+      ],
+      "expected": {
+        "name": "report.pdf",
+        "more": 0
+      }
+    },
+    {
+      "name": "shows nothing for no files",
+      "fn": "draggedLabel",
+      "args": [
+        null
+      ],
+      "expected": null
+    },
+    {
+      "name": "shows nothing for no name",
+      "fn": "draggedLabel",
+      "args": [
+        {
+          "name": "",
+          "more": 3
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "floors a fractional count and clamps a negative",
+      "fn": "draggedLabel",
+      "args": [
+        {
+          "name": "a",
+          "more": 2.7
+        }
+      ],
+      "expected": {
+        "name": "a",
+        "more": 2
+      }
+    },
+    {
+      "name": "clamps a negative count",
+      "fn": "draggedLabel",
+      "args": [
+        {
+          "name": "a",
+          "more": -4
+        }
+      ],
+      "expected": {
+        "name": "a",
+        "more": 0
+      }
+    }
+  ]
+}

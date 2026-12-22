@@ -1,20 +1,18 @@
 import { describe, expect, it } from "vitest";
+import arrivalCases from "../../../fixtures/island-logic/arrival.json";
+import modesCases from "../../../fixtures/island-logic/modes.json";
+import { runSharedCases } from "./sharedCases";
 import type { FeedItem } from "../shared/feed";
 import type { PendingRequest } from "../pc/types";
 import {
   activeTransfers,
-  ago,
   clearConfirm,
   clearCopy,
-  clipLine,
-  clipRows,
-  clipWord,
   emptyList,
   linkParts,
   urlBreaks,
   listSummary,
   presenceLabel,
-  deliveryLine,
   fingerprintGroups,
   pairedOn,
   securedSummary,
@@ -22,11 +20,9 @@ import {
   reachState,
   recentFrom,
   keptLine,
-  whenLine,
   KIND_FILTERS,
   phonesSummary,
   fileIconKind,
-  fileMenuOf,
   dayLabel,
   detectArrival,
   FILE_LIMITS,
@@ -36,18 +32,12 @@ import {
   deviceModel,
   nameEdit,
   MAX_DEVICE_NAME,
-  dropTargets,
   groupByDay,
-  initialState,
   isLink,
   localList,
   matchesKind,
-  progressOf,
   matchesQuery,
-  pickHeading,
-  pickTargets,
   reduce,
-  shelfFirst,
   retentionSentence,
   serverQuery,
   showsKindChips,
@@ -55,6 +45,7 @@ import {
   toggleSelect,
   type Action,
   type IslandState,
+  type Seen,
 } from "./state";
 
 const item = (id: number, over: Partial<FeedItem> = {}): FeedItem => ({
@@ -66,57 +57,43 @@ const item = (id: number, over: Partial<FeedItem> = {}): FeedItem => ({
   fromDevice: "iPhone",
   ...over,
 });
-const req = (id: string): PendingRequest => ({ id, deviceName: "Pixel", code: "1234", createdAt: 1 });
-const run = (s: IslandState, ...a: Action[]) => a.reduce(reduce, s);
 
-describe("island modes", () => {
-  it("hover opens the strip from rest only, and leaving closes it", () => {
-    expect(run(initialState, { t: "hover-open" }).mode).toBe("strip");
-    expect(run(initialState, { t: "hover-close" }).mode).toBe("rest");
-    expect(run(initialState, { t: "open-panel" }, { t: "hover-close" }).mode).toBe("panel");
-  });
-  it("Escape steps back one level", () => {
-    expect(run(initialState, { t: "open-panel" }, { t: "escape" }).mode).toBe("strip");
-    expect(run(initialState, { t: "open-panel" }, { t: "escape" }, { t: "escape" }).mode).toBe("rest");
-    expect(run(initialState, { t: "escape" }).mode).toBe("rest");
-  });
-  it("the hotkey toggles the strip", () => {
-    expect(run(initialState, { t: "toggle" }).mode).toBe("strip");
-    expect(run(initialState, { t: "toggle" }, { t: "toggle" }).mode).toBe("rest");
-    expect(run(initialState, { t: "open-panel" }, { t: "toggle" }).mode).toBe("rest");
-  });
-  it("a peek does not take over an open strip, and a held peek stays", () => {
-    const strip = run(initialState, { t: "toggle" });
-    expect(reduce(strip, { t: "peek", peek: { kind: "item", itemId: 1 } })).toBe(strip);
-    const peek = run(initialState, { t: "peek", peek: { kind: "item", itemId: 1 } });
-    expect(peek.mode).toBe("peek");
-    expect(run(peek, { t: "hold", held: true }, { t: "peek-timeout" }).mode).toBe("peek");
-    expect(
-      run(peek, { t: "hold", held: true }, { t: "hold", held: false }, { t: "peek-timeout" }).mode,
-    ).toBe("rest");
-    expect(run(peek, { t: "hold", held: true }, { t: "dismiss" }).mode).toBe("rest");
-    const pair = run(initialState, { t: "peek", peek: { kind: "pair", requestId: "a" } });
-    expect(reduce(pair, { t: "peek", peek: { kind: "item", itemId: 3 } })).toBe(pair);
-  });
+const toSeen = (seen: SeenJson | null): Seen | null =>
+  seen && { lastItemId: seen.lastItemId, pairs: new Set(seen.pairs), doneFiles: new Set(seen.doneFiles), noticeId: seen.noticeId };
+const fromSeen = (seen: Seen) => ({
+  lastItemId: seen.lastItemId,
+  pairs: [...seen.pairs].sort(),
+  doneFiles: [...seen.doneFiles].sort((a, b) => a - b),
+  noticeId: seen.noticeId,
 });
+interface SeenJson {
+  lastItemId: number;
+  pairs: string[];
+  doneFiles: number[];
+  noticeId: number;
+}
+interface Step {
+  feed: FeedItem[];
+  pending: PendingRequest[];
+  notice?: { id: number; text: string };
+}
 
-describe("arrivals", () => {
-  it("records the first snapshot without a peek", () => {
-    const r = detectArrival(null, [item(1), item(2)], [req("a")]);
-    expect(r.peek).toBeNull();
-    expect(r.seen.lastItemId).toBe(2);
-  });
-  it("peeks at a new item from a phone, not one from this PC", () => {
-    const { seen } = detectArrival(null, [item(1)], []);
-    expect(detectArrival(seen, [item(1), item(2)], []).peek).toEqual({ kind: "item", itemId: 2 });
-    expect(detectArrival(seen, [item(1), item(2, { direction: "pc->phone" })], []).peek).toBeNull();
-  });
-  it("a new pairing request beats a new item, and is only announced once", () => {
-    const { seen } = detectArrival(null, [item(1)], []);
-    const r = detectArrival(seen, [item(1), item(2)], [req("a")]);
-    expect(r.peek).toEqual({ kind: "pair", requestId: "a" });
-    expect(detectArrival(r.seen, [item(1), item(2)], [req("a")]).peek).toBeNull();
-  });
+runSharedCases(modesCases, { run: (state: IslandState, actions: Action[]) => actions.reduce(reduce, state) });
+runSharedCases(arrivalCases, {
+  detectArrival: (seen: SeenJson | null, feed: FeedItem[], pending: PendingRequest[], notice?: { id: number; text: string }) => {
+    const r = detectArrival(toSeen(seen), feed, pending, notice);
+    return { peek: r.peek, seen: fromSeen(r.seen) };
+  },
+  arrivalPeeks: (steps: Step[]) => {
+    let seen: Seen | null = null;
+    return steps.map((st) => {
+      const r = detectArrival(seen, st.feed, st.pending, st.notice);
+      seen = r.seen;
+      return r.peek;
+    });
+  },
+  activeTransfers,
+  skipNoticeLeft,
 });
 
 describe("feed helpers", () => {
@@ -149,28 +126,9 @@ describe("feed helpers", () => {
     expect(groups[0].items.map((i) => i.id)).toEqual([3, 2]);
     expect(dayLabel(at(5, 9), now)).not.toBe("Today");
   });
-  it("writes short ages", () => {
-    expect(ago(1000, 1000 + 10_000)).toBe("now");
-    expect(ago(0, 5 * 60_000)).toBe("5 min");
-    expect(ago(0, 3 * 3600_000)).toBe("3 h");
-  });
 });
 
 describe("saved history helpers", () => {
-  const f = (id: number, over: Partial<FeedItem> = {}) => item(id, over);
-  it("lists a section from the snapshot, newest first", () => {
-    const feed = [f(1, { pinned: true }), f(2), f(3, { board: "Work" }), f(4, { pinned: true, board: "Work" })];
-    expect(localList(feed, { kind: "all" }).map((i) => i.id)).toEqual([4, 3, 2, 1]);
-    expect(localList(feed, { kind: "pinned" }).map((i) => i.id)).toEqual([4, 1]);
-    expect(localList(feed, { kind: "board", name: "Work" }).map((i) => i.id)).toEqual([4, 3]);
-  });
-  it("asks the server for searches and boards only", () => {
-    expect(serverQuery({ kind: "all" }, "  ")).toBeNull();
-    expect(serverQuery({ kind: "pinned" }, "")).toBeNull();
-    expect(serverQuery({ kind: "all" }, " milk ")).toEqual({ q: "milk" });
-    expect(serverQuery({ kind: "pinned" }, "milk")).toEqual({ q: "milk", pinned: true });
-    expect(serverQuery({ kind: "board", name: "Work" }, "")).toEqual({ q: "", board: "Work" });
-  });
   it("selects one, or several with a modifier", () => {
     expect(toggleSelect([], 5, false)).toEqual([5]);
     expect(toggleSelect([1, 2], 5, false)).toEqual([5]);
@@ -187,11 +145,6 @@ describe("saved history helpers", () => {
     expect(clearConfirm({ total: 1, unpinned: 1, pinned: 0 }).message).toContain("Delete 1 item from history?");
     expect(clearConfirm({ total: 2, unpinned: 0, pinned: 2 }).canClear).toBe(false);
   });
-  it("shows the private-copy line for six seconds", () => {
-    expect(skipNoticeLeft(0, 10_000)).toBe(0);
-    expect(skipNoticeLeft(10_000, 12_000)).toBe(4000);
-    expect(skipNoticeLeft(10_000, 20_000)).toBe(0);
-  });
   it("says what retention does", () => {
     expect(retentionSentence(30, 2000)).toBe("Unpinned items are kept for 30 days or the newest 2,000. Pins stay.");
     expect(retentionSentence(1, 10)).toContain("1 day ");
@@ -199,148 +152,15 @@ describe("saved history helpers", () => {
 });
 
 describe("files in the island", () => {
-  const file = (id: number, over: Partial<FeedItem["file"] & object> = {}, dir: FeedItem["direction"] = "phone->pc"): FeedItem => ({
-    ...item(id, { direction: dir, kind: "file", text: `f${id}.jpg` }),
-    file: { name: `f${id}.jpg`, size: 1000, mime: "image/jpeg", state: "done", thumb: true, ...over },
-  });
-  const tr = (id: number, done: number, state: "receiving" | "sending" | "done" = "receiving") => ({
-    id, deviceId: "d", direction: "phone->pc" as const, name: "x", size: 1000, done, state,
-  });
-
-  it("announces a received file once, when it is done, not while it arrives", () => {
-    const { seen } = detectArrival(null, [item(1)], []);
-    const arriving = [item(1), file(2, { state: "receiving" })];
-    const a = detectArrival(seen, arriving, []);
-    expect(a.peek).toBeNull();
-    const done = [item(1), file(2, { state: "done" })];
-    const b = detectArrival(a.seen, done, []);
-    expect(b.peek).toEqual({ kind: "item", itemId: 2 });
-    expect(detectArrival(b.seen, done, []).peek).toBeNull();
-  });
-  it("does not announce a file this PC sent, or one already done at start", () => {
-    const first = detectArrival(null, [file(5)], []);
-    expect(first.peek).toBeNull();
-    expect(detectArrival(first.seen, [file(5), file(6, {}, "pc->phone")], []).peek).toBeNull();
-  });
-  it("filters photos and videos from other files", () => {
-    const pdf = file(3, { mime: "application/pdf" });
-    expect(matchesKind(file(1), "media")).toBe(true);
-    expect(matchesKind(pdf, "media")).toBe(false);
-    expect(matchesKind(pdf, "files")).toBe(true);
-    expect(matchesKind(item(9), "files")).toBe(false);
-    expect(matchesKind(item(9), "all")).toBe(true);
-  });
-  it("builds the Received, Sent and Moving lists", () => {
-    const feed = [item(1), file(2), file(3, {}, "pc->phone"), file(4, { state: "receiving" })];
-    expect(localList(feed, { kind: "received" }).map((i) => i.id)).toEqual([4, 2]);
-    expect(localList(feed, { kind: "sent" }).map((i) => i.id)).toEqual([3]);
-    expect(localList(feed, { kind: "moving" }).map((i) => i.id)).toEqual([4]);
-    expect(serverQuery({ kind: "received" }, "")).toEqual({ q: "", filter: "received" });
-    expect(serverQuery({ kind: "all" }, "", "media")).toEqual({ q: "", filter: "media" });
-    expect(serverQuery({ kind: "all" }, "", "all")).toBeNull();
-  });
-  it("searches and filters Moving now from the local list, never from the server", () => {
-    const moving = [
-      file(1, { state: "receiving", name: "beach.jpg" }),
-      file(2, { state: "sending", name: "plan.pdf", mime: "application/pdf" }),
-      file(3, { state: "done", name: "beach-done.jpg" }),
-    ];
-    expect(serverQuery({ kind: "moving" }, "beach")).toBeNull();
-    expect(serverQuery({ kind: "moving" }, "", "files")).toBeNull();
-    expect(localList(moving, { kind: "moving" }, "all", "beach").map((i) => i.id)).toEqual([1]);
-    expect(localList(moving, { kind: "moving" }, "files").map((i) => i.id)).toEqual([2]);
-    expect(localList(moving, { kind: "moving" }, "all", "  ").map((i) => i.id)).toEqual([2, 1]);
-  });
   it("shows the kind chips only where the kind can be combined with the list", () => {
     for (const kind of ["all", "pinned", "moving"] as const) expect(showsKindChips({ kind })).toBe(true);
     expect(showsKindChips({ kind: "board", name: "Work" })).toBe(true);
     for (const kind of ["received", "sent", "devices", "security", "settings"] as const) expect(showsKindChips({ kind })).toBe(false);
   });
-  it("shows what is moving from live progress over the snapshot", () => {
-    const snap = [tr(1, 100), tr(2, 0, "sending")];
-    const live = { 1: tr(1, 600), 2: tr(2, 1000, "done"), 3: tr(3, 5) };
-    expect(activeTransfers(snap, live).map((t) => [t.id, t.done])).toEqual([[1, 600], [3, 5]]);
-  });
-  it("reads progress, finished files count as complete", () => {
-    expect(progressOf(file(1, { state: "receiving" }), { 1: tr(1, 250) })).toEqual({ done: 250, size: 1000, pct: 25 });
-    expect(progressOf(file(2), {}).pct).toBe(100);
-    expect(progressOf(file(3, { state: "receiving" }), {}).pct).toBe(0);
-  });
-  it("says when an offer waits for the phone", () => {
-    const sent = { ...file(1, { state: "offered" }, "pc->phone"), fromDevice: "Priya's iPhone" };
-    expect(deliveryLine(sent, false, "offered")).toBe("Waits until Priya's iPhone opens sharebhai");
-    expect(deliveryLine(sent, true, "offered")).toBe("Ready for Priya's iPhone to download");
-    expect(deliveryLine(sent, true, "done")).toBe("Sent to Priya's iPhone");
-  });
   it("picks a glass icon by type", () => {
     expect(fileIconKind("image/png")).toBe("photo");
     expect(fileIconKind("video/mp4")).toBe("video");
     expect(fileIconKind("application/pdf")).toBe("file");
-  });
-});
-
-describe("drop tray and notices", () => {
-  const f = (id: number, state: string, dir: FeedItem["direction"] = "pc->phone"): FeedItem => ({
-    ...item(id, { direction: dir, kind: "file" }),
-    file: { name: `f${id}`, size: 1, mime: "image/png", state, thumb: false },
-  });
-  it("opens the tray for a drag and closes it when the drag leaves", () => {
-    expect(run(initialState, { t: "drag-enter" }).mode).toBe("drop");
-    expect(run(initialState, { t: "open-panel" }, { t: "drag-enter" }).mode).toBe("drop");
-    expect(run(initialState, { t: "drag-enter" }, { t: "drag-leave" }).mode).toBe("rest");
-    expect(run(initialState, { t: "drag-leave" }).mode).toBe("rest");
-    // Esc backs out of the tray, and a peek cannot take it over.
-    expect(run(initialState, { t: "drag-enter" }, { t: "escape" }).mode).toBe("rest");
-    const tray = run(initialState, { t: "drag-enter" });
-    expect(reduce(tray, { t: "peek", peek: { kind: "notice", id: 1, text: "x" } })).toBe(tray);
-  });
-  it("shows a notice once, after the first snapshot, and never over a pairing request", () => {
-    const first = detectArrival(null, [], [], { id: 3, text: "old" });
-    expect(first.peek).toBeNull();
-    expect(detectArrival(first.seen, [], [], { id: 3, text: "old" }).peek).toBeNull();
-    const next = detectArrival(first.seen, [], [], { id: 4, text: "Sending 3 files to Pixel 8" });
-    expect(next.peek).toEqual({ kind: "notice", id: 4, text: "Sending 3 files to Pixel 8" });
-    expect(detectArrival(next.seen, [], [], { id: 4, text: "Sending 3 files to Pixel 8" }).peek).toBeNull();
-    const pair = detectArrival(first.seen, [], [req("a")], { id: 5, text: "z" });
-    expect(pair.peek).toEqual({ kind: "pair", requestId: "a" });
-    const waiting = run(initialState, { t: "peek", peek: { kind: "pair", requestId: "a" } });
-    expect(reduce(waiting, { t: "peek", peek: { kind: "notice", id: 6, text: "z" } })).toBe(waiting);
-  });
-  it("puts the shelf first, and keeps it out of Sent", () => {
-    const feed = [f(1, "done"), f(2, "shelf"), f(3, "offered"), f(4, "shelf")];
-    expect(shelfFirst(feed).map((i) => i.id)).toEqual([2, 4, 1, 3]);
-    expect(localList(feed, { kind: "sent" }).map((i) => i.id)).toEqual([3, 1]);
-  });
-  it("lists the tray targets with their status, the shelf last", () => {
-    expect(dropTargets([]).map((t) => t.id)).toEqual(["shelf"]);
-    expect(dropTargets([{ id: "a", name: "Pixel 8" }]).map((t) => t.id)).toEqual(["a", "shelf"]);
-    const t = dropTargets([
-      { id: "a", name: "Pixel 8", connected: true },
-      { id: "b", name: "iPad", connected: false },
-    ]);
-    expect(t.map((x) => x.id)).toEqual(["all", "a", "b", "shelf"]);
-    expect(t[1].line).toBe("Ready");
-    expect(t[2].line).toBe("Waits until it opens sharebhai");
-    expect(t[0].title).toBe("All phones");
-    expect(t[0].line).toBe("2 phones");
-  });
-  it("opens the Send to picker over anything, and only Esc handled by the page closes it", () => {
-    expect(run(initialState, { t: "pick-open" }).mode).toBe("pick");
-    expect(run(initialState, { t: "open-panel" }, { t: "pick-open" }).mode).toBe("pick");
-    const picking = run(initialState, { t: "pick-open" });
-    expect(reduce(picking, { t: "escape" })).toBe(picking);
-    expect(reduce(picking, { t: "peek", peek: { kind: "notice", id: 1, text: "x" } })).toBe(picking);
-    expect(reduce(picking, { t: "setup-open" })).toBe(picking);
-    expect(run(picking, { t: "pick-close" }).mode).toBe("rest");
-    expect(run(initialState, { t: "pick-close" }).mode).toBe("rest");
-  });
-  it("lists the picker targets: Add a phone first when none is paired", () => {
-    expect(pickTargets([]).map((x) => x.id)).toEqual(["add", "shelf"]);
-    expect(pickTargets([{ id: "a", name: "Pixel 8" }]).map((x) => x.id)).toEqual(["a", "shelf"]);
-  });
-  it("says what is being sent", () => {
-    expect(pickHeading({ count: 1, name: "photo.jpg" })).toBe("Send photo.jpg to");
-    expect(pickHeading({ count: 3, name: "photo.jpg" })).toBe("Send 3 files to");
   });
 });
 
@@ -355,19 +175,10 @@ import {
   qrExpired,
   shortAddress,
   fitsWindow,
-  shouldRunSetup,
   stepLabel,
 } from "./setupRules";
 
 describe("setup rules", () => {
-  it("runs once on a fresh install and never again once done, skipped or paired", () => {
-    expect(shouldRunSetup(null, false)).toBe(false);
-    expect(shouldRunSetup({ setupDone: false, devices: [] }, false)).toBe(true);
-    expect(shouldRunSetup({ setupDone: true, devices: [] }, false)).toBe(false);
-    expect(shouldRunSetup({ setupDone: false, devices: [] }, true)).toBe(false);
-    const phone = { id: "a", name: "Pixel", connectedAt: 1, secure: false };
-    expect(shouldRunSetup({ setupDone: false, devices: [phone] }, false)).toBe(false);
-  });
   it("chooses the firewall view from what Windows said", () => {
     const base = { opened: false, asked: true, error: null, fw: null, allowPublic: false };
     expect(firewallView(base)).toBe("explain");
@@ -598,15 +409,6 @@ describe("keptLine", () => {
   });
 });
 
-describe("whenLine", () => {
-  const now = new Date(2026, 11, 11, 15, 0).getTime();
-  it("reads Today, Yesterday or a short date, then the 24 hour time", () => {
-    expect(whenLine(new Date(2026, 11, 11, 14, 32).getTime(), now)).toBe("Today, 14:32");
-    expect(whenLine(new Date(2026, 11, 10, 9, 5).getTime(), now)).toBe("Yesterday, 09:05");
-    expect(whenLine(new Date(2026, 11, 8, 18, 0).getTime(), now)).toBe("8 Dec, 18:00");
-  });
-});
-
 describe("panel kind filters", () => {
   const text = { id: 1, text: "hello", direction: "phone->pc" } as unknown as FeedItem;
   const link = { id: 2, text: "https://example.com/a", direction: "phone->pc" } as unknown as FeedItem;
@@ -652,53 +454,6 @@ describe("presetOptions", () => {
   it("shows an odd file limit in plain bytes units", () => {
     const opts = presetOptions(FILE_LIMITS, 300 * 1024 ** 2);
     expect(opts.map((o) => o.label)).toEqual(["100 MB", "300 MB", "1 GB", "4 GB", "No limit"]);
-  });
-});
-
-describe("clip states", () => {
-  const phones = [
-    { id: "a", name: "Pixel 8", connected: true },
-    { id: "b", name: "iPhone", connected: false },
-  ];
-  const mine = item(7, { direction: "pc->phone", fromDevice: undefined });
-  const clips = { "7": { a: "synced", b: "waiting", gone: "copied" } } as const;
-
-  it("lists each paired phone with its state and presence and skips phones no longer paired", () => {
-    expect(clipRows(mine, clips, phones)).toEqual([
-      { id: "a", name: "Pixel 8", state: "synced", here: true },
-      { id: "b", name: "iPhone", state: "waiting", here: false },
-    ]);
-  });
-  it("has no rows for phone items, files, or clips the server does not track", () => {
-    expect(clipRows(item(7), clips, phones)).toEqual([]);
-    expect(clipRows(item(8, { direction: "pc->phone" }), clips, phones)).toEqual([]);
-    expect(clipRows({ ...mine, file: { name: "a", size: 1, mime: "x", state: "done" } } as FeedItem, clips, phones)).toEqual([]);
-  });
-  it("words each state by whether the phone is here", () => {
-    expect(clipWord("waiting", true)).toBe("Arriving");
-    expect(clipWord("waiting", false)).toBe("Gets it when it opens");
-    expect(clipWord("synced", false)).toBe("On the phone");
-    expect(clipWord("copied", true)).toBe("Copied");
-  });
-  it("makes one honest line until every phone has copied it", () => {
-    expect(clipLine(clipRows(mine, clips, phones))).toBe("On Pixel 8 · To iPhone on open");
-    const mixed = [
-      { id: "a", name: "Pixel 8", state: "copied" as const, here: true },
-      { id: "b", name: "iPhone", state: "waiting" as const, here: true },
-    ];
-    expect(clipLine(mixed)).toBe("Copied on Pixel 8 · To iPhone now");
-  });
-  it("groups phones in the same state so the line stays short", () => {
-    const rows = [
-      { id: "a", name: "Pixel 8", state: "waiting" as const, here: false },
-      { id: "b", name: "iPhone 15", state: "waiting" as const, here: false },
-      { id: "c", name: "iPad", state: "synced" as const, here: true },
-    ];
-    expect(clipLine(rows)).toBe("On iPad · To Pixel 8, iPhone 15 on open");
-  });
-  it("says nothing when all are copied or there are no rows", () => {
-    expect(clipLine([{ id: "a", name: "Pixel 8", state: "copied", here: true }])).toBe("");
-    expect(clipLine([])).toBe("");
   });
 });
 
@@ -806,38 +561,6 @@ describe("publicCheckLine", () => {
   });
   it("says so when Windows could not be asked", () => {
     expect(publicCheckLine({ busy: false, checked: true, failed: true })).toContain("Could not read");
-  });
-});
-
-describe("the file card menu", () => {
-  const file = (state: string, mime: string, direction: FeedItem["direction"] = "phone->pc") =>
-    item(1, { kind: "file", direction, file: { name: "a", size: 10, mime, state } as FeedItem["file"] });
-  const live = (state: string): Record<number, never> => ({ 1: { id: 1, state } as never });
-
-  it("offers every file action for a finished file, whatever its type or direction", () => {
-    for (const mime of ["video/mp4", "image/jpeg", "application/pdf"]) {
-      expect(fileMenuOf(file("done", mime), {}).fileActions).toBe(true);
-      expect(fileMenuOf(file("done", mime, "pc->phone"), {}).fileActions).toBe(true);
-    }
-  });
-  it("trusts the live state over a stale feed row, so a finished video is not shortchanged", () => {
-    expect(fileMenuOf(file("receiving", "video/mp4"), live("done")).fileActions).toBe(true);
-  });
-  it("says why file actions are missing while a file moves", () => {
-    const m = fileMenuOf(file("done", "video/mp4"), live("receiving"));
-    expect(m.fileActions).toBe(false);
-    expect(m.note).toMatch(/finished/);
-  });
-  it("keeps file actions for a file sent from the PC that the phone has not fetched yet", () => {
-    expect(fileMenuOf(file("offered", "image/png", "pc->phone"), {}).fileActions).toBe(true);
-  });
-  it("says why a received file that never arrived has no file actions", () => {
-    const m = fileMenuOf(file("failed", "video/mp4"), {});
-    expect(m.fileActions).toBe(false);
-    expect(m.note).toMatch(/did not arrive/);
-  });
-  it("has no file actions or note for text", () => {
-    expect(fileMenuOf(item(2), {})).toEqual({ fileActions: false, note: null });
   });
 });
 

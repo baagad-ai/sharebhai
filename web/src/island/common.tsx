@@ -1,12 +1,12 @@
-import { createContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef } from "react";
 import type { FeedItem } from "../shared/feed";
 import type { BhaiEnergy, ClipState, PairedDevice, PcState } from "../pc/types";
-import type { Transfer } from "../shared/size";
+import { staticProgress, useMoving, useMovingOf, type ProgressSource } from "../pc/progressStore";
 import { Icon, type IconName, type IconSize } from "../ui";
 import { fileIconKind } from "./state";
 
 export interface FilesCtx {
-  progress: Record<number, Transfer>;
+  progress: ProgressSource;
   devices: PairedDevice[];
   clips?: Record<string, Record<string, ClipState>>;
   look: (id: number) => void;
@@ -16,8 +16,13 @@ export interface FilesCtx {
   thumbFor?: (id: number) => string | undefined;
   contentFor?: (id: number) => string | undefined;
 }
-export const FilesContext = createContext<FilesCtx>({ progress: {}, devices: [], look: () => {} });
+export const FilesContext = createContext<FilesCtx>({ progress: staticProgress({}), devices: [], look: () => {} });
+export const NOW_MS = 60_000;
+
 export const FilesProvider = FilesContext.Provider;
+
+export const useAllProgress = () => useMoving(useContext(FilesContext).progress);
+export const useProgressOf = (id: number) => useMovingOf(useContext(FilesContext).progress, id);
 
 const FILE_ICON: Record<ReturnType<typeof fileIconKind>, IconName> = { photo: "image", video: "video", file: "file" };
 
@@ -29,17 +34,6 @@ export const extOf = (name: string) => (name.includes(".") ? name.split(".").pop
 
 export function DeviceIcon({ size = 24 }: { size?: IconSize }) {
   return <Icon name="phone" size={size} />;
-}
-
-export function useNow(active: boolean): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!active) return;
-    setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(t);
-  }, [active]);
-  return now;
 }
 
 export { senderOf as from } from "./cards/cardText";

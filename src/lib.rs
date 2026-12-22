@@ -1,5 +1,6 @@
 //! Phone Share: a small LAN server that pairs a phone browser with this PC.
 
+pub mod assets;
 pub mod clipboard;
 pub mod core;
 pub mod elevate;

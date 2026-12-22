@@ -235,7 +235,7 @@ describe("Segmented", () => {
   it("keeps the group name for assistive tech when the row already shows the label", () => {
     const out = html(<Segmented label="Bhai's energy" hideLabel options={options} value="calm" onChange={noop} />);
     expect(out).toMatch(/<legend[^>]*data-hidden="true"/);
-    expect(out).toContain("Bhai&#x27;s energy</legend>");
+    expect(out).toMatch(/Bhai(?:'|&#x27;)s energy<\/legend>/);
     expect(html(<Segmented label="Bhai's energy" options={options} value="calm" onChange={noop} />)).not.toContain("data-hidden");
   });
 });

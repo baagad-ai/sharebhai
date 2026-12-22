@@ -1,0 +1,8 @@
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 600;
+  unicode-range: U+0020-007E, U+00B7, U+2026, U+203A;
+  src: url("./fonts/outfit-phone-subset.woff2") format("woff2");
+}

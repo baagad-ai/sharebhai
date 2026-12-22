@@ -6,6 +6,7 @@ import type { PcState, PendingRequest } from "../pc/types";
 import { allowFirewall, fetchFirewall, makeNetworkPrivate, openFirewallSettings, openLan, pickReceiveDir } from "./api";
 import {
   connectedName,
+  firewallDelay,
   firewallView,
   publicBlocksQr,
   qrExpired,
@@ -40,19 +41,32 @@ function useFirewall(active: boolean, nonce: number) {
   useEffect(() => {
     if (!active) return;
     let dead = false;
+    let unchanged = 0;
+    let last = "";
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const ask = async () => {
-      const r = await fetchFirewall();
-      if (dead) return;
-      setAsked((a) => ({ answered: a.answered + 1, failed: !r }));
-      if (!r) return;
-      const next = { state: r.state as FwState, network: r.network as NetworkKind, publicAllowed: r.publicAllowed };
-      setFw((cur) => (cur && cur.state === next.state && cur.network === next.network && cur.publicAllowed === next.publicAllowed ? cur : next));
+      clearTimeout(timer);
+      if (document.visibilityState === "visible") {
+        const r = await fetchFirewall();
+        if (dead) return;
+        setAsked((a) => ({ answered: a.answered + 1, failed: !r }));
+        if (r) {
+          const next = { state: r.state as FwState, network: r.network as NetworkKind, publicAllowed: r.publicAllowed };
+          setFw((cur) => (cur && cur.state === next.state && cur.network === next.network && cur.publicAllowed === next.publicAllowed ? cur : next));
+        }
+        const key = r ? `${r.state}|${r.network}|${r.publicAllowed}` : "none";
+        unchanged = key === last ? unchanged + 1 : 0;
+        last = key;
+      }
+      timer = setTimeout(ask, firewallDelay(unchanged));
     };
+    const onVisible = () => document.visibilityState === "visible" && void ask();
+    document.addEventListener("visibilitychange", onVisible);
     void ask();
-    const t = setInterval(ask, 1500);
     return () => {
       dead = true;
-      clearInterval(t);
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [active, nonce]);
   return { fw, ...asked };
@@ -115,14 +129,17 @@ function useRecheck(answered: number, onCheck: () => void) {
   return { busy, checked, start };
 }
 
-function useClock(active: boolean): number {
-  const [now, setNow] = useState(() => Date.now());
+function useQrExpired(expiresAt: number, active: boolean): boolean {
+  const [expired, setExpired] = useState(() => qrExpired(expiresAt, Date.now()));
   useEffect(() => {
     if (!active) return;
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, [active]);
-  return now;
+    const left = expiresAt - Date.now();
+    setExpired(qrExpired(expiresAt, Date.now()));
+    if (expiresAt <= 0 || left <= 0) return;
+    const t = setTimeout(() => setExpired(true), left);
+    return () => clearTimeout(t);
+  }, [expiresAt, active]);
+  return expired;
 }
 
 export function RequestStep({
@@ -195,7 +212,7 @@ export function AddPhone({
   const [error, setError] = useState<string | null>(null);
   const [allowPublic, setAllowPublic] = useState(false);
   const [nonce, setNonce] = useState(0);
-  const baseline = useRef<ReadonlySet<string>>(new Set(pc.devices.map((d) => d.id)));
+  const [baseline] = useState<ReadonlySet<string>>(() => new Set(pc.devices.map((d) => d.id)));
   const { fw, answered, failed } = useFirewall(phase === "firewall", nonce);
   const bump = () => setNonce((n) => n + 1);
   const recheck = useRecheck(answered, bump);
@@ -203,8 +220,8 @@ export function AddPhone({
   const fwFix = useFix(allowFirewall, bump);
   const netFix = useFix(makeNetworkPrivate, bump);
   const view = firewallView({ opened, asked: answered > 0, error, fw, allowPublic });
-  const now = useClock(phase === "qr");
-  const name = connectedName(pc.devices, baseline.current);
+  const expired = useQrExpired(pc.pairingExpiresAt, phase === "qr");
+  const name = connectedName(pc.devices, baseline);
   const request = pc.pending[0];
   const step =
     phase === "firewall" ? `fw-${view === "failed" ? "explain" : view === "skip" ? "checking" : view}` : name ? "connected" : request ? "request" : "qr";
@@ -303,7 +320,7 @@ export function AddPhone({
       {...chrome}
       src={`/pc/api/qr.svg?v=${pc.pairingExpiresAt}`}
       address={shortAddress(pc.lanUrl)}
-      expired={qrExpired(pc.pairingExpiresAt, now)}
+      expired={expired}
       copied={copied}
       error={refreshError}
       onCopy={async () => {

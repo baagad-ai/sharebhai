@@ -1,0 +1,2172 @@
+{
+  "cases": [
+    {
+      "name": "Sleepy with Add your phone when no phone is paired",
+      "fn": "stripEmpty",
+      "args": [
+        {
+          "tab": "recent",
+          "query": "",
+          "searching": false,
+          "deviceCount": 0,
+          "filter": "all"
+        }
+      ],
+      "expected": {
+        "face": "sleepy",
+        "heading": "Pair a phone to start sending",
+        "text": "Scan a code with its camera. It takes a minute.",
+        "action": "pair",
+        "actionLabel": "Add your phone"
+      }
+    },
+    {
+      "name": "Rest when phones are paired and nothing was shared",
+      "fn": "stripEmpty",
+      "args": [
+        {
+          "tab": "recent",
+          "query": "",
+          "searching": false,
+          "deviceCount": 1,
+          "filter": "all"
+        }
+      ],
+      "expected": {
+        "face": "rest",
+        "heading": "Nothing shared yet",
+        "text": "Copy something on this PC, or send text from a paired phone.",
+        "action": null,
+        "actionLabel": ""
+      }
+    },
+    {
+      "name": "Glance with Clear search when a search matches nothing",
+      "fn": "stripEmpty",
+      "args": [
+        {
+          "tab": "recent",
+          "query": " invoice march ",
+          "searching": false,
+          "deviceCount": 1,
+          "filter": "all"
+        }
+      ],
+      "expected": {
+        "face": "glance",
+        "heading": "Nothing matches \"invoice march\"",
+        "text": "Try fewer words.",
+        "action": "clear",
+        "actionLabel": "Clear search"
+      }
+    },
+    {
+      "name": "Rest on an empty Pinned tab",
+      "fn": "stripEmpty",
+      "args": [
+        {
+          "tab": "pinned",
+          "query": "",
+          "searching": false,
+          "deviceCount": 1,
+          "filter": "all"
+        }
+      ],
+      "expected": {
+        "face": "rest",
+        "heading": "Nothing pinned yet",
+        "text": "Use More on a card to pin it.",
+        "action": null,
+        "actionLabel": ""
+      }
+    },
+    {
+      "name": "a search beats an unpaired state",
+      "fn": "stripEmpty",
+      "args": [
+        {
+          "tab": "recent",
+          "query": "x",
+          "searching": false,
+          "deviceCount": 0,
+          "filter": "all"
+        }
+      ],
+      "expected": {
+        "face": "glance",
+        "heading": "Nothing matches \"x\"",
+        "text": "Try fewer words.",
+        "action": "clear",
+        "actionLabel": "Clear search"
+      }
+    },
+    {
+      "name": "a search beats the Pinned tab",
+      "fn": "stripEmpty",
+      "args": [
+        {
+          "tab": "pinned",
+          "query": "x",
+          "searching": false,
+          "deviceCount": 1,
+          "filter": "all"
+        }
+      ],
+      "expected": {
+        "face": "glance",
+        "heading": "Nothing matches \"x\"",
+        "text": "Try fewer words.",
+        "action": "clear",
+        "actionLabel": "Clear search"
+      }
+    },
+    {
+      "name": "a Searching line while the server answers",
+      "fn": "stripEmpty",
+      "args": [
+        {
+          "tab": "recent",
+          "query": "x",
+          "searching": true,
+          "deviceCount": 1,
+          "filter": "all"
+        }
+      ],
+      "expected": {
+        "face": "rest",
+        "heading": "Searching",
+        "text": "Looking through your history.",
+        "action": null,
+        "actionLabel": ""
+      }
+    },
+    {
+      "name": "the Files filter",
+      "fn": "stripEmpty",
+      "args": [
+        {
+          "tab": "recent",
+          "query": "",
+          "searching": false,
+          "deviceCount": 1,
+          "filter": "files"
+        }
+      ],
+      "expected": {
+        "face": "rest",
+        "heading": "No files yet",
+        "text": "Show all to see everything.",
+        "action": "all",
+        "actionLabel": "Show all"
+      }
+    },
+    {
+      "name": "the media filter",
+      "fn": "stripEmpty",
+      "args": [
+        {
+          "tab": "recent",
+          "query": "",
+          "searching": false,
+          "deviceCount": 1,
+          "filter": "media"
+        }
+      ],
+      "expected": {
+        "face": "rest",
+        "heading": "No photos or videos yet",
+        "text": "Show all to see everything.",
+        "action": "all",
+        "actionLabel": "Show all"
+      }
+    },
+    {
+      "name": "the media filter on Pinned",
+      "fn": "stripEmpty",
+      "args": [
+        {
+          "tab": "pinned",
+          "query": "",
+          "searching": false,
+          "deviceCount": 1,
+          "filter": "media"
+        }
+      ],
+      "expected": {
+        "face": "rest",
+        "heading": "No photos or videos pinned yet",
+        "text": "Show all to see everything.",
+        "action": "all",
+        "actionLabel": "Show all"
+      }
+    },
+    {
+      "name": "the filter beats the unpaired state",
+      "fn": "stripEmpty",
+      "args": [
+        {
+          "tab": "recent",
+          "query": "",
+          "searching": false,
+          "deviceCount": 0,
+          "filter": "files"
+        }
+      ],
+      "expected": {
+        "face": "rest",
+        "heading": "No files yet",
+        "text": "Show all to see everything.",
+        "action": "all",
+        "actionLabel": "Show all"
+      }
+    },
+    {
+      "name": "a search beats the filter",
+      "fn": "stripEmpty",
+      "args": [
+        {
+          "tab": "recent",
+          "query": "x",
+          "searching": false,
+          "deviceCount": 1,
+          "filter": "files"
+        }
+      ],
+      "expected": {
+        "face": "glance",
+        "heading": "Nothing matches \"x\"",
+        "text": "Try fewer words.",
+        "action": "clear",
+        "actionLabel": "Clear search"
+      }
+    },
+    {
+      "name": "the unpaired state is ignored on Pinned",
+      "fn": "stripEmpty",
+      "args": [
+        {
+          "tab": "pinned",
+          "query": "",
+          "searching": false,
+          "deviceCount": 0,
+          "filter": "all"
+        }
+      ],
+      "expected": {
+        "face": "rest",
+        "heading": "Nothing pinned yet",
+        "text": "Use More on a card to pin it.",
+        "action": null,
+        "actionLabel": ""
+      }
+    },
+    {
+      "name": "lists a section from the snapshot, newest first",
+      "fn": "localListIds",
+      "args": [
+        [
+          {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t1",
+            "createdAt": 1000,
+            "fromDevice": "iPhone",
+            "pinned": true
+          },
+          {
+            "id": 2,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t2",
+            "createdAt": 2000,
+            "fromDevice": "iPhone"
+          },
+          {
+            "id": 3,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t3",
+            "createdAt": 3000,
+            "fromDevice": "iPhone",
+            "board": "Work"
+          },
+          {
+            "id": 4,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t4",
+            "createdAt": 4000,
+            "fromDevice": "iPhone",
+            "pinned": true,
+            "board": "Work"
+          }
+        ],
+        {
+          "kind": "all"
+        },
+        "all",
+        ""
+      ],
+      "expected": [
+        4,
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "name": "pinned",
+      "fn": "localListIds",
+      "args": [
+        [
+          {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t1",
+            "createdAt": 1000,
+            "fromDevice": "iPhone",
+            "pinned": true
+          },
+          {
+            "id": 2,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t2",
+            "createdAt": 2000,
+            "fromDevice": "iPhone"
+          },
+          {
+            "id": 3,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t3",
+            "createdAt": 3000,
+            "fromDevice": "iPhone",
+            "board": "Work"
+          },
+          {
+            "id": 4,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t4",
+            "createdAt": 4000,
+            "fromDevice": "iPhone",
+            "pinned": true,
+            "board": "Work"
+          }
+        ],
+        {
+          "kind": "pinned"
+        },
+        "all",
+        ""
+      ],
+      "expected": [
+        4,
+        1
+      ]
+    },
+    {
+      "name": "a board",
+      "fn": "localListIds",
+      "args": [
+        [
+          {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t1",
+            "createdAt": 1000,
+            "fromDevice": "iPhone",
+            "pinned": true
+          },
+          {
+            "id": 2,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t2",
+            "createdAt": 2000,
+            "fromDevice": "iPhone"
+          },
+          {
+            "id": 3,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t3",
+            "createdAt": 3000,
+            "fromDevice": "iPhone",
+            "board": "Work"
+          },
+          {
+            "id": 4,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t4",
+            "createdAt": 4000,
+            "fromDevice": "iPhone",
+            "pinned": true,
+            "board": "Work"
+          }
+        ],
+        {
+          "kind": "board",
+          "name": "Work"
+        },
+        "all",
+        ""
+      ],
+      "expected": [
+        4,
+        3
+      ]
+    },
+    {
+      "name": "Received",
+      "fn": "localListIds",
+      "args": [
+        [
+          {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t1",
+            "createdAt": 1000,
+            "fromDevice": "iPhone"
+          },
+          {
+            "id": 2,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f2.jpg",
+            "createdAt": 2000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "f2.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "done",
+              "thumb": true
+            }
+          },
+          {
+            "id": 3,
+            "direction": "pc->phone",
+            "kind": "file",
+            "text": "f3.jpg",
+            "createdAt": 3000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "f3.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "done",
+              "thumb": true
+            }
+          },
+          {
+            "id": 4,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f4.jpg",
+            "createdAt": 4000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "f4.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "receiving",
+              "thumb": true
+            }
+          }
+        ],
+        {
+          "kind": "received"
+        },
+        "all",
+        ""
+      ],
+      "expected": [
+        4,
+        2
+      ]
+    },
+    {
+      "name": "Sent",
+      "fn": "localListIds",
+      "args": [
+        [
+          {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t1",
+            "createdAt": 1000,
+            "fromDevice": "iPhone"
+          },
+          {
+            "id": 2,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f2.jpg",
+            "createdAt": 2000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "f2.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "done",
+              "thumb": true
+            }
+          },
+          {
+            "id": 3,
+            "direction": "pc->phone",
+            "kind": "file",
+            "text": "f3.jpg",
+            "createdAt": 3000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "f3.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "done",
+              "thumb": true
+            }
+          },
+          {
+            "id": 4,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f4.jpg",
+            "createdAt": 4000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "f4.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "receiving",
+              "thumb": true
+            }
+          }
+        ],
+        {
+          "kind": "sent"
+        },
+        "all",
+        ""
+      ],
+      "expected": [
+        3
+      ]
+    },
+    {
+      "name": "Moving",
+      "fn": "localListIds",
+      "args": [
+        [
+          {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t1",
+            "createdAt": 1000,
+            "fromDevice": "iPhone"
+          },
+          {
+            "id": 2,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f2.jpg",
+            "createdAt": 2000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "f2.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "done",
+              "thumb": true
+            }
+          },
+          {
+            "id": 3,
+            "direction": "pc->phone",
+            "kind": "file",
+            "text": "f3.jpg",
+            "createdAt": 3000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "f3.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "done",
+              "thumb": true
+            }
+          },
+          {
+            "id": 4,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f4.jpg",
+            "createdAt": 4000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "f4.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "receiving",
+              "thumb": true
+            }
+          }
+        ],
+        {
+          "kind": "moving"
+        },
+        "all",
+        ""
+      ],
+      "expected": [
+        4
+      ]
+    },
+    {
+      "name": "Moving, searched locally",
+      "fn": "localListIds",
+      "args": [
+        [
+          {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f1.jpg",
+            "createdAt": 1000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "beach.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "receiving",
+              "thumb": true
+            }
+          },
+          {
+            "id": 2,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f2.jpg",
+            "createdAt": 2000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "plan.pdf",
+              "size": 1000,
+              "mime": "application/pdf",
+              "state": "sending",
+              "thumb": true
+            }
+          },
+          {
+            "id": 3,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f3.jpg",
+            "createdAt": 3000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "beach-done.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "done",
+              "thumb": true
+            }
+          }
+        ],
+        {
+          "kind": "moving"
+        },
+        "all",
+        "beach"
+      ],
+      "expected": [
+        1
+      ]
+    },
+    {
+      "name": "Moving, filtered to files",
+      "fn": "localListIds",
+      "args": [
+        [
+          {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f1.jpg",
+            "createdAt": 1000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "beach.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "receiving",
+              "thumb": true
+            }
+          },
+          {
+            "id": 2,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f2.jpg",
+            "createdAt": 2000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "plan.pdf",
+              "size": 1000,
+              "mime": "application/pdf",
+              "state": "sending",
+              "thumb": true
+            }
+          },
+          {
+            "id": 3,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f3.jpg",
+            "createdAt": 3000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "beach-done.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "done",
+              "thumb": true
+            }
+          }
+        ],
+        {
+          "kind": "moving"
+        },
+        "files",
+        ""
+      ],
+      "expected": [
+        2
+      ]
+    },
+    {
+      "name": "Moving, a blank search",
+      "fn": "localListIds",
+      "args": [
+        [
+          {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f1.jpg",
+            "createdAt": 1000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "beach.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "receiving",
+              "thumb": true
+            }
+          },
+          {
+            "id": 2,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f2.jpg",
+            "createdAt": 2000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "plan.pdf",
+              "size": 1000,
+              "mime": "application/pdf",
+              "state": "sending",
+              "thumb": true
+            }
+          },
+          {
+            "id": 3,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f3.jpg",
+            "createdAt": 3000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "beach-done.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "done",
+              "thumb": true
+            }
+          }
+        ],
+        {
+          "kind": "moving"
+        },
+        "all",
+        "  "
+      ],
+      "expected": [
+        2,
+        1
+      ]
+    },
+    {
+      "name": "a page with no list shows nothing",
+      "fn": "localListIds",
+      "args": [
+        [
+          {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t1",
+            "createdAt": 1000,
+            "fromDevice": "iPhone",
+            "pinned": true
+          },
+          {
+            "id": 2,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t2",
+            "createdAt": 2000,
+            "fromDevice": "iPhone"
+          },
+          {
+            "id": 3,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t3",
+            "createdAt": 3000,
+            "fromDevice": "iPhone",
+            "board": "Work"
+          },
+          {
+            "id": 4,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t4",
+            "createdAt": 4000,
+            "fromDevice": "iPhone",
+            "pinned": true,
+            "board": "Work"
+          }
+        ],
+        {
+          "kind": "devices"
+        },
+        "all",
+        ""
+      ],
+      "expected": []
+    },
+    {
+      "name": "a search looks at the text and file name, not the device",
+      "fn": "localListIds",
+      "args": [
+        [
+          {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t1",
+            "createdAt": 1000,
+            "fromDevice": "iPhone",
+            "pinned": true
+          },
+          {
+            "id": 2,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t2",
+            "createdAt": 2000,
+            "fromDevice": "iPhone"
+          },
+          {
+            "id": 3,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t3",
+            "createdAt": 3000,
+            "fromDevice": "iPhone",
+            "board": "Work"
+          },
+          {
+            "id": 4,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t4",
+            "createdAt": 4000,
+            "fromDevice": "iPhone",
+            "pinned": true,
+            "board": "Work"
+          }
+        ],
+        {
+          "kind": "all"
+        },
+        "all",
+        "IPHONE"
+      ],
+      "expected": []
+    },
+    {
+      "name": "a search matches the file name",
+      "fn": "localListIds",
+      "args": [
+        [
+          {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f1.jpg",
+            "createdAt": 1000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "Beach.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "done",
+              "thumb": true
+            }
+          },
+          {
+            "id": 2,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f2.jpg",
+            "createdAt": 2000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "plan.pdf",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "done",
+              "thumb": true
+            }
+          }
+        ],
+        {
+          "kind": "all"
+        },
+        "all",
+        "beach"
+      ],
+      "expected": [
+        1
+      ]
+    },
+    {
+      "name": "the shelf is kept out of Sent",
+      "fn": "localListIds",
+      "args": [
+        [
+          {
+            "id": 1,
+            "direction": "pc->phone",
+            "kind": "file",
+            "text": "f1.jpg",
+            "createdAt": 1000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "f1.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "done",
+              "thumb": true
+            }
+          },
+          {
+            "id": 2,
+            "direction": "pc->phone",
+            "kind": "file",
+            "text": "f2.jpg",
+            "createdAt": 2000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "f2.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "shelf",
+              "thumb": true
+            }
+          }
+        ],
+        {
+          "kind": "sent"
+        },
+        "all",
+        ""
+      ],
+      "expected": [
+        1
+      ]
+    },
+    {
+      "name": "a blank search needs no server",
+      "fn": "serverQuery",
+      "args": [
+        {
+          "kind": "all"
+        },
+        "  ",
+        "all"
+      ],
+      "expected": null
+    },
+    {
+      "name": "pinned with no search needs no server",
+      "fn": "serverQuery",
+      "args": [
+        {
+          "kind": "pinned"
+        },
+        "",
+        "all"
+      ],
+      "expected": null
+    },
+    {
+      "name": "a search",
+      "fn": "serverQuery",
+      "args": [
+        {
+          "kind": "all"
+        },
+        " milk ",
+        "all"
+      ],
+      "expected": {
+        "q": "milk"
+      }
+    },
+    {
+      "name": "a pinned search",
+      "fn": "serverQuery",
+      "args": [
+        {
+          "kind": "pinned"
+        },
+        "milk",
+        "all"
+      ],
+      "expected": {
+        "q": "milk",
+        "pinned": true
+      }
+    },
+    {
+      "name": "a board",
+      "fn": "serverQuery",
+      "args": [
+        {
+          "kind": "board",
+          "name": "Work"
+        },
+        "",
+        "all"
+      ],
+      "expected": {
+        "q": "",
+        "board": "Work"
+      }
+    },
+    {
+      "name": "a board with a kind",
+      "fn": "serverQuery",
+      "args": [
+        {
+          "kind": "board",
+          "name": "Work"
+        },
+        "x",
+        "files"
+      ],
+      "expected": {
+        "q": "x",
+        "board": "Work",
+        "filter": "files"
+      }
+    },
+    {
+      "name": "Received asks the server",
+      "fn": "serverQuery",
+      "args": [
+        {
+          "kind": "received"
+        },
+        "",
+        "all"
+      ],
+      "expected": {
+        "q": "",
+        "filter": "received"
+      }
+    },
+    {
+      "name": "Sent asks the server",
+      "fn": "serverQuery",
+      "args": [
+        {
+          "kind": "sent"
+        },
+        "a",
+        "all"
+      ],
+      "expected": {
+        "q": "a",
+        "filter": "sent"
+      }
+    },
+    {
+      "name": "a kind filter alone",
+      "fn": "serverQuery",
+      "args": [
+        {
+          "kind": "all"
+        },
+        "",
+        "media"
+      ],
+      "expected": {
+        "q": "",
+        "filter": "media"
+      }
+    },
+    {
+      "name": "the all kind needs no server",
+      "fn": "serverQuery",
+      "args": [
+        {
+          "kind": "all"
+        },
+        "",
+        "all"
+      ],
+      "expected": null
+    },
+    {
+      "name": "Moving is never asked of the server",
+      "fn": "serverQuery",
+      "args": [
+        {
+          "kind": "moving"
+        },
+        "beach",
+        "all"
+      ],
+      "expected": null
+    },
+    {
+      "name": "Moving with a kind is never asked",
+      "fn": "serverQuery",
+      "args": [
+        {
+          "kind": "moving"
+        },
+        "",
+        "files"
+      ],
+      "expected": null
+    },
+    {
+      "name": "pinned with a kind",
+      "fn": "serverQuery",
+      "args": [
+        {
+          "kind": "pinned"
+        },
+        "",
+        "links"
+      ],
+      "expected": {
+        "q": "",
+        "pinned": true,
+        "filter": "links"
+      }
+    },
+    {
+      "name": "the shelf first, then the rest in order",
+      "fn": "shelfFirstIds",
+      "args": [
+        [
+          {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t1",
+            "createdAt": 1000,
+            "fromDevice": "iPhone"
+          },
+          {
+            "id": 2,
+            "direction": "phone->pc",
+            "kind": "file",
+            "text": "f2.jpg",
+            "createdAt": 2000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "f2.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "done",
+              "thumb": true
+            }
+          },
+          {
+            "id": 3,
+            "direction": "pc->phone",
+            "kind": "file",
+            "text": "f3.jpg",
+            "createdAt": 3000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "f3.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "shelf",
+              "thumb": true
+            }
+          },
+          {
+            "id": 4,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "t4",
+            "createdAt": 4000,
+            "fromDevice": "iPhone"
+          },
+          {
+            "id": 5,
+            "direction": "pc->phone",
+            "kind": "file",
+            "text": "f5.jpg",
+            "createdAt": 5000,
+            "fromDevice": "iPhone",
+            "file": {
+              "name": "f5.jpg",
+              "size": 1000,
+              "mime": "image/jpeg",
+              "state": "shelf",
+              "thumb": true
+            }
+          }
+        ]
+      ],
+      "expected": [
+        3,
+        5,
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "name": "a photo is media",
+      "fn": "matchesKind",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "f1.jpg",
+          "createdAt": 1000,
+          "fromDevice": "iPhone",
+          "file": {
+            "name": "f1.jpg",
+            "size": 1000,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": true
+          }
+        },
+        "media"
+      ],
+      "expected": true
+    },
+    {
+      "name": "a document is not media",
+      "fn": "matchesKind",
+      "args": [
+        {
+          "id": 3,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "f3.jpg",
+          "createdAt": 3000,
+          "fromDevice": "iPhone",
+          "file": {
+            "name": "f3.jpg",
+            "size": 1000,
+            "mime": "application/pdf",
+            "state": "done",
+            "thumb": true
+          }
+        },
+        "media"
+      ],
+      "expected": false
+    },
+    {
+      "name": "a document is a file",
+      "fn": "matchesKind",
+      "args": [
+        {
+          "id": 3,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "f3.jpg",
+          "createdAt": 3000,
+          "fromDevice": "iPhone",
+          "file": {
+            "name": "f3.jpg",
+            "size": 1000,
+            "mime": "application/pdf",
+            "state": "done",
+            "thumb": true
+          }
+        },
+        "files"
+      ],
+      "expected": true
+    },
+    {
+      "name": "text is not a file",
+      "fn": "matchesKind",
+      "args": [
+        {
+          "id": 9,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "t9",
+          "createdAt": 9000,
+          "fromDevice": "iPhone"
+        },
+        "files"
+      ],
+      "expected": false
+    },
+    {
+      "name": "all matches text",
+      "fn": "matchesKind",
+      "args": [
+        {
+          "id": 9,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "t9",
+          "createdAt": 9000,
+          "fromDevice": "iPhone"
+        },
+        "all"
+      ],
+      "expected": true
+    },
+    {
+      "name": "plain text",
+      "fn": "matchesKind",
+      "args": [
+        {
+          "id": 9,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "t9",
+          "createdAt": 9000,
+          "fromDevice": "iPhone"
+        },
+        "text"
+      ],
+      "expected": true
+    },
+    {
+      "name": "a link is not text",
+      "fn": "matchesKind",
+      "args": [
+        {
+          "id": 9,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "https://a.co/x",
+          "createdAt": 9000,
+          "fromDevice": "iPhone"
+        },
+        "text"
+      ],
+      "expected": false
+    },
+    {
+      "name": "a link",
+      "fn": "matchesKind",
+      "args": [
+        {
+          "id": 9,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "https://a.co/x",
+          "createdAt": 9000,
+          "fromDevice": "iPhone"
+        },
+        "links"
+      ],
+      "expected": true
+    },
+    {
+      "name": "a file is neither text nor a link",
+      "fn": "matchesKind",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "f1.jpg",
+          "createdAt": 1000,
+          "fromDevice": "iPhone",
+          "file": {
+            "name": "f1.jpg",
+            "size": 1000,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": true
+          }
+        },
+        "links"
+      ],
+      "expected": false
+    },
+    {
+      "name": "live progress",
+      "fn": "progressOf",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "f1.jpg",
+          "createdAt": 1000,
+          "fromDevice": "iPhone",
+          "file": {
+            "name": "f1.jpg",
+            "size": 1000,
+            "mime": "image/jpeg",
+            "state": "receiving",
+            "thumb": true
+          }
+        },
+        {
+          "1": {
+            "id": 1,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "x",
+            "size": 1000,
+            "done": 250,
+            "state": "receiving"
+          }
+        }
+      ],
+      "expected": {
+        "done": 250,
+        "size": 1000,
+        "pct": 25
+      }
+    },
+    {
+      "name": "a finished file is complete",
+      "fn": "progressOf",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "f2.jpg",
+          "createdAt": 2000,
+          "fromDevice": "iPhone",
+          "file": {
+            "name": "f2.jpg",
+            "size": 1000,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": true
+          }
+        },
+        {}
+      ],
+      "expected": {
+        "done": 1000,
+        "size": 1000,
+        "pct": 100
+      }
+    },
+    {
+      "name": "an arriving file with no live progress is 0",
+      "fn": "progressOf",
+      "args": [
+        {
+          "id": 3,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "f3.jpg",
+          "createdAt": 3000,
+          "fromDevice": "iPhone",
+          "file": {
+            "name": "f3.jpg",
+            "size": 1000,
+            "mime": "image/jpeg",
+            "state": "receiving",
+            "thumb": true
+          }
+        },
+        {}
+      ],
+      "expected": {
+        "done": 0,
+        "size": 1000,
+        "pct": 0
+      }
+    },
+    {
+      "name": "text has no size",
+      "fn": "progressOf",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "t1",
+          "createdAt": 1000,
+          "fromDevice": "iPhone"
+        },
+        {}
+      ],
+      "expected": {
+        "done": 0,
+        "size": 0,
+        "pct": 0
+      }
+    },
+    {
+      "name": "an offer waits for an away phone",
+      "fn": "deliveryLine",
+      "args": [
+        {
+          "id": 1,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "f1.jpg",
+          "createdAt": 1000,
+          "fromDevice": "Priya's iPhone",
+          "file": {
+            "name": "f1.jpg",
+            "size": 1000,
+            "mime": "image/jpeg",
+            "state": "offered",
+            "thumb": true
+          }
+        },
+        false,
+        "offered"
+      ],
+      "expected": "Waits until Priya's iPhone opens sharebhai"
+    },
+    {
+      "name": "an offer is ready for a phone that is here",
+      "fn": "deliveryLine",
+      "args": [
+        {
+          "id": 1,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "f1.jpg",
+          "createdAt": 1000,
+          "fromDevice": "Priya's iPhone",
+          "file": {
+            "name": "f1.jpg",
+            "size": 1000,
+            "mime": "image/jpeg",
+            "state": "offered",
+            "thumb": true
+          }
+        },
+        true,
+        "offered"
+      ],
+      "expected": "Ready for Priya's iPhone to download"
+    },
+    {
+      "name": "sending",
+      "fn": "deliveryLine",
+      "args": [
+        {
+          "id": 1,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "f1.jpg",
+          "createdAt": 1000,
+          "fromDevice": "Priya's iPhone",
+          "file": {
+            "name": "f1.jpg",
+            "size": 1000,
+            "mime": "image/jpeg",
+            "state": "offered",
+            "thumb": true
+          }
+        },
+        true,
+        "sending"
+      ],
+      "expected": "Sending to Priya's iPhone"
+    },
+    {
+      "name": "done",
+      "fn": "deliveryLine",
+      "args": [
+        {
+          "id": 1,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "f1.jpg",
+          "createdAt": 1000,
+          "fromDevice": "Priya's iPhone",
+          "file": {
+            "name": "f1.jpg",
+            "size": 1000,
+            "mime": "image/jpeg",
+            "state": "offered",
+            "thumb": true
+          }
+        },
+        true,
+        "done"
+      ],
+      "expected": "Sent to Priya's iPhone"
+    },
+    {
+      "name": "any other state says nothing",
+      "fn": "deliveryLine",
+      "args": [
+        {
+          "id": 1,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "f1.jpg",
+          "createdAt": 1000,
+          "fromDevice": "Priya's iPhone",
+          "file": {
+            "name": "f1.jpg",
+            "size": 1000,
+            "mime": "image/jpeg",
+            "state": "offered",
+            "thumb": true
+          }
+        },
+        true,
+        "failed"
+      ],
+      "expected": ""
+    },
+    {
+      "name": "an unnamed phone",
+      "fn": "deliveryLine",
+      "args": [
+        {
+          "id": 1,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "f1.jpg",
+          "createdAt": 1000,
+          "file": {
+            "name": "f1.jpg",
+            "size": 1000,
+            "mime": "image/jpeg",
+            "state": "offered",
+            "thumb": true
+          }
+        },
+        true,
+        "done"
+      ],
+      "expected": "Sent to the phone"
+    },
+    {
+      "name": "every file action for a finished video",
+      "fn": "fileMenuOf",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "t1",
+          "createdAt": 1000,
+          "fromDevice": "iPhone",
+          "file": {
+            "name": "a",
+            "size": 10,
+            "mime": "video/mp4",
+            "state": "done",
+            "thumb": false
+          }
+        },
+        {}
+      ],
+      "expected": {
+        "fileActions": true,
+        "note": null
+      }
+    },
+    {
+      "name": "every file action for a finished photo sent from the PC",
+      "fn": "fileMenuOf",
+      "args": [
+        {
+          "id": 1,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "t1",
+          "createdAt": 1000,
+          "fromDevice": "iPhone",
+          "file": {
+            "name": "a",
+            "size": 10,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": false
+          }
+        },
+        {}
+      ],
+      "expected": {
+        "fileActions": true,
+        "note": null
+      }
+    },
+    {
+      "name": "the live state beats a stale row",
+      "fn": "fileMenuOf",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "t1",
+          "createdAt": 1000,
+          "fromDevice": "iPhone",
+          "file": {
+            "name": "a",
+            "size": 10,
+            "mime": "video/mp4",
+            "state": "receiving",
+            "thumb": false
+          }
+        },
+        {
+          "1": {
+            "id": 1,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "a",
+            "size": 10,
+            "done": 0,
+            "state": "done"
+          }
+        }
+      ],
+      "expected": {
+        "fileActions": true,
+        "note": null
+      }
+    },
+    {
+      "name": "a moving file has a note",
+      "fn": "fileMenuOf",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "t1",
+          "createdAt": 1000,
+          "fromDevice": "iPhone",
+          "file": {
+            "name": "a",
+            "size": 10,
+            "mime": "video/mp4",
+            "state": "done",
+            "thumb": false
+          }
+        },
+        {
+          "1": {
+            "id": 1,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "a",
+            "size": 10,
+            "done": 0,
+            "state": "receiving"
+          }
+        }
+      ],
+      "expected": {
+        "fileActions": false,
+        "note": "Open, Show in folder and Send to… work once the file has finished."
+      }
+    },
+    {
+      "name": "an offer from the PC keeps its actions",
+      "fn": "fileMenuOf",
+      "args": [
+        {
+          "id": 1,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "t1",
+          "createdAt": 1000,
+          "fromDevice": "iPhone",
+          "file": {
+            "name": "a",
+            "size": 10,
+            "mime": "image/png",
+            "state": "offered",
+            "thumb": false
+          }
+        },
+        {}
+      ],
+      "expected": {
+        "fileActions": true,
+        "note": null
+      }
+    },
+    {
+      "name": "a received file that never arrived",
+      "fn": "fileMenuOf",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "t1",
+          "createdAt": 1000,
+          "fromDevice": "iPhone",
+          "file": {
+            "name": "a",
+            "size": 10,
+            "mime": "video/mp4",
+            "state": "failed",
+            "thumb": false
+          }
+        },
+        {}
+      ],
+      "expected": {
+        "fileActions": false,
+        "note": "This file did not arrive, so there is nothing to open."
+      }
+    },
+    {
+      "name": "text has no file actions",
+      "fn": "fileMenuOf",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "t2",
+          "createdAt": 2000,
+          "fromDevice": "iPhone"
+        },
+        {}
+      ],
+      "expected": {
+        "fileActions": false,
+        "note": null
+      }
+    },
+    {
+      "name": "lists each paired phone and skips unpaired ones",
+      "fn": "clipRows",
+      "args": [
+        {
+          "id": 7,
+          "direction": "pc->phone",
+          "kind": "text",
+          "text": "t7",
+          "createdAt": 7000
+        },
+        {
+          "7": {
+            "a": "synced",
+            "b": "waiting",
+            "gone": "copied"
+          }
+        },
+        [
+          {
+            "id": "a",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "b",
+            "name": "iPhone",
+            "connected": false
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "id": "a",
+          "name": "Pixel 8",
+          "state": "synced",
+          "here": true
+        },
+        {
+          "id": "b",
+          "name": "iPhone",
+          "state": "waiting",
+          "here": false
+        }
+      ]
+    },
+    {
+      "name": "no rows for a phone item",
+      "fn": "clipRows",
+      "args": [
+        {
+          "id": 7,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "t7",
+          "createdAt": 7000,
+          "fromDevice": "iPhone"
+        },
+        {
+          "7": {
+            "a": "synced",
+            "b": "waiting",
+            "gone": "copied"
+          }
+        },
+        [
+          {
+            "id": "a",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "b",
+            "name": "iPhone",
+            "connected": false
+          }
+        ]
+      ],
+      "expected": []
+    },
+    {
+      "name": "no rows for a clip the server does not track",
+      "fn": "clipRows",
+      "args": [
+        {
+          "id": 8,
+          "direction": "pc->phone",
+          "kind": "text",
+          "text": "t8",
+          "createdAt": 8000,
+          "fromDevice": "iPhone"
+        },
+        {
+          "7": {
+            "a": "synced",
+            "b": "waiting",
+            "gone": "copied"
+          }
+        },
+        [
+          {
+            "id": "a",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "b",
+            "name": "iPhone",
+            "connected": false
+          }
+        ]
+      ],
+      "expected": []
+    },
+    {
+      "name": "no rows for a file",
+      "fn": "clipRows",
+      "args": [
+        {
+          "id": 7,
+          "direction": "pc->phone",
+          "kind": "text",
+          "text": "t7",
+          "createdAt": 7000,
+          "file": {
+            "name": "a",
+            "size": 1,
+            "mime": "x",
+            "state": "done",
+            "thumb": false
+          }
+        },
+        {
+          "7": {
+            "a": "synced",
+            "b": "waiting",
+            "gone": "copied"
+          }
+        },
+        [
+          {
+            "id": "a",
+            "name": "Pixel 8",
+            "connected": true
+          },
+          {
+            "id": "b",
+            "name": "iPhone",
+            "connected": false
+          }
+        ]
+      ],
+      "expected": []
+    },
+    {
+      "name": "waiting and here",
+      "fn": "clipWord",
+      "args": [
+        "waiting",
+        true
+      ],
+      "expected": "Arriving"
+    },
+    {
+      "name": "waiting and away",
+      "fn": "clipWord",
+      "args": [
+        "waiting",
+        false
+      ],
+      "expected": "Gets it when it opens"
+    },
+    {
+      "name": "synced",
+      "fn": "clipWord",
+      "args": [
+        "synced",
+        false
+      ],
+      "expected": "On the phone"
+    },
+    {
+      "name": "copied",
+      "fn": "clipWord",
+      "args": [
+        "copied",
+        true
+      ],
+      "expected": "Copied"
+    },
+    {
+      "name": "one honest line until every phone has copied",
+      "fn": "clipLine",
+      "args": [
+        [
+          {
+            "id": "a",
+            "name": "Pixel 8",
+            "state": "synced",
+            "here": true
+          },
+          {
+            "id": "b",
+            "name": "iPhone",
+            "state": "waiting",
+            "here": false
+          }
+        ]
+      ],
+      "expected": "On Pixel 8 · To iPhone on open"
+    },
+    {
+      "name": "copied and arriving",
+      "fn": "clipLine",
+      "args": [
+        [
+          {
+            "id": "a",
+            "name": "Pixel 8",
+            "state": "copied",
+            "here": true
+          },
+          {
+            "id": "b",
+            "name": "iPhone",
+            "state": "waiting",
+            "here": true
+          }
+        ]
+      ],
+      "expected": "Copied on Pixel 8 · To iPhone now"
+    },
+    {
+      "name": "groups phones in the same state",
+      "fn": "clipLine",
+      "args": [
+        [
+          {
+            "id": "a",
+            "name": "Pixel 8",
+            "state": "waiting",
+            "here": false
+          },
+          {
+            "id": "b",
+            "name": "iPhone 15",
+            "state": "waiting",
+            "here": false
+          },
+          {
+            "id": "c",
+            "name": "iPad",
+            "state": "synced",
+            "here": true
+          }
+        ]
+      ],
+      "expected": "On iPad · To Pixel 8, iPhone 15 on open"
+    },
+    {
+      "name": "nothing when all are copied",
+      "fn": "clipLine",
+      "args": [
+        [
+          {
+            "id": "a",
+            "name": "Pixel 8",
+            "state": "copied",
+            "here": true
+          }
+        ]
+      ],
+      "expected": ""
+    },
+    {
+      "name": "nothing with no rows",
+      "fn": "clipLine",
+      "args": [
+        []
+      ],
+      "expected": ""
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+ "surface": "rest",
+ "view": {
+  "lead": {
+   "kind": "bhai",
+   "state": "worried"
+  },
+  "text": "Couldn't send report.pdf",
+  "tone": "bad",
+  "right": "retry",
+  "rotates": false,
+  "transfer": false,
+  "error": true
+ }
+}

@@ -6,3 +6,6 @@
   - beach: https://images.unsplash.com/photo-1512343879784-a960bf40e7f2
   - cafe: https://images.unsplash.com/photo-1657127323382-7b29aeb84bce
   - dosa: https://images.unsplash.com/photo-1694849789325-914b71ab4075
+- Test fixtures and tooling, not shipped in the app:
+  - `web/scripts/fixtures/wallpaper.png`: a 1280 by 400 crop of "Backlit Margarita Island Sunset in Las Guevaras, Venezuela" by Wilfredo Rodriguez, CC0 1.0 (public domain dedication), https://commons.wikimedia.org/wiki/File:Backlit_Margarita_Island_Sunset_in_Las_Guevaras,_Venezuela_CaptureNX2.jpg. It is one of the backdrops of the native island pixel parity check.
+  - The YIQ colour distance in `crates/glass/tests/parity/metrics.rs` is written by hand after pixelmatch 8.0.0 (ISC licence, Copyright (c) Mapbox, https://github.com/mapbox/pixelmatch), which in turn uses the perceptual metric of Kotsarenko and Ramos, "Measuring perceived color difference using YIQ NTSC transmission color space in mobile applications" (2010). No pixelmatch code is included.

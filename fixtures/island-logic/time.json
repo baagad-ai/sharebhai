@@ -1,0 +1,448 @@
+{
+  "cases": [
+    {
+      "name": "10 seconds is now",
+      "fn": "ago",
+      "args": [
+        1000,
+        11000
+      ],
+      "expected": "now"
+    },
+    {
+      "name": "five minutes",
+      "fn": "ago",
+      "args": [
+        0,
+        300000
+      ],
+      "expected": "5 min"
+    },
+    {
+      "name": "three hours",
+      "fn": "ago",
+      "args": [
+        0,
+        10800000
+      ],
+      "expected": "3 h"
+    },
+    {
+      "name": "44 seconds is still now",
+      "fn": "ago",
+      "args": [
+        0,
+        44000
+      ],
+      "expected": "now"
+    },
+    {
+      "name": "45 seconds is a minute",
+      "fn": "ago",
+      "args": [
+        0,
+        45000
+      ],
+      "expected": "1 min"
+    },
+    {
+      "name": "90 seconds rounds up to 2 min",
+      "fn": "ago",
+      "args": [
+        0,
+        90000
+      ],
+      "expected": "2 min"
+    },
+    {
+      "name": "just under an hour rounds to 60 min",
+      "fn": "ago",
+      "args": [
+        0,
+        3599000
+      ],
+      "expected": "60 min"
+    },
+    {
+      "name": "an hour",
+      "fn": "ago",
+      "args": [
+        0,
+        3600000
+      ],
+      "expected": "1 h"
+    },
+    {
+      "name": "just under a day rounds to 24 h",
+      "fn": "ago",
+      "args": [
+        0,
+        86399000
+      ],
+      "expected": "24 h"
+    },
+    {
+      "name": "a day",
+      "fn": "ago",
+      "args": [
+        0,
+        86400000
+      ],
+      "expected": "1 d"
+    },
+    {
+      "name": "days round to the nearest",
+      "fn": "ago",
+      "args": [
+        0,
+        299200000
+      ],
+      "expected": "3 d"
+    },
+    {
+      "name": "a time in the future is now",
+      "fn": "ago",
+      "args": [
+        10000,
+        0
+      ],
+      "expected": "now"
+    },
+    {
+      "name": "the same day is Today",
+      "fn": "dayLabel",
+      "args": [
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 1,
+          "mi": 0
+        },
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 15,
+          "mi": 0
+        }
+      ],
+      "expected": "Today"
+    },
+    {
+      "name": "a later time today is Today",
+      "fn": "dayLabel",
+      "args": [
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 23,
+          "mi": 59
+        },
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 15,
+          "mi": 0
+        }
+      ],
+      "expected": "Today"
+    },
+    {
+      "name": "a time in the future is Today",
+      "fn": "dayLabel",
+      "args": [
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 14,
+          "h": 9,
+          "mi": 0
+        },
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 15,
+          "mi": 0
+        }
+      ],
+      "expected": "Today"
+    },
+    {
+      "name": "yesterday",
+      "fn": "dayLabel",
+      "args": [
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 10,
+          "h": 23,
+          "mi": 59
+        },
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 15,
+          "mi": 0
+        }
+      ],
+      "expected": "Yesterday"
+    },
+    {
+      "name": "just after midnight yesterday",
+      "fn": "dayLabel",
+      "args": [
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 10,
+          "h": 0,
+          "mi": 0
+        },
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 15,
+          "mi": 0
+        }
+      ],
+      "expected": "Yesterday"
+    },
+    {
+      "name": "two days ago is a long date",
+      "fn": "dayLabel",
+      "args": [
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 9,
+          "h": 9,
+          "mi": 0
+        },
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 15,
+          "mi": 0
+        }
+      ],
+      "expected": "Wednesday, December 9"
+    },
+    {
+      "name": "a Saturday long date",
+      "fn": "dayLabel",
+      "args": [
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 5,
+          "h": 9,
+          "mi": 0
+        },
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 15,
+          "mi": 0
+        }
+      ],
+      "expected": "Saturday, December 5"
+    },
+    {
+      "name": "across a year",
+      "fn": "dayLabel",
+      "args": [
+        {
+          "y": 2025,
+          "mo": 12,
+          "d": 31,
+          "h": 9,
+          "mi": 0
+        },
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 15,
+          "mi": 0
+        }
+      ],
+      "expected": "Wednesday, December 31"
+    },
+    {
+      "name": "across a month end",
+      "fn": "dayLabel",
+      "args": [
+        {
+          "y": 2026,
+          "mo": 11,
+          "d": 30,
+          "h": 23,
+          "mi": 0
+        },
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 1,
+          "h": 1,
+          "mi": 0
+        }
+      ],
+      "expected": "Yesterday"
+    },
+    {
+      "name": "today with the 24 hour time",
+      "fn": "whenLine",
+      "args": [
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 14,
+          "mi": 32
+        },
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 15,
+          "mi": 0
+        }
+      ],
+      "expected": "Today, 14:32"
+    },
+    {
+      "name": "yesterday with padding",
+      "fn": "whenLine",
+      "args": [
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 10,
+          "h": 9,
+          "mi": 5
+        },
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 15,
+          "mi": 0
+        }
+      ],
+      "expected": "Yesterday, 09:05"
+    },
+    {
+      "name": "a short date",
+      "fn": "whenLine",
+      "args": [
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 8,
+          "h": 18,
+          "mi": 0
+        },
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 15,
+          "mi": 0
+        }
+      ],
+      "expected": "8 Dec, 18:00"
+    },
+    {
+      "name": "another year shows the year",
+      "fn": "whenLine",
+      "args": [
+        {
+          "y": 2025,
+          "mo": 12,
+          "d": 30,
+          "h": 10,
+          "mi": 0
+        },
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 15,
+          "mi": 0
+        }
+      ],
+      "expected": "30 Dec 2025, 10:00"
+    },
+    {
+      "name": "midnight",
+      "fn": "whenLine",
+      "args": [
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 0,
+          "mi": 0
+        },
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 15,
+          "mi": 0
+        }
+      ],
+      "expected": "Today, 00:00"
+    },
+    {
+      "name": "a leap day",
+      "fn": "whenLine",
+      "args": [
+        {
+          "y": 2024,
+          "mo": 2,
+          "d": 29,
+          "h": 12,
+          "mi": 30
+        },
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 15,
+          "mi": 0
+        }
+      ],
+      "expected": "29 Feb 2024, 12:30"
+    },
+    {
+      "name": "a time in the future is Today",
+      "fn": "whenLine",
+      "args": [
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 20,
+          "h": 8,
+          "mi": 15
+        },
+        {
+          "y": 2026,
+          "mo": 12,
+          "d": 11,
+          "h": 15,
+          "mi": 0
+        }
+      ],
+      "expected": "Today, 08:15"
+    }
+  ]
+}

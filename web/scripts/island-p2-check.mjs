@@ -2,12 +2,13 @@ import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 export const MIN_TARGET = 24;
+const MINIMAL_MAX_W = { none: 64, one: 96 };
 
 const EXPECT = {
-  rest: { text: ["Link from Pixel 8", "· 2 min"], names: ["Bhai, Rest"] },
-  blink: { text: ["Link from Pixel 8"], names: ["Bhai, Blink"] },
-  "phones-here": { text: ["Pixel 8 and iPhone are here"], names: ["Bhai, Rest"] },
-  tip: { text: ["Drop a file on me to send it"], names: ["Bhai, Rest"] },
+  rest: { names: ["Bhai, Rest", "1 phone connected"], absent: ["Link from Pixel 8", "Add your phone"] },
+  blink: { names: ["Bhai, Blink", "1 phone connected"] },
+  "phones-two": { text: ["2"], names: ["Bhai, Rest", "2 phones connected"] },
+  "phones-many": { text: ["3"], names: ["Bhai, Rest", "3 phones connected"] },
   glance: { text: ["Photo from iPhone", "· now"], names: ["Bhai, Glance"] },
   surprised: { text: ["Pixel 8 wants to connect"], names: ["Bhai, Surprised"] },
   "busy-one": { text: ["report.pdf", "42%"], names: ["Bhai, Busy"] },
@@ -19,15 +20,13 @@ const EXPECT = {
   public: { text: ["Public Wi-Fi blocks phones", "Make Private"], names: ["Bhai, Worried"], variants: { "Make Private": "primary" }, fits: true },
   "sleepy-connecting": { text: ["Connecting"], names: ["Bhai, Sleepy"] },
   "sleepy-reconnecting": { text: ["Reconnecting"], names: ["Bhai, Sleepy"] },
-  "sleepy-nophone": { text: ["No phone yet", "Add your phone"], names: ["Bhai, Sleepy"] },
-  "bhai-off": { text: ["instagram.com/p/C9xQ2-travel-reel", "· Pixel 8"], noBhai: true },
-  "live-reaction": { text: ["Link from Pixel 8"], names: ["Bhai, Rest"] },
+  "sleepy-nophone": { names: ["Bhai, Sleepy"], absent: ["No phone yet", "Add your phone", "phone connected"] },
+  "bhai-off": { names: ["1 phone connected"], absent: ["instagram.com"], noBhai: true },
+  "live-reaction": { names: ["Bhai, Rest", "1 phone connected"] },
   "live-retry": { text: ["Couldn't send report.pdf", "Retry"], names: ["Bhai, Worried"] },
   "live-peek-hold": { text: ["Text from Pixel 8"], names: ["Bhai, Glance"] },
   "live-pair": { text: ["Deny", "Allow"], names: ["Bhai, Surprised"], role: "alertdialog", order: ["Deny", "Allow"], primaries: ["Allow"] },
   "live-pick-busy": { text: ["Send report.pdf to"], names: ["Bhai, Glance"], role: "dialog", listbox: true },
-  "live-rotate": { text: ["Link from Pixel 8"], names: ["Bhai, Rest"], live: true },
-  "rest-long": { names: ["Bhai, Rest"] },
   "peek-pair": {
     text: ["Pixel 8 wants to connect", "Code 4719. Check it matches the phone.", "Deny", "Allow"],
     names: ["Bhai, Surprised"],
@@ -37,8 +36,9 @@ const EXPECT = {
     primaries: ["Allow"],
   },
   "peek-text": { text: ["Text from Pixel 8", "On your clipboard too", "Meet at the east gate at 6. Gate code 4471.", "Copy"], names: ["Bhai, Glance"], primaries: ["Copy"] },
-  "peek-copied": { text: ["Text from Pixel 8", "Copied"], names: ["Bhai, Happy"], variants: { Copied: "done" } },
+  "peek-copied": { settle: "Copied", text: ["Text from Pixel 8", "Copied"], names: ["Bhai, Happy"], variants: { Copied: "done" } },
   "peek-blocked": {
+    settle: "Could not copy",
     text: ["Text from Pixel 8", "4 min ago", "Could not copy. Select the text and press Ctrl+C.", "Copy"],
     names: ["Bhai, Worried"],
     variants: { Copy: "glass" },
@@ -199,6 +199,7 @@ const facts = () => {
 function checkExpectations(id, expect, f, failures, label) {
   const bad = (msg) => failures.push(`${label}: ${msg}`);
   for (const t of expect.text ?? []) if (!f.text.includes(t)) bad(`missing text "${t}"`);
+  for (const t of expect.absent ?? []) if (f.text.includes(t) || f.names.some((x) => x.includes(t))) bad(`"${t}" should not show`);
   for (const n of expect.names ?? []) if (!f.names.some((x) => x.includes(n))) bad(`missing accessible name "${n}"`);
   if (expect.pairSub) {
     const s = f.pairSub;
@@ -264,7 +265,16 @@ export async function checkIslandP2(browser, base, webRoot, failures, size) {
     await page.goto(`${base}/island-preview.html?view=p2&state=${id}`);
     await page.waitForSelector(".shell .in > *");
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(700);
+    const settle = EXPECT[id].settle;
+    if (settle) {
+      try {
+        await page.waitForFunction((t) => (document.querySelector(".shell")?.textContent ?? "").includes(t), settle, { timeout: 8000 });
+      } catch {
+        failures.push(`island p2 ${id}, ${size[0]}px: the state never showed "${settle}" within 8 s`);
+        continue;
+      }
+    }
+    if (!settle) await page.waitForTimeout(700);
     frames++;
     const label = `island p2 ${id}, ${size[0]}px`;
     for (const p of await page.evaluate(probe, { min: MIN_TARGET })) failures.push(`${label}: ${p}`);
@@ -284,7 +294,7 @@ export async function checkIslandP2(browser, base, webRoot, failures, size) {
     }
   }
   await context.close();
-  await checkRotation(browser, base, size, failures);
+  await checkMinimal(browser, base, size, failures);
   await checkBehaviours(browser, base, size, failures);
   return frames;
 }
@@ -299,37 +309,31 @@ async function openAt(browser, base, size, state, clock) {
 }
 
 const log = (page, key) => page.evaluate((k) => (window.p2log ?? {})[k] ?? 0, key);
-const lineText = async (page) => ((await page.locator('[data-ui="capsule-line"]').textContent()) ?? "").trim();
+const lineText = async (page) => {
+  const line = page.locator('[data-ui="capsule-line"]');
+  return (await line.count()) === 0 ? "" : ((await line.textContent()) ?? "").trim();
+};
 const faceOf = (page) => page.locator('[data-ui="bhai"]').first().getAttribute("data-state");
 
-async function checkRotation(browser, base, size, failures) {
-  const { context, page } = await openAt(browser, base, size, "live-rotate", true);
-  const expectLine = async (want, when) => {
-    const got = await lineText(page);
-    if (!got.includes(want)) failures.push("island rotation " + when + ': the line is "' + got + '", expected "' + want + '"');
+async function checkMinimal(browser, base, size, failures) {
+  const bad = (msg) => failures.push("island minimal rest: " + msg);
+  const widthOf = async (state, quiet = true) => {
+    const { context, page } = await openAt(browser, base, size, state, true);
+    await page.waitForTimeout(700);
+    const box = await page.locator(".shell").boundingBox();
+    await page.clock.runFor(120000);
+    if (quiet && (await lineText(page)) !== "") bad(state + " grew a line after two minutes");
+    await context.close();
+    return Math.round(box.width);
   };
-  await expectLine("Link from Pixel 8", "at the start");
-  await page.clock.runFor(7000);
-  await expectLine("Link from Pixel 8", "before 8 s");
-  await page.clock.runFor(1200);
-  await expectLine("Pixel 8 is here", "after 8 s");
-  const box = await page.locator('[data-ui="capsule"]').boundingBox();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.clock.runFor(40000);
-  await expectLine("Pixel 8 is here", "while the pointer is on it");
-  await page.mouse.move(0, 0);
-  await page.clock.runFor(8300);
-  await expectLine("Drop a file on me to send it", "when the tip comes round");
-  await page.clock.runFor(7000);
-  await expectLine("Drop a file on me to send it", "7 s into the tip");
-  if ((await log(page, "tip")) !== 0) failures.push("island rotation: the tip was stamped while it was still showing");
-  await page.clock.runFor(1500);
-  await expectLine("Link from Pixel 8", "after the tip rotates away");
-  const stamped = await log(page, "tip");
-  if (stamped !== 1) failures.push("island rotation: the tip was stamped " + stamped + " times after it rotated away, expected once");
-  await page.clock.runFor(60000);
-  if ((await lineText(page)).includes("Drop a file")) failures.push("island rotation: the tip came back inside the hour");
-  await context.close();
+  const none = await widthOf("sleepy-nophone");
+  const one = await widthOf("rest");
+  const many = await widthOf("phones-many");
+  const busy = await widthOf("busy-one", false);
+  if (none > MINIMAL_MAX_W.none) bad("no phone is " + none + " px wide, expected at most " + MINIMAL_MAX_W.none);
+  if (one > MINIMAL_MAX_W.one) bad("one phone is " + one + " px wide, expected at most " + MINIMAL_MAX_W.one);
+  if (!(none < one && one < many)) bad("widths should grow with the glyph and the number, got " + [none, one, many].join(", "));
+  if (busy <= many) bad("a transfer should be wider than the resting island, got " + busy + " against " + many);
 }
 
 async function checkBehaviours(browser, base, size, failures) {

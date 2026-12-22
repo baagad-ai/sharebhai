@@ -1,0 +1,87 @@
+{
+  "cases": [
+    {
+      "name": "not before the state is known",
+      "fn": "shouldRunSetup",
+      "args": [
+        null,
+        false
+      ],
+      "expected": false
+    },
+    {
+      "name": "runs on a fresh install",
+      "fn": "shouldRunSetup",
+      "args": [
+        {
+          "setupDone": false,
+          "devices": []
+        },
+        false
+      ],
+      "expected": true
+    },
+    {
+      "name": "never again once done or skipped",
+      "fn": "shouldRunSetup",
+      "args": [
+        {
+          "setupDone": true,
+          "devices": []
+        },
+        false
+      ],
+      "expected": false
+    },
+    {
+      "name": "not once closed in this session",
+      "fn": "shouldRunSetup",
+      "args": [
+        {
+          "setupDone": false,
+          "devices": []
+        },
+        true
+      ],
+      "expected": false
+    },
+    {
+      "name": "not once a phone is paired",
+      "fn": "shouldRunSetup",
+      "args": [
+        {
+          "setupDone": false,
+          "devices": [
+            {
+              "id": "a",
+              "name": "Pixel",
+              "connectedAt": 1,
+              "secure": false
+            }
+          ]
+        },
+        false
+      ],
+      "expected": false
+    },
+    {
+      "name": "not when done and paired and dismissed",
+      "fn": "shouldRunSetup",
+      "args": [
+        {
+          "setupDone": true,
+          "devices": [
+            {
+              "id": "a",
+              "name": "Pixel",
+              "connectedAt": 1,
+              "secure": false
+            }
+          ]
+        },
+        true
+      ],
+      "expected": false
+    }
+  ]
+}

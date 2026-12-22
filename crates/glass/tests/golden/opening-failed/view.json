@@ -1,0 +1,18 @@
+{
+  "surface": "opening",
+  "view": {
+    "surface": {
+      "kind": "panel"
+    },
+    "state": "failed",
+    "face": "worried",
+    "text": "Couldn't open that",
+    "retry": {
+      "action": {
+        "kind": "retry"
+      },
+      "label": "Try again",
+      "variant": "glass"
+    }
+  }
+}

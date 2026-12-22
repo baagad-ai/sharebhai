@@ -4,13 +4,12 @@
 //! version (PRAGMA user_version) and forward-only migrations; a file written by
 //! a newer sharebhai is refused rather than guessed at.
 //!
-//! ponytail: calls are synchronous on the request path, behind one mutex. A
-//! local file in WAL mode answers in well under a millisecond; on a very slow
-//! disk this would stall a request. Upgrade trigger: a slow-disk report, then
-//! move the calls to spawn_blocking.
+//! Calls block, behind one mutex. The server runs them on the blocking pool
+//! (`spawn_blocking`), never on an async worker.
 
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, MutexGuard};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard};
 
 use rusqlite::{Connection, OptionalExtension, params};
 
@@ -80,6 +79,26 @@ pub struct Store {
     conn: Mutex<Connection>,
     /// The folder the history file lives in (None for an in-memory store).
     dir: Option<PathBuf>,
+    /// Counts every write to `items`; a cached overview is good while it matches.
+    generation: AtomicU64,
+    overview: Mutex<Option<Cached>>,
+}
+
+struct Cached {
+    generation: u64,
+    latest: usize,
+    since: u64,
+    data: Arc<Overview>,
+}
+
+/// What the PC page's snapshot needs from history, read together and kept
+/// until the next write to `items`.
+#[derive(Debug)]
+pub struct Overview {
+    pub feed: Arc<crate::core::facts::Feed>,
+    pub boards: Vec<(String, u64)>,
+    pub counts: Counts,
+    pub today: u64,
 }
 
 /// Everything the server needs to serve or open a saved file, by history id.
@@ -121,12 +140,12 @@ pub struct Query {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
 pub struct Counts {
-    pub total: u64,
-    /// Items history clearing and retention can remove (not pinned, not on the shelf).
-    pub unpinned: u64,
     pub pinned: u64,
     /// Files kept on the island shelf.
     pub shelf: u64,
+    pub total: u64,
+    /// Items history clearing and retention can remove (not pinned, not on the shelf).
+    pub unpinned: u64,
 }
 
 /// "link" for one whole http(s) address, otherwise "text".
@@ -224,6 +243,56 @@ fn migrate(conn: &mut Connection) -> Result<(), String> {
     Ok(())
 }
 
+fn window_on(
+    db: &Connection,
+    latest: usize,
+    device_id: Option<&str>,
+) -> rusqlite::Result<Vec<Item>> {
+    let mut st = db.prepare_cached(&format!(
+        "SELECT {COLS} FROM items
+         WHERE (?2 IS NULL OR kind != 'file' OR device_id = ?2)
+           AND (pinned = 1 OR id IN (
+                SELECT id FROM items
+                WHERE ?2 IS NULL OR kind != 'file' OR device_id = ?2
+                ORDER BY id DESC LIMIT ?1))
+         ORDER BY id"
+    ))?;
+    st.query_map(params![latest as i64, device_id], row_item)?
+        .collect()
+}
+
+fn count_since_on(db: &Connection, since: u64) -> rusqlite::Result<u64> {
+    db.prepare_cached("SELECT COUNT(*) FROM items WHERE created_at >= ?1")?
+        .query_row([since as i64], |r| r.get::<_, i64>(0))
+        .map(|n| n as u64)
+}
+
+fn counts_on(db: &Connection) -> rusqlite::Result<Counts> {
+    db.prepare_cached(
+        "SELECT COUNT(*),
+                COALESCE(SUM(pinned = 0 AND state IS NOT 'shelf'), 0),
+                COALESCE(SUM(pinned = 1), 0),
+                COALESCE(SUM(state = 'shelf'), 0)
+         FROM items",
+    )?
+    .query_row([], |r| {
+        Ok(Counts {
+            total: r.get::<_, i64>(0)? as u64,
+            unpinned: r.get::<_, i64>(1)? as u64,
+            pinned: r.get::<_, i64>(2)? as u64,
+            shelf: r.get::<_, i64>(3)? as u64,
+        })
+    })
+}
+
+fn boards_on(db: &Connection) -> rusqlite::Result<Vec<(String, u64)>> {
+    let mut st = db.prepare_cached(
+        "SELECT board, COUNT(*) FROM items WHERE board IS NOT NULL GROUP BY board ORDER BY board COLLATE NOCASE",
+    )?;
+    st.query_map([], |r| Ok((r.get(0)?, r.get::<_, i64>(1)? as u64)))?
+        .collect()
+}
+
 impl Store {
     /// Open or create the file, in WAL mode, and bring it to the current schema.
     pub fn open(path: &Path) -> Result<Store, String> {
@@ -257,6 +326,8 @@ impl Store {
         Ok(Store {
             conn: Mutex::new(conn),
             dir,
+            generation: AtomicU64::new(0),
+            overview: Mutex::new(None),
         })
     }
 
@@ -266,6 +337,13 @@ impl Store {
 
     fn db(&self) -> MutexGuard<'_, Connection> {
         self.conn.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    fn write<T>(&self, f: impl FnOnce(&Connection) -> rusqlite::Result<T>) -> rusqlite::Result<T> {
+        let db = self.db();
+        let out = f(&db);
+        self.generation.fetch_add(1, Ordering::Release);
+        out
     }
 
     pub fn version(&self) -> u32 {
@@ -286,13 +364,15 @@ impl Store {
             Direction::PcToPhone => "pc->phone",
         };
         let kind = kind_of(text);
-        let db = self.db();
-        db.execute(
-            "INSERT INTO items (direction, kind, text, from_device, created_at) VALUES (?1, ?2, ?3, ?4, ?5)",
-            params![dir, kind, text, from, at as i64],
-        )?;
+        let id = self.write(|db| {
+            db.prepare_cached(
+                "INSERT INTO items (direction, kind, text, from_device, created_at) VALUES (?1, ?2, ?3, ?4, ?5)",
+            )?
+            .execute(params![dir, kind, text, from, at as i64])?;
+            Ok(db.last_insert_rowid() as u64)
+        })?;
         Ok(Item {
-            id: db.last_insert_rowid() as u64,
+            id,
             direction,
             kind,
             text: text.to_string(),
@@ -324,11 +404,12 @@ impl Store {
             Direction::PcToPhone => "pc->phone",
         };
         let (device_id, device_name) = device.unzip();
-        let db = self.db();
-        db.execute(
-            "INSERT INTO items (direction, kind, text, from_device, created_at, path, name, size, mime, state, device_id)
-             VALUES (?1, 'file', ?2, ?3, ?4, ?5, ?2, ?6, ?7, ?8, ?9)",
-            params![
+        let id = self.write(|db| {
+            db.prepare_cached(
+                "INSERT INTO items (direction, kind, text, from_device, created_at, path, name, size, mime, state, device_id)
+                 VALUES (?1, 'file', ?2, ?3, ?4, ?5, ?2, ?6, ?7, ?8, ?9)",
+            )?
+            .execute(params![
                 dir,
                 name,
                 device_name,
@@ -338,10 +419,11 @@ impl Store {
                 mime,
                 state,
                 device_id
-            ],
-        )?;
+            ])?;
+            Ok(db.last_insert_rowid() as u64)
+        })?;
         Ok(Item {
-            id: db.last_insert_rowid() as u64,
+            id,
             direction,
             kind: "file",
             text: name.to_string(),
@@ -362,58 +444,56 @@ impl Store {
 
     pub fn file_ref(&self, id: u64) -> rusqlite::Result<Option<FileRef>> {
         self.db()
-            .query_row(
+            .prepare_cached(
                 "SELECT id, path, name, mime, size, state, direction, device_id, thumb
                  FROM items WHERE id = ?1 AND kind = 'file'",
-                [id as i64],
-                |r| {
-                    let direction: String = r.get(6)?;
-                    Ok(FileRef {
-                        id: r.get::<_, i64>(0)? as u64,
-                        path: PathBuf::from(r.get::<_, Option<String>>(1)?.unwrap_or_default()),
-                        name: r.get::<_, Option<String>>(2)?.unwrap_or_default(),
-                        mime: r.get::<_, Option<String>>(3)?.unwrap_or_default(),
-                        size: r.get::<_, Option<i64>>(4)?.unwrap_or(0) as u64,
-                        state: r.get::<_, Option<String>>(5)?.unwrap_or_default(),
-                        direction: if direction == "phone->pc" {
-                            Direction::PhoneToPc
-                        } else {
-                            Direction::PcToPhone
-                        },
-                        device_id: r.get(7)?,
-                        thumb: r.get::<_, Option<String>>(8)?.map(PathBuf::from),
-                    })
-                },
-            )
+            )?
+            .query_row([id as i64], |r| {
+                let direction: String = r.get(6)?;
+                Ok(FileRef {
+                    id: r.get::<_, i64>(0)? as u64,
+                    path: PathBuf::from(r.get::<_, Option<String>>(1)?.unwrap_or_default()),
+                    name: r.get::<_, Option<String>>(2)?.unwrap_or_default(),
+                    mime: r.get::<_, Option<String>>(3)?.unwrap_or_default(),
+                    size: r.get::<_, Option<i64>>(4)?.unwrap_or(0) as u64,
+                    state: r.get::<_, Option<String>>(5)?.unwrap_or_default(),
+                    direction: if direction == "phone->pc" {
+                        Direction::PhoneToPc
+                    } else {
+                        Direction::PcToPhone
+                    },
+                    device_id: r.get(7)?,
+                    thumb: r.get::<_, Option<String>>(8)?.map(PathBuf::from),
+                })
+            })
             .optional()
     }
 
     /// A received file is complete: its final place, name and size.
     pub fn finish_file(&self, id: u64, path: &Path, name: &str, size: u64) -> rusqlite::Result<()> {
-        self.db()
-            .execute(
+        self.write(|db| {
+            db.prepare_cached(
                 "UPDATE items SET path = ?2, name = ?3, text = ?3, size = ?4, state = 'done' WHERE id = ?1",
-                params![id as i64, path.to_string_lossy(), name, size as i64],
-            )
+            )?
+            .execute(params![id as i64, path.to_string_lossy(), name, size as i64])
             .map(|_| ())
+        })
     }
 
     pub fn set_file_state(&self, id: u64, state: &str) -> rusqlite::Result<()> {
-        self.db()
-            .execute(
-                "UPDATE items SET state = ?2 WHERE id = ?1 AND kind = 'file'",
-                params![id as i64, state],
-            )
-            .map(|_| ())
+        self.write(|db| {
+            db.prepare_cached("UPDATE items SET state = ?2 WHERE id = ?1 AND kind = 'file'")?
+                .execute(params![id as i64, state])
+                .map(|_| ())
+        })
     }
 
     pub fn set_thumb(&self, id: u64, thumb: &Path) -> rusqlite::Result<()> {
-        self.db()
-            .execute(
-                "UPDATE items SET thumb = ?2 WHERE id = ?1",
-                params![id as i64, thumb.to_string_lossy()],
-            )
-            .map(|_| ())
+        self.write(|db| {
+            db.prepare_cached("UPDATE items SET thumb = ?2 WHERE id = ?1")?
+                .execute(params![id as i64, thumb.to_string_lossy()])
+                .map(|_| ())
+        })
     }
 
     /// Every item id, to sweep thumbnails of deleted items.
@@ -428,34 +508,83 @@ impl Store {
     /// dropped (its half file is returned so it can be deleted); a send goes
     /// back to waiting so the phone can ask again.
     pub fn recover_transfers(&self) -> rusqlite::Result<Vec<PathBuf>> {
-        let db = self.db();
-        let mut st =
-            db.prepare("SELECT path FROM items WHERE kind = 'file' AND state = 'receiving'")?;
-        let parts: Vec<PathBuf> = st
-            .query_map([], |r| r.get::<_, Option<String>>(0))?
-            .filter_map(|p| p.ok().flatten().map(PathBuf::from))
-            .collect();
-        drop(st);
-        db.execute(
-            "DELETE FROM items WHERE kind = 'file' AND state = 'receiving'",
-            [],
-        )?;
-        db.execute(
-            "UPDATE items SET state = 'offered' WHERE kind = 'file' AND state = 'sending'",
-            [],
-        )?;
-        Ok(parts)
+        self.write(|db| {
+            let mut st =
+                db.prepare("SELECT path FROM items WHERE kind = 'file' AND state = 'receiving'")?;
+            let parts: Vec<PathBuf> = st
+                .query_map([], |r| r.get::<_, Option<String>>(0))?
+                .filter_map(|p| p.ok().flatten().map(PathBuf::from))
+                .collect();
+            drop(st);
+            db.execute(
+                "DELETE FROM items WHERE kind = 'file' AND state = 'receiving'",
+                [],
+            )?;
+            db.execute(
+                "UPDATE items SET state = 'offered' WHERE kind = 'file' AND state = 'sending'",
+                [],
+            )?;
+            Ok(parts)
+        })
     }
 
     /// The newest `latest` items plus every pinned one, oldest first.
     pub fn window(&self, latest: usize) -> rusqlite::Result<Vec<Item>> {
+        window_on(&self.db(), latest, None)
+    }
+
+    /// Like `window`, for one phone: files that belong to other devices are
+    /// left out before the newest `latest` are chosen, so the phone still gets
+    /// a full page.
+    pub fn window_for(&self, latest: usize, device_id: &str) -> rusqlite::Result<Vec<Item>> {
+        window_on(&self.db(), latest, Some(device_id))
+    }
+
+    pub fn overview_if_cached(&self, latest: usize, since: u64) -> Option<Arc<Overview>> {
+        let generation = self.generation.load(Ordering::Acquire);
+        let cached = self.overview.lock().unwrap_or_else(|e| e.into_inner());
+        cached
+            .as_ref()
+            .filter(|c| c.generation == generation && c.latest == latest && c.since == since)
+            .map(|c| c.data.clone())
+    }
+
+    /// The feed, boards, counts and today's count for the PC snapshot. Reused
+    /// until something writes to `items` or the day changes.
+    pub fn overview(&self, latest: usize, since: u64) -> Arc<Overview> {
+        if let Some(data) = self.overview_if_cached(latest, since) {
+            return data;
+        }
         let db = self.db();
-        let mut st = db.prepare(&format!(
-            "SELECT {COLS} FROM items
-             WHERE pinned = 1 OR id IN (SELECT id FROM items ORDER BY id DESC LIMIT ?1)
-             ORDER BY id"
-        ))?;
-        st.query_map([latest as i64], row_item)?.collect()
+        let generation = self.generation.load(Ordering::Acquire);
+        let feed = window_on(&db, latest, None);
+        let boards = boards_on(&db);
+        let counts = counts_on(&db);
+        let today = count_since_on(&db, since);
+        drop(db);
+        let complete = feed.is_ok() && boards.is_ok() && counts.is_ok() && today.is_ok();
+        let data = Arc::new(Overview {
+            feed: Arc::new(crate::core::facts::Feed::new(
+                serde_json::to_value(feed.unwrap_or_default()).unwrap_or_default(),
+            )),
+            boards: boards.unwrap_or_default(),
+            counts: counts.unwrap_or(Counts {
+                total: 0,
+                unpinned: 0,
+                pinned: 0,
+                shelf: 0,
+            }),
+            today: today.unwrap_or(0),
+        });
+        if complete {
+            *self.overview.lock().unwrap_or_else(|e| e.into_inner()) = Some(Cached {
+                generation,
+                latest,
+                since,
+                data: data.clone(),
+            });
+        }
+        data
     }
 
     /// Search and filter, newest first, one page.
@@ -467,7 +596,7 @@ impl Store {
                 .map(like_pattern);
         let limit = q.limit.clamp(1, 200) as i64;
         let db = self.db();
-        let mut st = db.prepare(&format!(
+        let mut st = db.prepare_cached(&format!(
             "SELECT {COLS} FROM items
              WHERE (?1 IS NULL OR text LIKE ?1 ESCAPE '\\' OR from_device LIKE ?1 ESCAPE '\\')
                AND (?2 IS NULL OR board = ?2)
@@ -498,98 +627,78 @@ impl Store {
 
     pub fn get(&self, id: u64) -> rusqlite::Result<Option<Item>> {
         self.db()
-            .query_row(
-                &format!("SELECT {COLS} FROM items WHERE id = ?1"),
-                [id as i64],
-                row_item,
-            )
+            .prepare_cached(&format!("SELECT {COLS} FROM items WHERE id = ?1"))?
+            .query_row([id as i64], row_item)
             .optional()
     }
 
     pub fn set_pinned(&self, ids: &[u64], pinned: bool) -> rusqlite::Result<usize> {
-        self.db().execute(
-            "UPDATE items SET pinned = ?1 WHERE id IN (SELECT value FROM json_each(?2)) AND pinned != ?1",
-            params![pinned as i64, ids_json(ids)],
-        )
+        self.write(|db| {
+            db.execute(
+                "UPDATE items SET pinned = ?1 WHERE id IN (SELECT value FROM json_each(?2)) AND pinned != ?1",
+                params![pinned as i64, ids_json(ids)],
+            )
+        })
     }
 
     pub fn set_board(&self, ids: &[u64], board: Option<&str>) -> rusqlite::Result<usize> {
-        self.db().execute(
-            "UPDATE items SET board = ?1 WHERE id IN (SELECT value FROM json_each(?2))",
-            params![board, ids_json(ids)],
-        )
+        self.write(|db| {
+            db.execute(
+                "UPDATE items SET board = ?1 WHERE id IN (SELECT value FROM json_each(?2))",
+                params![board, ids_json(ids)],
+            )
+        })
     }
 
     pub fn delete(&self, ids: &[u64]) -> rusqlite::Result<usize> {
-        self.db().execute(
-            "DELETE FROM items WHERE id IN (SELECT value FROM json_each(?1))",
-            [ids_json(ids)],
-        )
+        self.write(|db| {
+            db.execute(
+                "DELETE FROM items WHERE id IN (SELECT value FROM json_each(?1))",
+                [ids_json(ids)],
+            )
+        })
     }
 
     /// Delete everything that is not pinned. Pins stay.
     pub fn clear_unpinned(&self) -> rusqlite::Result<usize> {
         // The shelf is a keep area like pins: clearing history leaves it alone.
-        self.db().execute(
-            "DELETE FROM items WHERE pinned = 0 AND state IS NOT 'shelf'",
-            [],
-        )
+        self.write(|db| {
+            db.execute(
+                "DELETE FROM items WHERE pinned = 0 AND state IS NOT 'shelf'",
+                [],
+            )
+        })
     }
 
     pub fn count_since(&self, since: u64) -> rusqlite::Result<u64> {
-        self.db()
-            .query_row(
-                "SELECT COUNT(*) FROM items WHERE created_at >= ?1",
-                [since as i64],
-                |r| r.get::<_, i64>(0),
-            )
-            .map(|n| n as u64)
+        count_since_on(&self.db(), since)
     }
 
     pub fn counts(&self) -> rusqlite::Result<Counts> {
-        self.db().query_row(
-            "SELECT COUNT(*),
-                    COALESCE(SUM(pinned = 0 AND state IS NOT 'shelf'), 0),
-                    COALESCE(SUM(pinned = 1), 0),
-                    COALESCE(SUM(state = 'shelf'), 0)
-             FROM items",
-            [],
-            |r| {
-                Ok(Counts {
-                    total: r.get::<_, i64>(0)? as u64,
-                    unpinned: r.get::<_, i64>(1)? as u64,
-                    pinned: r.get::<_, i64>(2)? as u64,
-                    shelf: r.get::<_, i64>(3)? as u64,
-                })
-            },
-        )
+        counts_on(&self.db())
     }
 
     /// Boards in use and how many items each holds, by name.
     pub fn boards(&self) -> rusqlite::Result<Vec<(String, u64)>> {
-        let db = self.db();
-        let mut st = db.prepare(
-            "SELECT board, COUNT(*) FROM items WHERE board IS NOT NULL GROUP BY board ORDER BY board COLLATE NOCASE",
-        )?;
-        st.query_map([], |r| Ok((r.get(0)?, r.get::<_, i64>(1)? as u64)))?
-            .collect()
+        boards_on(&self.db())
     }
 
     /// Retention. Unpinned items older than `days`, then unpinned items beyond
     /// the newest `keep`, are deleted. Pins never expire. Returns the number deleted.
     pub fn prune(&self, now: u64, days: u32, keep: u32) -> rusqlite::Result<usize> {
         let cutoff = now.saturating_sub(u64::from(days) * 86_400_000) as i64;
-        let db = self.db();
-        let old = db.execute(
-            "DELETE FROM items WHERE pinned = 0 AND state IS NOT 'shelf' AND created_at < ?1",
-            [cutoff],
-        )?;
-        let over = db.execute(
-            "DELETE FROM items WHERE pinned = 0 AND state IS NOT 'shelf' AND id NOT IN
-               (SELECT id FROM items WHERE pinned = 0 AND state IS NOT 'shelf' ORDER BY id DESC LIMIT ?1)",
-            [i64::from(keep)],
-        )?;
-        Ok(old + over)
+        self.write(|db| {
+            let old = db.execute(
+                "DELETE FROM items WHERE pinned = 0 AND state IS NOT 'shelf' AND created_at < ?1",
+                [cutoff],
+            )?;
+            let over = db.execute(
+                "DELETE FROM items WHERE pinned = 0 AND state IS NOT 'shelf' AND id NOT IN
+                   (SELECT id FROM items WHERE pinned = 0 AND state IS NOT 'shelf' ORDER BY id DESC LIMIT ?1)",
+                [i64::from(keep)],
+            )?;
+            Ok(old + over)
+        })
     }
 
     pub fn devices(&self) -> rusqlite::Result<Vec<SavedDevice>> {
@@ -645,10 +754,8 @@ impl Store {
 
     pub fn set_device_origin(&self, id: &str, origin: &str, at: u64) -> rusqlite::Result<()> {
         self.db()
-            .execute(
-                "UPDATE devices SET last_origin = ?2, last_seen = ?3 WHERE id = ?1",
-                params![id, origin, at as i64],
-            )
+            .prepare_cached("UPDATE devices SET last_origin = ?2, last_seen = ?3 WHERE id = ?1")?
+            .execute(params![id, origin, at as i64])
             .map(|_| ())
     }
 
@@ -664,20 +771,29 @@ impl Store {
 
     pub fn try_setting(&self, key: &str) -> rusqlite::Result<Option<String>> {
         self.db()
-            .query_row("SELECT value FROM settings WHERE key = ?1", [key], |r| {
-                r.get(0)
-            })
+            .prepare_cached("SELECT value FROM settings WHERE key = ?1")?
+            .query_row([key], |r| r.get(0))
             .optional()
     }
 
     pub fn set_setting(&self, key: &str, value: &str) -> rusqlite::Result<()> {
-        self.db()
-            .execute(
+        self.set_settings(&[(key, value.to_string())])
+    }
+
+    /// Save several settings in one transaction.
+    pub fn set_settings(&self, rows: &[(&str, String)]) -> rusqlite::Result<()> {
+        let db = self.db();
+        let tx = db.unchecked_transaction()?;
+        {
+            let mut st = tx.prepare_cached(
                 "INSERT INTO settings (key, value) VALUES (?1, ?2)
                  ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-                [key, value],
-            )
-            .map(|_| ())
+            )?;
+            for (key, value) in rows {
+                st.execute([*key, value.as_str()])?;
+            }
+        }
+        tx.commit()
     }
 }
 
@@ -690,6 +806,56 @@ mod tests {
     fn add(s: &Store, text: &str, at: u64) -> Item {
         s.insert(Direction::PhoneToPc, text, Some("iPhone"), at)
             .unwrap()
+    }
+
+    #[test]
+    fn the_overview_is_reused_until_something_is_written() {
+        let s = Store::memory();
+        let one = add(&s, "one", 5);
+        let first = s.overview(10, 0);
+        assert!(Arc::ptr_eq(&first, &s.overview(10, 0)));
+        assert_eq!(first.counts.total, 1);
+        assert_eq!(first.today, 1);
+        assert_eq!(first.feed.value.as_array().map(Vec::len), Some(1));
+
+        s.set_pinned(&[one.id], true).unwrap();
+        let pinned = s.overview(10, 0);
+        assert!(!Arc::ptr_eq(&first, &pinned));
+        assert_eq!(pinned.counts.pinned, 1);
+
+        add(&s, "two", 6);
+        let two = s.overview(10, 0);
+        assert_eq!(two.counts.total, 2);
+        assert_eq!(s.overview(10, 6).today, 1);
+        assert_eq!(s.overview(10, 6).counts.total, 2);
+    }
+
+    #[test]
+    fn a_cached_overview_does_not_wait_for_the_database() {
+        let s = Arc::new(Store::memory());
+        add(&s, "one", 5);
+        let first = s.overview(10, 0);
+        let busy = s.db();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let reader = s.clone();
+        let handle = std::thread::spawn(move || tx.send(reader.overview(10, 0)).unwrap());
+        let got = rx.recv_timeout(std::time::Duration::from_secs(2));
+        drop(busy);
+        handle.join().unwrap();
+        assert!(Arc::ptr_eq(
+            &first,
+            &got.expect("the cached overview came back while the database was busy")
+        ));
+    }
+
+    #[test]
+    fn several_settings_save_together() {
+        let s = Store::memory();
+        s.set_settings(&[("a", "1".into()), ("b", "2".into())])
+            .unwrap();
+        s.set_settings(&[("a", "3".into())]).unwrap();
+        assert_eq!(s.setting("a").as_deref(), Some("3"));
+        assert_eq!(s.setting("b").as_deref(), Some("2"));
     }
 
     #[test]

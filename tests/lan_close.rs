@@ -216,6 +216,20 @@ async fn closing_ends_lan_sockets_and_idle_connections_but_keeps_loopback() {
 }
 
 #[tokio::test]
+async fn a_connection_taken_after_the_close_is_told_to_end_at_once() {
+    let r = rig("late").await;
+    r.open_public().await;
+    r.core.close_lan(None);
+    let mut late = r.core.lan_conn();
+    assert!(
+        tokio::time::timeout(Duration::from_millis(500), late.closed())
+            .await
+            .is_ok(),
+        "a socket accepted while the LAN closes would stay open for good"
+    );
+}
+
+#[tokio::test]
 async fn a_new_unremembered_public_network_closes_the_address_and_leaves_loopback() {
     let r = rig("recheck").await;
     r.open_public().await;

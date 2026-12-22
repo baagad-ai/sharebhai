@@ -43,6 +43,9 @@
     overflow-x: auto;
     overflow-y: hidden;
   }
+  .slot {
+    display: contents;
+  }
   .empty {
     display: flex;
     gap: var(--sb-space-5);

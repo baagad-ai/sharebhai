@@ -163,6 +163,50 @@ async fn uploads_need_a_paired_session() {
 }
 
 #[tokio::test]
+async fn a_receive_folder_that_was_removed_is_made_again_on_the_next_upload() {
+    let h = Harness::start("folder-gone").await;
+    let (key, _) = h.pair("iPhone");
+    assert!(
+        h.put(Some(&key), "one.txt", b"1".to_vec())
+            .await
+            .status()
+            .is_success()
+    );
+    std::fs::remove_dir_all(&h.dir).unwrap();
+    assert!(
+        h.put(Some(&key), "two.txt", b"2".to_vec())
+            .await
+            .status()
+            .is_success()
+    );
+    assert_eq!(h.files_in(), ["two.txt"]);
+}
+
+#[cfg(windows)]
+#[tokio::test]
+async fn a_received_file_keeps_its_mark_of_the_web() {
+    let h = Harness::start("motw").await;
+    let (key, _) = h.pair("iPhone");
+    assert!(
+        h.put(Some(&key), "tool.exe", b"MZ".to_vec())
+            .await
+            .status()
+            .is_success()
+    );
+    assert_eq!(h.files_in(), ["tool.exe"]);
+    let mark = std::fs::read_to_string(h.dir.join("tool.exe:Zone.Identifier")).unwrap();
+    assert!(mark.contains("ZoneId=3"), "mark was {mark:?}");
+    assert!(
+        h.put(Some(&key), "tool.exe", b"MZ2".to_vec())
+            .await
+            .status()
+            .is_success()
+    );
+    let mark = std::fs::read_to_string(h.dir.join("tool (1).exe:Zone.Identifier")).unwrap();
+    assert!(mark.contains("ZoneId=3"), "mark was {mark:?}");
+}
+
+#[tokio::test]
 async fn a_name_that_exists_is_never_overwritten() {
     let h = Harness::start("noover").await;
     let (key, _) = h.pair("iPhone");
@@ -268,7 +312,7 @@ async fn a_dropped_connection_leaves_no_part_file() {
     s.write_all(&vec![7u8; 4096]).await.unwrap();
     // The half file exists while the phone is still sending.
     assert!(wait_until(|| h.files_in().iter().any(|f| f.ends_with(".part"))).await);
-    assert_eq!(h.core.active_transfers().len(), 1);
+    assert!(wait_until(|| h.core.active_transfers().len() == 1).await);
     drop(s);
     assert!(
         wait_until(|| h.files_in().is_empty()).await,
@@ -284,6 +328,36 @@ async fn a_dropped_connection_leaves_no_part_file() {
             .iter()
             .all(|i| i["kind"] != "file")
     );
+}
+
+#[tokio::test]
+async fn a_body_shorter_than_its_size_fails_and_leaves_no_file() {
+    use tokio::io::AsyncReadExt;
+    let h = Harness::start("short").await;
+    let (key, _) = h.pair("iPhone");
+    let mut s = tokio::net::TcpStream::connect(("127.0.0.1", h.port))
+        .await
+        .unwrap();
+    let head = format!(
+        "PUT /api/upload?name=short.bin HTTP/1.1{CRLF}Host: 127.0.0.1:{}{CRLF}Authorization: Bearer {key}{CRLF}Content-Length: 5000000{CRLF}{CRLF}",
+        h.port
+    );
+    s.write_all(head.as_bytes()).await.unwrap();
+    s.write_all(&vec![7u8; 4096]).await.unwrap();
+    s.shutdown().await.unwrap();
+    let mut reply = Vec::new();
+    let _ = tokio::time::timeout(Duration::from_secs(5), s.read_to_end(&mut reply)).await;
+    let text = String::from_utf8_lossy(&reply);
+    assert!(
+        !text.starts_with("HTTP/1.1 200"),
+        "a short upload must not succeed: {text}"
+    );
+    assert!(
+        wait_until(|| h.files_in().is_empty()).await,
+        "left over: {:?}",
+        h.files_in()
+    );
+    assert!(wait_until(|| h.core.active_transfers().is_empty()).await);
 }
 
 #[tokio::test]
@@ -433,6 +507,95 @@ async fn a_phone_downloads_with_a_ticket_and_can_resume_with_a_range() {
     let r = h.http.get(h.url(&url)).send().await.unwrap();
     assert_eq!(r.status(), 200);
     assert_eq!(r.bytes().await.unwrap().as_ref(), b"0123456789");
+}
+
+fn pattern(len: usize) -> Vec<u8> {
+    (0..len)
+        .map(|i| (i.wrapping_mul(31).wrapping_add(i >> 8)) as u8)
+        .collect()
+}
+
+async fn ticket_url(h: &Harness, key: &str, id: u64) -> String {
+    h.http
+        .post(h.url(&format!("/api/files/{id}/ticket")))
+        .bearer_auth(key)
+        .send()
+        .await
+        .unwrap()
+        .json::<Value>()
+        .await
+        .unwrap()["url"]
+        .as_str()
+        .unwrap()
+        .to_string()
+}
+
+#[tokio::test]
+async fn a_download_across_several_read_chunks_is_exact_and_ranges_start_anywhere() {
+    let h = Harness::start("chunks").await;
+    let (key, dev) = h.pair("iPhone");
+    let bytes = pattern(3 * 1024 * 1024 + 12_345);
+    let src = write_source(&h, "big.bin", &bytes);
+    let items = h
+        .core
+        .offer_path(&src, &Targets::Devices(vec![dev.id.clone()]))
+        .unwrap();
+    let id = items[0].id;
+    let url = ticket_url(&h, &key, id).await;
+
+    let r = h
+        .http
+        .get(h.url(&url))
+        .header("Range", "bytes=1048571-3145733")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 206);
+    assert_eq!(
+        r.bytes().await.unwrap().as_ref(),
+        &bytes[1_048_571..=3_145_733]
+    );
+
+    let r = h.http.get(h.url(&url)).send().await.unwrap();
+    assert_eq!(r.status(), 200);
+    assert_eq!(r.bytes().await.unwrap().as_ref(), bytes.as_slice());
+    assert!(wait_until(|| h.core.file_for(id).unwrap().state == "done").await);
+}
+
+#[tokio::test]
+async fn cancelling_a_running_download_stops_it_and_lets_the_phone_resume() {
+    use tokio::io::AsyncReadExt;
+    let h = Harness::start("dlcancel").await;
+    let (key, dev) = h.pair("iPhone");
+    let total = 48 * 1024 * 1024;
+    let src = write_source(&h, "huge.bin", &pattern(total));
+    let items = h
+        .core
+        .offer_path(&src, &Targets::Devices(vec![dev.id.clone()]))
+        .unwrap();
+    let id = items[0].id;
+    let url = ticket_url(&h, &key, id).await;
+
+    let mut s = tokio::net::TcpStream::connect(("127.0.0.1", h.port))
+        .await
+        .unwrap();
+    let req = format!(
+        "GET {url} HTTP/1.1{CRLF}Host: 127.0.0.1:{}{CRLF}Connection: close{CRLF}{CRLF}",
+        h.port
+    );
+    s.write_all(req.as_bytes()).await.unwrap();
+    let mut first = vec![0u8; 4096];
+    s.read_exact(&mut first).await.unwrap();
+    assert!(wait_until(|| h.core.active_transfers().len() == 1).await);
+    assert!(h.core.cancel_transfer(id));
+    let mut rest = Vec::new();
+    let _ = tokio::time::timeout(Duration::from_secs(10), s.read_to_end(&mut rest)).await;
+    assert!(
+        first.len() + rest.len() < total,
+        "the cancelled download still sent everything"
+    );
+    assert!(wait_until(|| h.core.active_transfers().is_empty()).await);
+    assert_eq!(h.core.file_for(id).unwrap().state, "offered");
 }
 
 #[tokio::test]

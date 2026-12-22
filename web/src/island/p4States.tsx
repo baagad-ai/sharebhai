@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import type { PairedDevice, PcState } from "../pc/types";
 import type { FeedItem } from "../shared/feed";
+import { staticProgress } from "../pc/progressStore";
 import { FilesProvider, type FilesCtx, type History } from "./common";
 import { matchesKind, type KindFilter } from "./state";
 import { Panel } from "./views";
@@ -126,7 +127,7 @@ export const pcFixture = (over: Partial<PcState> = {}): PcState =>
   }) as PcState;
 
 const base = (devices: PairedDevice[], over: Partial<FilesCtx> = {}): FilesCtx => ({
-  progress: {},
+  progress: staticProgress({}),
   devices,
   look: () => {},
   thumbFor: (id) => thumbs[id % thumbs.length],

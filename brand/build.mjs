@@ -201,12 +201,21 @@ if (mode === 'all') {
 
   written.push(out('docs/media/social-preview.png', (await shoot(read('templates/social.html'), 1280, 640)).png));
   written.push(out('docs/media/banner.png', (await shoot(read('templates/banner.html'), 1280, 320, 2)).png));
-} else if (mode === 'hero') {
-  const [shot] = args;
-  if (!shot) throw new Error('usage: node brand/build.mjs hero <screenshot.png>');
-  const data = readFileSync(resolve(shot)).toString('base64');
-  const html = read('templates/hero.html').replace('{{SHOT}}', `data:image/png;base64,${data}`);
-  written.push(out('docs/hero.png', (await shoot(html, 1600, 900, 1)).png));
+} else if (mode === 'readme') {
+  const [dir] = args;
+  if (!dir) throw new Error('usage: node brand/build.mjs readme <folder written by brand/shots.mjs>');
+  const shot = (_, name) => 'data:image/png;base64,' + readFileSync(resolve(dir, `${name}.png`)).toString('base64');
+  const pages = [
+    ['hero', 'docs/hero.png', 1280, 720],
+    ['steps', 'docs/media/steps.png', 1280, 520],
+    ['island', 'docs/media/island.png', 1280, 600],
+    ['strip', 'docs/media/strip.png', 1280, 520],
+    ['phones', 'docs/media/phones.png', 1280, 760],
+  ];
+  for (const [name, file, w, h] of pages) {
+    const html = read(`templates/${name}.html`).replace('{{README}}', read('templates/_readme.css')).replace(/\{\{SHOT:([\w-]+)\}\}/g, shot);
+    written.push(out(file, (await shoot(html, w, h, 2)).png));
+  }
 } else if (mode === 'sheets') {
   const [dir] = args;
   if (!dir) throw new Error('usage: node brand/build.mjs sheets <output folder>');
@@ -226,7 +235,7 @@ if (mode === 'all') {
     written.push(full);
   }
 } else {
-  throw new Error(`unknown mode ${mode}: use all, hero or sheets`);
+  throw new Error(`unknown mode ${mode}: use all, readme or sheets`);
 }
 
 await browser.close();

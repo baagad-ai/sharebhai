@@ -41,6 +41,12 @@ describe("scan", () => {
     }
   });
 
+  it("lets an @font-face rule name its family but still rejects a family anywhere else", () => {
+    expect(scan("a.css", '@font-face{font-family:"Outfit";font-weight:400;src:url(a.woff2)}')).toEqual([]);
+    const hits = scan("a.css", '@font-face{font-family:"Outfit"}.a{font-family:"Outfit"}');
+    expect(hits.map((h) => h.rule)).toEqual(["font"]);
+  });
+
   it("reports a raw colour of every kind", () => {
     const hits = scan("a.css", ".a{color:#fff;background:rgba(0,0,0,.4);border-color:hsl(10 20% 30%);fill:red}");
     expect(hits.map((h) => h.rule)).toEqual(["colour", "colour", "colour", "colour"]);

@@ -1,0 +1,38 @@
+{
+ "surface": "pick",
+ "view": {
+  "face": "sleepy",
+  "heading": "Send report.pdf to",
+  "shownHeading": "Send report.pdf to",
+  "cancel": {
+   "action": {
+    "kind": "cancelPick"
+   },
+   "label": "Cancel · Esc",
+   "variant": "quiet",
+   "disabled": false
+  },
+  "targets": [
+   {
+    "id": "add",
+    "title": "Add a phone",
+    "sub": "No phone is paired yet",
+    "icon": "plus",
+    "tone": "add"
+   },
+   {
+    "id": "shelf",
+    "title": "Keep on shelf",
+    "sub": "Choose later",
+    "icon": "shelf",
+    "tone": "default"
+   }
+  ],
+  "hot": "add",
+  "busy": false,
+  "errors": [
+   "Could not keep report.pdf. The file is no longer there."
+  ],
+  "hint": "Arrow keys move · Enter sends"
+ }
+}

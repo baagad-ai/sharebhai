@@ -131,8 +131,10 @@ const lineOf = (text, index) => text.slice(0, index).split("\n").length;
 
 function scanCss(text, out) {
   const covered = [];
+  const faces = [...text.matchAll(/@font-face\s*\{[^}]*\}/g)].map((f) => [f.index, f.index + f[0].length]);
   for (const m of text.matchAll(/([a-zA-Z-]+)\s*:\s*([^;{}]+)(?=[;}])/g)) {
     const prop = m[1].toLowerCase();
+    if (prop === "font-family" && faces.some(([a, b]) => m.index >= a && m.index < b)) continue;
     const line = lineOf(text, m.index);
     const report = (rule, message) => out.push({ line, rule, message });
     checkColours(prop, m[2], report);

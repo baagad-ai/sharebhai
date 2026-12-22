@@ -67,6 +67,6 @@ describe("Security aside address", () => {
     const html = aside(info({ httpsUrl: "https://127.0.0.1:8443/", hasAddress: false }));
     expect(html).toContain("No Wi-Fi address yet. Connect this PC to Wi-Fi.");
     expect(html).not.toContain("127.0.0.1");
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>(?:(?!<\/button>).)*Copy address/s);
+    expect(html).toMatch(/<button[^>]*disabled(?:="")?[^>]*>(?:(?!<\/button>).)*Copy address/s);
   });
 });

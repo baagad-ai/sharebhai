@@ -2,9 +2,10 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { contentUrl, deleteItems, fileExists, openFile, revealFile, sendFile } from "../api";
 import type { PostResult } from "../../pc/api";
 import type { FeedItem } from "../../shared/feed";
+import { useNow } from "../../shared/useNow";
 import { BhaiFace } from "../BhaiFace";
 import { sendTargets } from "../cards/cardMenu";
-import { extOf, FilesContext, useNow } from "../common";
+import { extOf, FilesContext, NOW_MS } from "../common";
 import { Button, Icon, TargetList, type Target } from "../../ui";
 import { lookFacts, lookStage, needsExistsCheck, previewOf } from "./lookLogic";
 import styles from "./QuickLook.module.css";
@@ -14,7 +15,7 @@ const MISSING_TEXT = "The file is no longer on this PC. Ask the phone to send it
 export function QuickLook({ item, onClose }: { item: FeedItem; onClose: () => void }) {
   const ctx = useContext(FilesContext);
   const f = item.file!;
-  const now = useNow(true);
+  const now = useNow(NOW_MS);
   const root = useRef<HTMLDivElement>(null);
   const [known, setKnown] = useState<{ id: number; exists: boolean | null } | null>(null);
   const [failedId, setFailedId] = useState<number | null>(null);

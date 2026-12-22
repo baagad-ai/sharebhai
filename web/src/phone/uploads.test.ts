@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { UploadStore, sendFileXhr, type SendFile, type SendResult } from "./uploads";
+import { LARGE_UPLOAD_BYTES, MAX_PARALLEL_UPLOADS, UploadStore, sendFileXhr, type SendFile, type SendResult } from "./uploads";
 
 const file = (name: string, size = 10) => new File([new Uint8Array(size)], name);
 
@@ -26,7 +26,7 @@ describe("UploadStore progress", () => {
     const { store, calls } = rig();
     store.add([file("a.jpg", 1000), file("b.jpg", 1000)]);
     await tick();
-    expect(store.getSnapshot().map((u) => u.status)).toEqual(["sending", "queued"]);
+    expect(store.getSnapshot().map((u) => u.status)).toEqual(["sending", "sending"]);
     calls[0].progress(620, 1000);
     expect(store.getSnapshot()[0].sent).toBe(620);
     expect(store.getSnapshot()[1].sent).toBe(0);
@@ -47,6 +47,23 @@ describe("UploadStore progress", () => {
     const before = seen.mock.calls.length;
     calls[0].progress(5, 10);
     expect(seen.mock.calls.length).toBe(before + 1);
+  });
+});
+
+describe("UploadStore progress rate", () => {
+  it("does not notify again while the shown percent stays the same", async () => {
+    const { store, calls } = rig();
+    store.add([file("a.mov", 100_000)]);
+    await tick();
+    const seen = vi.fn();
+    store.subscribe(seen);
+    calls[0].progress(50_000, 100_000);
+    calls[0].progress(50_100, 100_000);
+    calls[0].progress(50_400, 100_000);
+    expect(seen).toHaveBeenCalledTimes(1);
+    calls[0].progress(51_000, 100_000);
+    expect(seen).toHaveBeenCalledTimes(2);
+    expect(store.getSnapshot()[0].sent).toBe(51_000);
   });
 });
 
@@ -218,23 +235,23 @@ describe("UploadStore with the real XHR path", () => {
 
   it("a queued upload can be cancelled and never starts", async () => {
     const { store, calls } = rig();
-    store.add([file("a"), file("b")]);
+    store.add([file("a"), file("b"), file("c"), file("d")]);
     await tick();
-    const second = store.getSnapshot()[1];
-    expect(second.status).toBe("queued");
-    store.cancel(second.key);
-    expect(store.getSnapshot().map((u) => u.name)).toEqual(["a"]);
+    const fourth = store.getSnapshot()[3];
+    expect(fourth.status).toBe("queued");
+    store.cancel(fourth.key);
+    expect(store.getSnapshot().map((u) => u.name)).toEqual(["a", "b", "c"]);
     calls[0].finish({ ok: true });
     await tick();
-    expect(calls).toHaveLength(1);
+    expect(calls).toHaveLength(3);
   });
 
   it("a queued upload can be removed", async () => {
     const { store } = rig();
-    store.add([file("a"), file("b")]);
+    store.add([file("a"), file("b"), file("c"), file("d")]);
     await tick();
-    store.remove(store.getSnapshot()[1].key);
-    expect(store.getSnapshot().map((u) => u.name)).toEqual(["a"]);
+    store.remove(store.getSnapshot()[3].key);
+    expect(store.getSnapshot().map((u) => u.name)).toEqual(["a", "b", "c"]);
   });
 
   it("a send that throws ends in a retryable error and later uploads still run", async () => {
@@ -261,5 +278,69 @@ describe("UploadStore with the real XHR path", () => {
     store.resend(a.key);
     await tick();
     expect(store.getSnapshot()[0].status).toBe("done");
+  });
+});
+
+describe("UploadStore parallel sending", () => {
+  it("sends up to three files at once, in list order, and starts the next as one finishes", async () => {
+    const { store, calls } = rig();
+    store.add([file("a"), file("b"), file("c"), file("d"), file("e")]);
+    await tick();
+    expect(MAX_PARALLEL_UPLOADS).toBe(3);
+    expect(store.getSnapshot().map((u) => u.status)).toEqual(["sending", "sending", "sending", "queued", "queued"]);
+    expect(calls.map((c) => c.file.name)).toEqual(["a", "b", "c"]);
+    calls[1].finish({ ok: true });
+    await tick();
+    expect(calls.map((c) => c.file.name)).toEqual(["a", "b", "c", "d"]);
+    expect(store.getSnapshot().map((u) => u.status)).toEqual(["sending", "done", "sending", "sending", "queued"]);
+  });
+
+  it("keeps progress per file while three are in flight", async () => {
+    const { store, calls } = rig();
+    store.add([file("a", 1000), file("b", 1000), file("c", 1000)]);
+    await tick();
+    calls[0].progress(100, 1000);
+    calls[2].progress(900, 1000);
+    expect(store.getSnapshot().map((u) => u.sent)).toEqual([100, 0, 900]);
+  });
+
+  it("cancelling one running file leaves the others and lets the next one start", async () => {
+    const { store, calls } = rig();
+    store.add([file("a"), file("b"), file("c"), file("d")]);
+    await tick();
+    store.cancel(store.getSnapshot()[1].key);
+    expect(calls[1].signal.aborted).toBe(true);
+    calls[1].finish({ ok: false, cancelled: true });
+    await tick();
+    expect(store.getSnapshot().map((u) => u.name)).toEqual(["a", "c", "d"]);
+    expect(store.getSnapshot().map((u) => u.status)).toEqual(["sending", "sending", "sending"]);
+    expect(calls[0].signal.aborted).toBe(false);
+  });
+
+  it("a failed file can be sent again while others are still running", async () => {
+    const { store, calls } = rig();
+    store.add([file("a"), file("b")]);
+    await tick();
+    calls[0].finish({ ok: false, failure: { kind: "network" }, message: "The connection dropped. Try again." });
+    await tick();
+    store.resend(store.getSnapshot()[0].key);
+    await tick();
+    expect(calls).toHaveLength(3);
+    expect(store.getSnapshot().map((u) => u.status)).toEqual(["sending", "sending"]);
+  });
+
+  it("runs only one large file at a time so small files keep moving", async () => {
+    const { store, calls } = rig();
+    const big = (n: string) => file(n, LARGE_UPLOAD_BYTES);
+    store.add([big("big1"), big("big2"), file("s1"), file("s2"), file("s3")]);
+    await tick();
+    expect(calls.map((c) => c.file.name)).toEqual(["big1", "s1", "s2"]);
+    expect(store.getSnapshot().map((u) => u.status)).toEqual(["sending", "queued", "sending", "sending", "queued"]);
+    calls[1].finish({ ok: true });
+    await tick();
+    expect(calls.map((c) => c.file.name)).toEqual(["big1", "s1", "s2", "s3"]);
+    calls[0].finish({ ok: true });
+    await tick();
+    expect(calls.map((c) => c.file.name)).toContain("big2");
   });
 });

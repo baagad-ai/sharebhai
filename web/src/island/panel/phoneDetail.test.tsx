@@ -21,8 +21,8 @@ describe("PhoneDetail", () => {
     expect(detail(phone())).toMatch(/data-variant="glass"[^>]*>(?:(?!<\/button>).)*Secure this phone/s);
   });
   it("glows only while the phone is connected", () => {
-    expect(detail(phone())).not.toMatch(/class="_stage[^"]*"[^>]*data-glow/);
-    expect(detail(phone({ connected: true }))).toMatch(/class="_stage[^"]*"[^>]*data-glow/);
+    expect(detail(phone())).not.toMatch(/<(?=[^>]*class="_stage)[^>]*data-glow/);
+    expect(detail(phone({ connected: true }))).toMatch(/<(?=[^>]*class="_stage)[^>]*data-glow/);
   });
   it("offers nothing to secure once the phone is secured", () => {
     expect(detail(phone({ secure: true }))).not.toContain("Secure this phone");

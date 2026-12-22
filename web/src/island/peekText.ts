@@ -5,6 +5,10 @@ import { ago, isLink } from "./state";
 export const PEEK_MS = 4800;
 export const COPIED_MS = REACTION_HOLD_MS;
 
+export const PAIR_SUB_HEAD = "Code ";
+export const PAIR_SUB_TAIL = ". Check it matches the phone.";
+export const pairSub = (code: string): string => `${PAIR_SUB_HEAD}${code}${PAIR_SUB_TAIL}`;
+
 export const peekTitle = (item: FeedItem): string =>
   `${isLink(item.text) ? "Link" : "Text"} from ${item.fromDevice ?? "a phone"}`;
 

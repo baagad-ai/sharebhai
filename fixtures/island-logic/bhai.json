@@ -1,0 +1,918 @@
+{
+  "cases": [
+    {
+      "name": "rests when a phone is here and sharing is on",
+      "fn": "resolveBhai",
+      "args": [
+        {
+          "phoneConnected": true,
+          "sharingOn": true
+        }
+      ],
+      "expected": "rest"
+    },
+    {
+      "name": "sleeps when no phone is connected",
+      "fn": "resolveBhai",
+      "args": [
+        {
+          "phoneConnected": false,
+          "sharingOn": true
+        }
+      ],
+      "expected": "sleepy"
+    },
+    {
+      "name": "sleeps when sharing is off",
+      "fn": "resolveBhai",
+      "args": [
+        {
+          "phoneConnected": true,
+          "sharingOn": false
+        }
+      ],
+      "expected": "sleepy"
+    },
+    {
+      "name": "priority: error first",
+      "fn": "resolveBhai",
+      "args": [
+        {
+          "phoneConnected": true,
+          "sharingOn": true,
+          "error": true,
+          "surprised": true,
+          "busy": true,
+          "happy": true,
+          "glance": true,
+          "listening": true
+        }
+      ],
+      "expected": "worried"
+    },
+    {
+      "name": "priority: surprised after error",
+      "fn": "resolveBhai",
+      "args": [
+        {
+          "phoneConnected": true,
+          "sharingOn": true,
+          "error": false,
+          "surprised": true,
+          "busy": true,
+          "happy": true,
+          "glance": true,
+          "listening": true
+        }
+      ],
+      "expected": "surprised"
+    },
+    {
+      "name": "priority: busy after surprised",
+      "fn": "resolveBhai",
+      "args": [
+        {
+          "phoneConnected": true,
+          "sharingOn": true,
+          "error": false,
+          "surprised": false,
+          "busy": true,
+          "happy": true,
+          "glance": true,
+          "listening": true
+        }
+      ],
+      "expected": "busy"
+    },
+    {
+      "name": "priority: happy after busy",
+      "fn": "resolveBhai",
+      "args": [
+        {
+          "phoneConnected": true,
+          "sharingOn": true,
+          "error": false,
+          "surprised": false,
+          "busy": false,
+          "happy": true,
+          "glance": true,
+          "listening": true
+        }
+      ],
+      "expected": "happy"
+    },
+    {
+      "name": "priority: glance after happy",
+      "fn": "resolveBhai",
+      "args": [
+        {
+          "phoneConnected": true,
+          "sharingOn": true,
+          "error": false,
+          "surprised": false,
+          "busy": false,
+          "happy": false,
+          "glance": true,
+          "listening": true
+        }
+      ],
+      "expected": "glance"
+    },
+    {
+      "name": "priority: listening after glance",
+      "fn": "resolveBhai",
+      "args": [
+        {
+          "phoneConnected": true,
+          "sharingOn": true,
+          "listening": true
+        }
+      ],
+      "expected": "listening"
+    },
+    {
+      "name": "shows Wink in the Happy slot",
+      "fn": "resolveBhai",
+      "args": [
+        {
+          "phoneConnected": true,
+          "sharingOn": true,
+          "wink": true
+        }
+      ],
+      "expected": "wink"
+    },
+    {
+      "name": "wink beats happy",
+      "fn": "resolveBhai",
+      "args": [
+        {
+          "phoneConnected": true,
+          "sharingOn": true,
+          "happy": true,
+          "wink": true
+        }
+      ],
+      "expected": "wink"
+    },
+    {
+      "name": "never shows Happy or Wink while there is an error",
+      "fn": "resolveBhai",
+      "args": [
+        {
+          "phoneConnected": true,
+          "sharingOn": true,
+          "error": true,
+          "happy": true,
+          "wink": true,
+          "busy": true
+        }
+      ],
+      "expected": "worried"
+    },
+    {
+      "name": "error beats wink",
+      "fn": "resolveBhai",
+      "args": [
+        {
+          "phoneConnected": true,
+          "sharingOn": true,
+          "error": true,
+          "wink": true
+        }
+      ],
+      "expected": "worried"
+    },
+    {
+      "name": "wink beats glance",
+      "fn": "resolveBhai",
+      "args": [
+        {
+          "phoneConnected": true,
+          "sharingOn": true,
+          "wink": true,
+          "glance": true
+        }
+      ],
+      "expected": "wink"
+    },
+    {
+      "name": "busy beats wink",
+      "fn": "resolveBhai",
+      "args": [
+        {
+          "phoneConnected": true,
+          "sharingOn": true,
+          "busy": true,
+          "wink": true
+        }
+      ],
+      "expected": "busy"
+    },
+    {
+      "name": "waits 4 s at the lowest draw",
+      "fn": "nextBlinkDelay",
+      "args": [
+        0
+      ],
+      "expected": 4000
+    },
+    {
+      "name": "waits 6.5 s at the middle draw",
+      "fn": "nextBlinkDelay",
+      "args": [
+        0.5
+      ],
+      "expected": 6500
+    },
+    {
+      "name": "stays under 9 s at the highest draw",
+      "fn": "nextBlinkDelay",
+      "args": [
+        0.999999
+      ],
+      "expected": 8999.994999999999
+    },
+    {
+      "name": "blinks at Rest when lively",
+      "fn": "shouldBlink",
+      "args": [
+        "rest",
+        "lively",
+        false
+      ],
+      "expected": true
+    },
+    {
+      "name": "blinks at Rest when calm",
+      "fn": "shouldBlink",
+      "args": [
+        "rest",
+        "calm",
+        false
+      ],
+      "expected": true
+    },
+    {
+      "name": "never when still",
+      "fn": "shouldBlink",
+      "args": [
+        "rest",
+        "still",
+        false
+      ],
+      "expected": false
+    },
+    {
+      "name": "never with reduced motion, lively",
+      "fn": "shouldBlink",
+      "args": [
+        "rest",
+        "lively",
+        true
+      ],
+      "expected": false
+    },
+    {
+      "name": "never with reduced motion, calm",
+      "fn": "shouldBlink",
+      "args": [
+        "rest",
+        "calm",
+        true
+      ],
+      "expected": false
+    },
+    {
+      "name": "never outside Rest",
+      "fn": "shouldBlink",
+      "args": [
+        "busy",
+        "lively",
+        false
+      ],
+      "expected": false
+    },
+    {
+      "name": "never while already blinking",
+      "fn": "shouldBlink",
+      "args": [
+        "blink",
+        "lively",
+        false
+      ],
+      "expected": false
+    },
+    {
+      "name": "is allowed when there has been no wink yet",
+      "fn": "mayWink",
+      "args": [
+        null,
+        null,
+        864000000
+      ],
+      "expected": true
+    },
+    {
+      "name": "is not allowed a second later",
+      "fn": "mayWink",
+      "args": [
+        863999000,
+        "happy",
+        864000000
+      ],
+      "expected": false
+    },
+    {
+      "name": "is not allowed a millisecond short of a day",
+      "fn": "mayWink",
+      "args": [
+        777600001,
+        "happy",
+        864000000
+      ],
+      "expected": false
+    },
+    {
+      "name": "is allowed after exactly a day",
+      "fn": "mayWink",
+      "args": [
+        777600000,
+        "happy",
+        864000000
+      ],
+      "expected": true
+    },
+    {
+      "name": "is never allowed twice in a row",
+      "fn": "mayWink",
+      "args": [
+        604800000,
+        "wink",
+        864000000
+      ],
+      "expected": false
+    },
+    {
+      "name": "is never allowed twice in a row, even for a first wink",
+      "fn": "mayWink",
+      "args": [
+        null,
+        "wink",
+        864000000
+      ],
+      "expected": false
+    },
+    {
+      "name": "is allowed after a happy",
+      "fn": "mayWink",
+      "args": [
+        604800000,
+        "happy",
+        864000000
+      ],
+      "expected": true
+    },
+    {
+      "name": "lively keeps rest",
+      "fn": "applyEnergy",
+      "args": [
+        "rest",
+        "lively",
+        false
+      ],
+      "expected": "rest"
+    },
+    {
+      "name": "lively keeps blink",
+      "fn": "applyEnergy",
+      "args": [
+        "blink",
+        "lively",
+        false
+      ],
+      "expected": "blink"
+    },
+    {
+      "name": "lively keeps glance",
+      "fn": "applyEnergy",
+      "args": [
+        "glance",
+        "lively",
+        false
+      ],
+      "expected": "glance"
+    },
+    {
+      "name": "lively keeps listening",
+      "fn": "applyEnergy",
+      "args": [
+        "listening",
+        "lively",
+        false
+      ],
+      "expected": "listening"
+    },
+    {
+      "name": "lively keeps busy",
+      "fn": "applyEnergy",
+      "args": [
+        "busy",
+        "lively",
+        false
+      ],
+      "expected": "busy"
+    },
+    {
+      "name": "lively keeps surprised",
+      "fn": "applyEnergy",
+      "args": [
+        "surprised",
+        "lively",
+        false
+      ],
+      "expected": "surprised"
+    },
+    {
+      "name": "lively keeps happy",
+      "fn": "applyEnergy",
+      "args": [
+        "happy",
+        "lively",
+        false
+      ],
+      "expected": "happy"
+    },
+    {
+      "name": "lively keeps wink",
+      "fn": "applyEnergy",
+      "args": [
+        "wink",
+        "lively",
+        false
+      ],
+      "expected": "wink"
+    },
+    {
+      "name": "lively keeps worried",
+      "fn": "applyEnergy",
+      "args": [
+        "worried",
+        "lively",
+        false
+      ],
+      "expected": "worried"
+    },
+    {
+      "name": "lively keeps sleepy",
+      "fn": "applyEnergy",
+      "args": [
+        "sleepy",
+        "lively",
+        false
+      ],
+      "expected": "sleepy"
+    },
+    {
+      "name": "calm turns blink into blink",
+      "fn": "applyEnergy",
+      "args": [
+        "blink",
+        "calm",
+        false
+      ],
+      "expected": "blink"
+    },
+    {
+      "name": "calm turns happy into happy",
+      "fn": "applyEnergy",
+      "args": [
+        "happy",
+        "calm",
+        false
+      ],
+      "expected": "happy"
+    },
+    {
+      "name": "calm turns glance into rest",
+      "fn": "applyEnergy",
+      "args": [
+        "glance",
+        "calm",
+        false
+      ],
+      "expected": "rest"
+    },
+    {
+      "name": "calm turns wink into happy",
+      "fn": "applyEnergy",
+      "args": [
+        "wink",
+        "calm",
+        false
+      ],
+      "expected": "happy"
+    },
+    {
+      "name": "calm turns worried into worried",
+      "fn": "applyEnergy",
+      "args": [
+        "worried",
+        "calm",
+        false
+      ],
+      "expected": "worried"
+    },
+    {
+      "name": "still turns blink into rest",
+      "fn": "applyEnergy",
+      "args": [
+        "blink",
+        "still",
+        false
+      ],
+      "expected": "rest"
+    },
+    {
+      "name": "still turns glance into rest",
+      "fn": "applyEnergy",
+      "args": [
+        "glance",
+        "still",
+        false
+      ],
+      "expected": "rest"
+    },
+    {
+      "name": "still turns wink into happy",
+      "fn": "applyEnergy",
+      "args": [
+        "wink",
+        "still",
+        false
+      ],
+      "expected": "happy"
+    },
+    {
+      "name": "still keeps rest",
+      "fn": "applyEnergy",
+      "args": [
+        "rest",
+        "still",
+        false
+      ],
+      "expected": "rest"
+    },
+    {
+      "name": "still keeps listening",
+      "fn": "applyEnergy",
+      "args": [
+        "listening",
+        "still",
+        false
+      ],
+      "expected": "listening"
+    },
+    {
+      "name": "still keeps busy",
+      "fn": "applyEnergy",
+      "args": [
+        "busy",
+        "still",
+        false
+      ],
+      "expected": "busy"
+    },
+    {
+      "name": "still keeps surprised",
+      "fn": "applyEnergy",
+      "args": [
+        "surprised",
+        "still",
+        false
+      ],
+      "expected": "surprised"
+    },
+    {
+      "name": "still keeps happy",
+      "fn": "applyEnergy",
+      "args": [
+        "happy",
+        "still",
+        false
+      ],
+      "expected": "happy"
+    },
+    {
+      "name": "still keeps worried",
+      "fn": "applyEnergy",
+      "args": [
+        "worried",
+        "still",
+        false
+      ],
+      "expected": "worried"
+    },
+    {
+      "name": "still keeps sleepy",
+      "fn": "applyEnergy",
+      "args": [
+        "sleepy",
+        "still",
+        false
+      ],
+      "expected": "sleepy"
+    },
+    {
+      "name": "reduced motion forces still: blink at lively",
+      "fn": "applyEnergy",
+      "args": [
+        "blink",
+        "lively",
+        true
+      ],
+      "expected": "rest"
+    },
+    {
+      "name": "reduced motion forces still: glance at lively",
+      "fn": "applyEnergy",
+      "args": [
+        "glance",
+        "lively",
+        true
+      ],
+      "expected": "rest"
+    },
+    {
+      "name": "reduced motion forces still: wink at lively",
+      "fn": "applyEnergy",
+      "args": [
+        "wink",
+        "lively",
+        true
+      ],
+      "expected": "happy"
+    },
+    {
+      "name": "reduced motion forces still: busy at lively",
+      "fn": "applyEnergy",
+      "args": [
+        "busy",
+        "lively",
+        true
+      ],
+      "expected": "busy"
+    },
+    {
+      "name": "reduced motion forces still: blink at calm",
+      "fn": "applyEnergy",
+      "args": [
+        "blink",
+        "calm",
+        true
+      ],
+      "expected": "rest"
+    },
+    {
+      "name": "reduced motion forces still: glance at calm",
+      "fn": "applyEnergy",
+      "args": [
+        "glance",
+        "calm",
+        true
+      ],
+      "expected": "rest"
+    },
+    {
+      "name": "reduced motion forces still: wink at calm",
+      "fn": "applyEnergy",
+      "args": [
+        "wink",
+        "calm",
+        true
+      ],
+      "expected": "happy"
+    },
+    {
+      "name": "reduced motion forces still: busy at calm",
+      "fn": "applyEnergy",
+      "args": [
+        "busy",
+        "calm",
+        true
+      ],
+      "expected": "busy"
+    },
+    {
+      "name": "reduced motion forces still: blink at still",
+      "fn": "applyEnergy",
+      "args": [
+        "blink",
+        "still",
+        true
+      ],
+      "expected": "rest"
+    },
+    {
+      "name": "reduced motion forces still: glance at still",
+      "fn": "applyEnergy",
+      "args": [
+        "glance",
+        "still",
+        true
+      ],
+      "expected": "rest"
+    },
+    {
+      "name": "reduced motion forces still: wink at still",
+      "fn": "applyEnergy",
+      "args": [
+        "wink",
+        "still",
+        true
+      ],
+      "expected": "happy"
+    },
+    {
+      "name": "reduced motion forces still: busy at still",
+      "fn": "applyEnergy",
+      "args": [
+        "busy",
+        "still",
+        true
+      ],
+      "expected": "busy"
+    },
+    {
+      "name": "glow of rest",
+      "fn": "bhaiGlow",
+      "args": [
+        "rest"
+      ],
+      "expected": "electric"
+    },
+    {
+      "name": "glow of blink",
+      "fn": "bhaiGlow",
+      "args": [
+        "blink"
+      ],
+      "expected": "electric"
+    },
+    {
+      "name": "glow of glance",
+      "fn": "bhaiGlow",
+      "args": [
+        "glance"
+      ],
+      "expected": "electric"
+    },
+    {
+      "name": "glow of listening",
+      "fn": "bhaiGlow",
+      "args": [
+        "listening"
+      ],
+      "expected": "electric"
+    },
+    {
+      "name": "glow of busy",
+      "fn": "bhaiGlow",
+      "args": [
+        "busy"
+      ],
+      "expected": "electric"
+    },
+    {
+      "name": "glow of surprised",
+      "fn": "bhaiGlow",
+      "args": [
+        "surprised"
+      ],
+      "expected": "electric"
+    },
+    {
+      "name": "glow of happy",
+      "fn": "bhaiGlow",
+      "args": [
+        "happy"
+      ],
+      "expected": "ok"
+    },
+    {
+      "name": "glow of wink",
+      "fn": "bhaiGlow",
+      "args": [
+        "wink"
+      ],
+      "expected": "ok"
+    },
+    {
+      "name": "glow of worried",
+      "fn": "bhaiGlow",
+      "args": [
+        "worried"
+      ],
+      "expected": "bad"
+    },
+    {
+      "name": "glow of sleepy",
+      "fn": "bhaiGlow",
+      "args": [
+        "sleepy"
+      ],
+      "expected": "dim"
+    },
+    {
+      "name": "label of rest",
+      "fn": "bhaiLabel",
+      "args": [
+        "rest"
+      ],
+      "expected": "Rest"
+    },
+    {
+      "name": "label of blink",
+      "fn": "bhaiLabel",
+      "args": [
+        "blink"
+      ],
+      "expected": "Blink"
+    },
+    {
+      "name": "label of glance",
+      "fn": "bhaiLabel",
+      "args": [
+        "glance"
+      ],
+      "expected": "Glance"
+    },
+    {
+      "name": "label of listening",
+      "fn": "bhaiLabel",
+      "args": [
+        "listening"
+      ],
+      "expected": "Listening"
+    },
+    {
+      "name": "label of busy",
+      "fn": "bhaiLabel",
+      "args": [
+        "busy"
+      ],
+      "expected": "Busy"
+    },
+    {
+      "name": "label of surprised",
+      "fn": "bhaiLabel",
+      "args": [
+        "surprised"
+      ],
+      "expected": "Surprised"
+    },
+    {
+      "name": "label of happy",
+      "fn": "bhaiLabel",
+      "args": [
+        "happy"
+      ],
+      "expected": "Happy"
+    },
+    {
+      "name": "label of wink",
+      "fn": "bhaiLabel",
+      "args": [
+        "wink"
+      ],
+      "expected": "Wink"
+    },
+    {
+      "name": "label of worried",
+      "fn": "bhaiLabel",
+      "args": [
+        "worried"
+      ],
+      "expected": "Worried"
+    },
+    {
+      "name": "label of sleepy",
+      "fn": "bhaiLabel",
+      "args": [
+        "sleepy"
+      ],
+      "expected": "Sleepy"
+    },
+    {
+      "name": "holds a reaction for 1200 ms and a day is 24 h",
+      "fn": "constants",
+      "args": [],
+      "expected": {
+        "reactionHoldMs": 1200,
+        "dayMs": 86400000,
+        "blinkMinMs": 4000,
+        "blinkMaxMs": 9000
+      }
+    }
+  ]
+}

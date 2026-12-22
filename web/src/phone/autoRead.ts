@@ -19,9 +19,18 @@ async function digest(text: string): Promise<string> {
   return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+async function digestOf(cache: Map<number, string>, item: FeedItem): Promise<string> {
+  const known = cache.get(item.id);
+  if (known) return known;
+  const hash = await digest(item.text);
+  cache.set(item.id, hash);
+  return hash;
+}
+
 async function readOnce(
   baselineOnly: boolean,
   items: FeedItem[],
+  digests: Map<number, string>,
   send: (text: string) => boolean,
   setBlocked: (b: boolean) => void,
 ): Promise<boolean> {
@@ -43,7 +52,7 @@ async function readOnce(
       items
         .filter((i) => i.direction === "pc->phone" && !i.file)
         .slice(-20)
-        .map((i) => digest(i.text)),
+        .map((i) => digestOf(digests, i)),
     ),
   );
   if (shouldSend(text, hash, localStorage.getItem(LAST), fromPc) && send(text)) {
@@ -76,12 +85,13 @@ export function useAutoRead(items: FeedItem[], connected: boolean, send: (text: 
   const sendRef = useRef(send);
   sendRef.current = send;
 
+  const digests = useRef(new Map<number, string>());
   const busy = useRef(false);
   const read = useCallback(async (baselineOnly: boolean): Promise<boolean> => {
     if (busy.current) return false;
     busy.current = true;
     try {
-      return await readOnce(baselineOnly, itemsRef.current, sendRef.current, setBlocked);
+      return await readOnce(baselineOnly, itemsRef.current, digests.current, sendRef.current, setBlocked);
     } finally {
       busy.current = false;
     }

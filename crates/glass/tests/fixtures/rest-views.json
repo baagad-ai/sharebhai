@@ -1,0 +1,169 @@
+{
+  "rest": {
+    "surface": "rest",
+    "view": {
+      "lead": {
+        "kind": "bhai",
+        "state": "rest"
+      },
+      "text": "",
+      "tone": "normal",
+      "right": "none",
+      "phones": 1,
+      "transfer": false,
+      "error": false
+    }
+  },
+  "connecting": {
+    "surface": "rest",
+    "view": {
+      "lead": {
+        "kind": "bhai",
+        "state": "sleepy"
+      },
+      "text": "Connecting",
+      "tone": "dim",
+      "right": "none",
+      "phones": 0,
+      "transfer": false,
+      "error": false
+    }
+  },
+  "phonesMany": {
+    "surface": "rest",
+    "view": {
+      "lead": {
+        "kind": "bhai",
+        "state": "rest"
+      },
+      "text": "",
+      "tone": "normal",
+      "right": "none",
+      "phones": 3,
+      "transfer": false,
+      "error": false
+    }
+  },
+  "noPhone": {
+    "surface": "rest",
+    "view": {
+      "lead": {
+        "kind": "bhai",
+        "state": "sleepy"
+      },
+      "text": "",
+      "tone": "normal",
+      "right": "none",
+      "phones": 0,
+      "transfer": false,
+      "error": false
+    }
+  },
+  "pending": {
+    "surface": "rest",
+    "view": {
+      "lead": {
+        "kind": "bhai",
+        "state": "surprised"
+      },
+      "text": "Pixel 8 wants to connect",
+      "tone": "normal",
+      "right": "none",
+      "phones": 0,
+      "transfer": false,
+      "error": false
+    }
+  },
+  "moving": {
+    "surface": "rest",
+    "view": {
+      "lead": {
+        "kind": "bhai",
+        "state": "busy"
+      },
+      "text": "report.pdf",
+      "tone": "normal",
+      "right": "pct",
+      "phones": 0,
+      "transfer": true,
+      "error": false,
+      "pct": 42
+    }
+  },
+  "failed": {
+    "surface": "rest",
+    "view": {
+      "lead": {
+        "kind": "bhai",
+        "state": "worried"
+      },
+      "text": "Couldn't send report.pdf",
+      "tone": "bad",
+      "right": "retry",
+      "phones": 0,
+      "transfer": false,
+      "error": true
+    }
+  },
+  "publicBlocked": {
+    "surface": "rest",
+    "view": {
+      "lead": {
+        "kind": "bhai",
+        "state": "worried"
+      },
+      "text": "Public Wi-Fi blocks phones",
+      "tone": "warn",
+      "right": "fix",
+      "phones": 0,
+      "transfer": false,
+      "error": false
+    }
+  },
+  "happy": {
+    "surface": "rest",
+    "view": {
+      "lead": {
+        "kind": "bhai",
+        "state": "happy"
+      },
+      "text": "Sent to iPhone",
+      "tone": "normal",
+      "right": "none",
+      "phones": 0,
+      "transfer": false,
+      "error": false
+    }
+  },
+  "plainIcon": {
+    "surface": "rest",
+    "view": {
+      "lead": {
+        "kind": "icon",
+        "name": "link"
+      },
+      "text": "",
+      "tone": "normal",
+      "right": "none",
+      "phones": 1,
+      "transfer": false,
+      "error": false
+    }
+  },
+  "glance": {
+    "surface": "rest",
+    "view": {
+      "lead": {
+        "kind": "bhai",
+        "state": "glance"
+      },
+      "text": "Photo from iPhone",
+      "tone": "normal",
+      "right": "none",
+      "phones": 0,
+      "transfer": false,
+      "error": false,
+      "em": "· now"
+    }
+  }
+}

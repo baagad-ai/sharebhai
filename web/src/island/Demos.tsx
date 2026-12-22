@@ -54,7 +54,7 @@ export function KeysDemo() {
           Space
         </Kbd>
       </div>
-      <CapsuleLine state="rest" line="Link from Pixel 8" />
+      <CapsuleLine state="glance" line="Link from Pixel 8" />
     </div>
   );
 }

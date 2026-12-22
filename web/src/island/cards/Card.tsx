@@ -1,18 +1,18 @@
-import { Fragment, useContext, useEffect, useRef, useState } from "react";
+import { Fragment, memo, useContext, useEffect, useRef, useState } from "react";
 import { cancelFile, deleteItems, retryItem, thumbUrl } from "../api";
 import { copyText } from "../../pc/clipboard";
 import type { FeedItem } from "../../shared/feed";
-import { kindOf, linkParts, progressOf } from "../state";
-import { cardActionsFor, copyStatus, type CardAction, type CopyState } from "../cards";
+import { copyStatus, type CopyState } from "../cards";
+import { cardView, type CardActionName } from "../stripViews";
 import { BhaiFace } from "../BhaiFace";
-import { FilesContext, extOf } from "../common";
+import { FilesContext, useProgressOf } from "../common";
 import type { SelectMode } from "../selection";
 import { Button, Icon, IconButton, Progress } from "../../ui";
 import styles from "./Card.module.css";
 import { CardSheet, type Sheet } from "./CardSheet";
-import { cardMeta, failedLine, kindIcon, kindLabel, nameInRow, pickLabel, senderOf, stateOf, transitionLine } from "./cardText";
+import { stateOf, transitionLine } from "./cardText";
 
-export function Card({
+function CardBase({
   item,
   now,
   boards,
@@ -25,7 +25,7 @@ export function Card({
   boards: string[];
   selected?: boolean;
   selecting?: boolean;
-  onSelect?: (mode: SelectMode) => void;
+  onSelect?: (id: number, mode: SelectMode) => void;
 }) {
   const [sheet, setSheet] = useState<Sheet>(null);
   const [copy, setCopy] = useState<CopyState>("idle");
@@ -38,15 +38,11 @@ export function Card({
   const acts = useRef<HTMLDivElement>(null);
   useEffect(() => () => clearTimeout(copyTimer.current), []);
   const ctx = useContext(FilesContext);
+  const live = useProgressOf(item.id);
   const file = item.file;
-  const state = stateOf(item, ctx.progress);
-  const moving = state === "receiving" || state === "sending";
-  const failed = state === "failed";
-  const prog = progressOf(item, ctx.progress);
-  const link = !file && kindOf(item) === "link" ? linkParts(item.text) : null;
-  const ext = file ? extOf(file.name) : "";
-  const meta = cardMeta(item, { now, live: ctx.progress, devices: ctx.devices });
-  const actions = cardActionsFor(item, ctx.progress);
+  const state = stateOf(item, live);
+  const model = cardView(item, { now, live, devices: ctx.devices });
+  const actions = model.actions;
 
   useEffect(() => {
     const line = transitionLine(lastState.current, state, item);
@@ -60,7 +56,7 @@ export function Card({
     setRetry({ busy: false, error: r.ok ? "" : r.error });
   };
 
-  const renderAction = (a: CardAction) => {
+  const renderAction = (a: CardActionName) => {
     switch (a) {
       case "copy":
         return (
@@ -90,7 +86,7 @@ export function Card({
             Cancel
           </Button>
         );
-      case "send-to":
+      case "sendTo":
         return (
           <Button variant="glass" size="compact" icon={<Icon name="send" size={16} />} onClick={() => setSheet("send")}>
             Send to…
@@ -128,14 +124,14 @@ export function Card({
   return (
     <article
       data-ui="card"
-      data-kind={kindLabel(item).toLowerCase()}
+      data-kind={model.kind.toLowerCase()}
       data-selected={selected || undefined}
       data-selecting={selecting || undefined}
       data-pickable={onSelect ? true : undefined}
       className={styles.card}
       tabIndex={0}
-      aria-label={`${senderOf(item)}: ${item.text.slice(0, 80)}`}
-      onClick={(e) => onSelect?.(e.shiftKey ? "range" : e.ctrlKey || e.metaKey ? "toggle" : "replace")}
+      aria-label={model.aria}
+      onClick={(e) => onSelect?.(item.id, e.shiftKey ? "range" : e.ctrlKey || e.metaKey ? "toggle" : "replace")}
       onKeyDown={(e) => {
         if (e.target !== e.currentTarget) return;
         if (e.key === "Enter") {
@@ -145,7 +141,7 @@ export function Card({
         }
         if (e.key === " " && onSelect) {
           e.preventDefault();
-          onSelect("toggle");
+          onSelect(item.id, "toggle");
         }
       }}
     >
@@ -155,10 +151,10 @@ export function Card({
           data-ui="card-pick"
           className={styles.pick}
           aria-pressed={!!selected}
-          aria-label={pickLabel(item)}
+          aria-label={model.pickLabel}
           onClick={(e) => {
             e.stopPropagation();
-            onSelect(e.shiftKey ? "range" : "toggle");
+            onSelect(item.id, e.shiftKey ? "range" : "toggle");
           }}
         >
           <span>
@@ -167,49 +163,49 @@ export function Card({
         </button>
       )}
       <div className={styles.kind} data-ui="card-kind">
-        <Icon name={kindIcon(item)} size={16} />
-        {kindLabel(item)}
-        {item.pinned && (
+        <Icon name={model.icon} size={16} />
+        {model.kind}
+        {model.pinned && (
           <span className={styles.pinned} role="img" aria-label="Pinned">
             <Icon name="pin" size={16} />
           </span>
         )}
       </div>
       <div className={styles.body}>
-        {failed ? (
+        {model.failed ? (
           <div className={styles.failed}>
             <BhaiFace state="worried" size={28} energy={ctx.energy} show={ctx.showBhai} />
-            <p className={styles.failedText}>{failedLine(item)}</p>
+            <p className={styles.failedText}>{model.failedLine}</p>
           </div>
-        ) : moving && file ? (
+        ) : model.progress !== undefined ? (
           <>
-            <span className={styles.name}>{file.name}</span>
-            <Progress value={prog.pct} label={`${file.name} ${prog.pct}%`} />
+            <span className={styles.name}>{model.fileName}</span>
+            <Progress value={model.progress} label={`${model.fileName} ${model.progress}%`} />
           </>
-        ) : file?.thumb ? (
+        ) : model.thumb !== undefined ? (
           <>
-            <img className={styles.thumb} src={ctx.thumbFor?.(item.id) ?? thumbUrl(item.id)} alt={file.name} loading="lazy" draggable={false} />
-            {nameInRow(item) && <span className={styles.fname}>{file.name}</span>}
+            <img className={styles.thumb} src={ctx.thumbFor?.(item.id) ?? thumbUrl(item.id)} alt={model.fileName} loading="lazy" decoding="async" draggable={false} />
+            {model.nameInRow && <span className={styles.fname}>{model.fileName}</span>}
           </>
-        ) : file ? (
+        ) : model.fileName !== undefined ? (
           <div className={styles.fileRow}>
             <div className={styles.tile}>
               <Icon name="file" size={24} />
-              {ext && <span className={styles.ext}>{ext}</span>}
+              {model.ext && <span className={styles.ext}>{model.ext}</span>}
             </div>
-            {nameInRow(item) && <span className={styles.fname}>{file.name}</span>}
+            {model.nameInRow && <span className={styles.fname}>{model.fileName}</span>}
           </div>
-        ) : link ? (
+        ) : model.link ? (
           <div className={styles.link}>
-            <span className={styles.host}>{link.host}</span>
-            {link.rest && <span className={styles.path}>{link.rest}</span>}
+            <span className={styles.host}>{model.link.host}</span>
+            {model.link.rest && <span className={styles.path}>{model.link.rest}</span>}
           </div>
         ) : (
-          <p className={styles.text}>{item.text}</p>
+          <p className={styles.text}>{model.title}</p>
         )}
       </div>
       <div className={styles.meta} data-ui="card-meta">
-        {meta}
+        {model.meta}
       </div>
       <div ref={acts} className={styles.acts} data-ui="card-actions" onClick={(e) => e.stopPropagation()}>
         {actions.map((a) => (
@@ -226,3 +222,5 @@ export function Card({
     </article>
   );
 }
+
+export const Card = memo(CardBase);

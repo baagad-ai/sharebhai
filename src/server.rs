@@ -14,11 +14,13 @@ use axum::http::{HeaderMap, HeaderName, HeaderValue, Method, StatusCode, header}
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post, put};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 use tokio::net::TcpListener;
-use tokio::sync::broadcast::error::RecvError;
+use tokio::sync::broadcast::error::{RecvError, TryRecvError};
+use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 
+use crate::assets;
 use crate::clipboard;
 use crate::core::{ClipState, Core, CoreError, Device, Event, LanConn, SettingsUpdate};
 
@@ -27,6 +29,10 @@ type Shared = Arc<Core>;
 const WS_MAX_BYTES: usize = 8 * 1024 * 1024;
 const AUTH_TIMEOUT: Duration = Duration::from_secs(10);
 const NETWORK_RECHECK: Duration = Duration::from_secs(10);
+const HEADER_TIMEOUT: Duration = Duration::from_secs(60);
+pub const MAX_CONNECTIONS: usize = 256;
+const WRITE_BUFFER: usize = 1 << 20;
+const READ_CHUNK: usize = 1 << 20;
 
 pub struct ApiError(StatusCode, &'static str);
 
@@ -79,64 +85,23 @@ impl From<CoreError> for ApiError {
 
 type ApiResult<T> = Result<T, ApiError>;
 
-#[derive(rust_embed::RustEmbed)]
-#[folder = "web/dist"]
-struct Dist;
-
-fn content_type(path: &str) -> &'static str {
-    match path.rsplit('.').next().unwrap_or("") {
-        "html" => "text/html; charset=utf-8",
-        "css" => "text/css; charset=utf-8",
-        "js" | "mjs" => "text/javascript; charset=utf-8",
-        "json" | "map" => "application/json",
-        "webmanifest" => "application/manifest+json",
-        "svg" => "image/svg+xml",
-        "woff2" => "font/woff2",
-        "woff" => "font/woff",
-        "glb" => "model/gltf-binary",
-        "png" => "image/png",
-        "webp" => "image/webp",
-        "ico" => "image/x-icon",
-        _ => "application/octet-stream",
-    }
+fn embedded(path: &'static str) -> axum::routing::MethodRouter<Shared> {
+    get(move |headers: HeaderMap| async move { assets::serve(path, &headers) })
 }
 
-/// Serve one embedded file. Pages are never cached; hashed assets are immutable.
-fn embedded(path: &str) -> Response {
-    let Some(file) = Dist::get(path) else {
-        return StatusCode::NOT_FOUND.into_response();
-    };
-    let cache = if path.ends_with(".html") || path == "sw.js" || path.ends_with(".webmanifest") {
-        "no-cache"
-    } else if path.starts_with("assets/") {
-        "public, max-age=31536000, immutable"
-    } else {
-        // Fixed names (icons): not safe to cache forever.
-        "public, max-age=3600"
-    };
-    (
-        [
-            (header::CONTENT_TYPE, content_type(path)),
-            (header::CACHE_CONTROL, cache),
-        ],
-        file.data.into_owned(),
-    )
-        .into_response()
+async fn asset_file(Path(path): Path<String>, headers: HeaderMap) -> Response {
+    assets::serve(&format!("assets/{path}"), &headers)
 }
 
-async fn assets(Path(path): Path<String>) -> Response {
-    embedded(&format!("assets/{path}"))
-}
-
-async fn service_worker() -> Response {
-    let mut res = embedded("sw.js");
+async fn service_worker(headers: HeaderMap) -> Response {
+    let mut res = assets::serve("sw.js", &headers);
     res.headers_mut()
         .insert("service-worker-allowed", HeaderValue::from_static("/"));
     res
 }
 
-async fn app_files(Path(path): Path<String>) -> Response {
-    embedded(&format!("app/{path}"))
+async fn app_files(Path(path): Path<String>, headers: HeaderMap) -> Response {
+    assets::serve(&format!("app/{path}"), &headers)
 }
 
 async fn health() -> Json<serde_json::Value> {
@@ -144,14 +109,15 @@ async fn health() -> Json<serde_json::Value> {
 }
 
 /// Static pictures (the glass icons).
-async fn ui_files(Path(path): Path<String>) -> Response {
-    embedded(&format!("ui/{path}"))
+async fn ui_files(Path(path): Path<String>, headers: HeaderMap) -> Response {
+    assets::serve(&format!("ui/{path}"), &headers)
 }
 
 pub fn router(core: Shared) -> Router {
     let pc = Router::new()
-        .route("/island", get(|| async { embedded("island.html") }))
+        .route("/island", embedded("island.html"))
         .route("/pc/api/island/shape", post(pc_island_shape))
+        .route("/pc/api/island/web", post(pc_island_web))
         .route("/pc/api/pick", post(pc_pick))
         .route("/pc/api/lan/open", post(pc_lan_open))
         .route("/pc/api/lan/forget-public", post(pc_lan_forget_public))
@@ -191,19 +157,13 @@ pub fn router(core: Shared) -> Router {
         .layer(middleware::from_fn_with_state(core.clone(), pc_guard));
 
     Router::new()
-        .route("/", get(|| async { embedded("phone.html") }))
-        .route("/assets/{*path}", get(assets))
+        .route("/", embedded("phone.html"))
+        .route("/assets/{*path}", get(asset_file))
         .route("/ui/{*path}", get(ui_files))
-        .route("/favicon.svg", get(|| async { embedded("favicon.svg") }))
-        .route("/favicon.ico", get(|| async { embedded("favicon.ico") }))
-        .route(
-            "/apple-touch-icon.png",
-            get(|| async { embedded("apple-touch-icon.png") }),
-        )
-        .route(
-            "/manifest.webmanifest",
-            get(|| async { embedded("manifest.webmanifest") }),
-        )
+        .route("/favicon.svg", embedded("favicon.svg"))
+        .route("/favicon.ico", embedded("favicon.ico"))
+        .route("/apple-touch-icon.png", embedded("apple-touch-icon.png"))
+        .route("/manifest.webmanifest", embedded("manifest.webmanifest"))
         .route("/sw.js", get(service_worker))
         .route("/app/{*path}", get(app_files))
         .route("/api/health", get(health))
@@ -227,11 +187,30 @@ pub fn router(core: Shared) -> Router {
 }
 
 pub async fn serve(listener: TcpListener, core: Shared) -> std::io::Result<()> {
-    axum::serve(
-        listener,
-        router(core).into_make_service_with_connect_info::<SocketAddr>(),
-    )
-    .await
+    let app = router(core);
+    let slots = Arc::new(Semaphore::new(MAX_CONNECTIONS));
+    loop {
+        let (tcp, peer) = match listener.accept().await {
+            Ok(c) => c,
+            Err(_) => {
+                tokio::time::sleep(Duration::from_millis(100)).await;
+                continue;
+            }
+        };
+        let Some(permit) = admit(&slots, &tcp) else {
+            continue;
+        };
+        let app = app.clone();
+        tokio::spawn(async move {
+            run_conn(tcp, peer, app, None).await;
+            drop(permit);
+        });
+    }
+}
+
+fn admit(slots: &Arc<Semaphore>, tcp: &tokio::net::TcpStream) -> Option<OwnedSemaphorePermit> {
+    let _ = tcp.set_nodelay(true);
+    slots.clone().try_acquire_owned().ok()
 }
 
 /// The HTTPS listener and its TLS settings, ready to serve.
@@ -313,6 +292,7 @@ pub async fn serve_all(
     https: Option<HttpsListener>,
     core: Shared,
 ) -> std::io::Result<()> {
+    tokio::task::spawn_blocking(assets::warm);
     tokio::spawn(maintenance(core.clone()));
     tokio::spawn(network_watch(core.clone()));
     let tls_core = core.clone();
@@ -403,6 +383,7 @@ pub async fn open_lan_bound(
                 "Could not listen on {ip}:{}: {e}. Close the other app using that port, then quit sharebhai from the tray and open it again.",
                 core.port()
             )))?;
+        core.lan_listening();
         let c = core.clone();
         let task = tokio::spawn(serve_lan_http(http, c));
         core.track_lan(task.abort_handle());
@@ -449,6 +430,7 @@ pub async fn serve_tls(
 ) -> std::io::Result<()> {
     let acceptor = tokio_rustls::TlsAcceptor::from(config);
     let app = router(core.clone());
+    let slots = Arc::new(Semaphore::new(MAX_CONNECTIONS));
     loop {
         let (tcp, peer) = match listener.accept().await {
             Ok(c) => c,
@@ -458,6 +440,9 @@ pub async fn serve_tls(
                 continue;
             }
         };
+        let Some(permit) = admit(&slots, &tcp) else {
+            continue;
+        };
         let (acceptor, app) = (acceptor.clone(), app.clone());
         let conn = lan.then(|| core.lan_conn());
         tokio::spawn(async move {
@@ -466,12 +451,14 @@ pub async fn serve_tls(
                 return;
             };
             run_conn(tls, peer, app, conn).await;
+            drop(permit);
         });
     }
 }
 
 async fn serve_lan_http(listener: TcpListener, core: Shared) {
     let app = router(core.clone());
+    let slots = Arc::new(Semaphore::new(MAX_CONNECTIONS));
     loop {
         let (tcp, peer) = match listener.accept().await {
             Ok(c) => c,
@@ -480,7 +467,14 @@ async fn serve_lan_http(listener: TcpListener, core: Shared) {
                 continue;
             }
         };
-        tokio::spawn(run_conn(tcp, peer, app.clone(), Some(core.lan_conn())));
+        let Some(permit) = admit(&slots, &tcp) else {
+            continue;
+        };
+        let (app, conn) = (app.clone(), core.lan_conn());
+        tokio::spawn(async move {
+            run_conn(tcp, peer, app, Some(conn)).await;
+            drop(permit);
+        });
     }
 }
 
@@ -501,6 +495,8 @@ where
         app.clone().oneshot(req.map(Body::new))
     });
     let conn = hyper::server::conn::http1::Builder::new()
+        .timer(hyper_util::rt::TokioTimer::new())
+        .header_read_timeout(HEADER_TIMEOUT)
         .serve_connection(TokioIo::new(io), svc)
         .with_upgrades();
     tokio::select! {
@@ -657,6 +653,76 @@ fn text_msg(v: serde_json::Value) -> Message {
     Message::Text(v.to_string().into())
 }
 
+async fn blocking<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
+    match tokio::task::spawn_blocking(f).await {
+        Ok(v) => v,
+        Err(e) if e.is_panic() => std::panic::resume_unwind(e.into_panic()),
+        Err(_) => std::future::pending().await,
+    }
+}
+
+#[derive(Serialize)]
+struct ItemMsg<'a> {
+    #[serde(rename = "type")]
+    kind: &'static str,
+    item: &'a crate::core::Item,
+}
+
+#[derive(Serialize)]
+struct HistoryMsg<'a> {
+    items: &'a [crate::core::Item],
+    #[serde(rename = "type")]
+    kind: &'static str,
+}
+
+#[derive(Serialize)]
+struct ItemsPage<'a> {
+    items: &'a [crate::core::Item],
+    next: Option<u64>,
+}
+
+fn history_body(items: &[crate::core::Item]) -> String {
+    serde_json::to_string(&HistoryMsg {
+        items,
+        kind: "history",
+    })
+    .unwrap_or_default()
+}
+
+fn items_page_body(items: &[crate::core::Item], next: Option<u64>) -> Vec<u8> {
+    serde_json::to_vec(&ItemsPage { items, next }).unwrap_or_default()
+}
+
+async fn history_msg(core: &Shared, device_id: &str) -> Message {
+    let (core, id) = (core.clone(), device_id.to_string());
+    blocking(move || Message::Text(history_body(&core.history_for(&id)).into())).await
+}
+
+async fn snapshot_bytes(core: &Shared) -> Vec<u8> {
+    if let Some(bytes) = core.snapshot_bytes_if_cached() {
+        return bytes;
+    }
+    let core = core.clone();
+    blocking(move || core.snapshot_bytes()).await
+}
+
+async fn state_msg(core: &Shared) -> Message {
+    let state = snapshot_bytes(core).await;
+    let mut body = Vec::with_capacity(state.len() + 32);
+    body.extend_from_slice(br#"{"state":"#);
+    body.extend_from_slice(&state);
+    body.extend_from_slice(br#","type":"state"}"#);
+    Message::Text(
+        String::from_utf8(body)
+            .expect("serde_json writes UTF-8")
+            .into(),
+    )
+}
+
+fn json_bytes(body: Vec<u8>) -> Response {
+    ([(header::CONTENT_TYPE, "application/json")], body).into_response()
+}
+
 async fn phone_socket(
     mut socket: WebSocket,
     core: Shared,
@@ -681,7 +747,10 @@ async fn phone_socket(
             .await;
         return;
     };
-    core.note_origin(&device.id, origin.as_deref());
+    {
+        let (c, id) = (core.clone(), device.id.clone());
+        blocking(move || c.note_origin(&id, origin.as_deref())).await;
+    }
     core.mark_connected(&device.id, true);
     let _conn = ConnGuard {
         core: core.clone(),
@@ -692,8 +761,12 @@ async fn phone_socket(
         "device": { "id": device.id, "name": device.name },
         "maxFileBytes": core.settings().max_file_bytes,
     }));
-    let history = || text_msg(json!({ "type": "history", "items": core.history_for(&device.id) }));
-    if socket.send(hello).await.is_err() || socket.send(history()).await.is_err() {
+    if socket.send(hello).await.is_err()
+        || socket
+            .send(history_msg(&core, &device.id).await)
+            .await
+            .is_err()
+    {
         return;
     }
     loop {
@@ -701,7 +774,7 @@ async fn phone_socket(
             _ = lan_closed(&mut lan) => break,
             msg = socket.recv() => match msg {
                 Some(Ok(Message::Text(t))) => {
-                    if let Some(reply) = handle_phone_message(&core, &device, &t).await
+                    if let Some(reply) = handle_phone_message(&core, &device, t).await
                         && socket.send(text_msg(reply)).await.is_err()
                     {
                         break;
@@ -716,7 +789,8 @@ async fn phone_socket(
                     if item.file.is_some() && item.device_id.as_deref() != Some(device.id.as_str()) {
                         continue;
                     }
-                    if socket.send(text_msg(json!({ "type": "item", "item": item }))).await.is_err() {
+                    let msg = serde_json::to_string(&ItemMsg { kind: "item", item: &item }).unwrap_or_default();
+                    if socket.send(Message::Text(msg.into())).await.is_err() {
                         break;
                     }
                 }
@@ -742,7 +816,7 @@ async fn phone_socket(
                 }
                 Ok(_) => {}
                 Err(RecvError::Lagged(_)) => {
-                    if socket.send(history()).await.is_err() {
+                    if socket.send(history_msg(&core, &device.id).await).await.is_err() {
                         break;
                     }
                 }
@@ -752,44 +826,84 @@ async fn phone_socket(
     }
 }
 
+#[derive(Deserialize)]
+#[serde(tag = "type", rename_all = "lowercase")]
+enum PhoneMessage {
+    Clip {
+        state: Option<String>,
+        id: Option<u64>,
+    },
+    Model {
+        model: Option<String>,
+    },
+    Text {
+        #[serde(default, deserialize_with = "string_or_empty")]
+        text: String,
+    },
+    #[serde(other)]
+    Other,
+}
+
+fn string_or_empty<'de, D: serde::Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    Ok(match serde_json::Value::deserialize(d)? {
+        serde_json::Value::String(s) => s,
+        _ => String::new(),
+    })
+}
+
+enum Handled {
+    Nothing,
+    Reply(serde_json::Value),
+    ToClipboard(String),
+}
+
+fn phone_message(core: &Core, device: &Device, raw: &str) -> Handled {
+    let Ok(msg) = serde_json::from_str::<PhoneMessage>(raw) else {
+        return Handled::Nothing;
+    };
+    match msg {
+        PhoneMessage::Clip { state, id } => {
+            let state = match state.as_deref() {
+                Some("synced") => ClipState::Synced,
+                Some("copied") => ClipState::Copied,
+                _ => return Handled::Nothing,
+            };
+            if let Some(id) = id {
+                core.clip_seen(&device.id, id, state);
+            }
+            Handled::Nothing
+        }
+        PhoneMessage::Model { model } => {
+            if let Some(model) = model {
+                core.suggest_device_name(&device.id, &model);
+            }
+            Handled::Nothing
+        }
+        PhoneMessage::Other => Handled::Nothing,
+        PhoneMessage::Text { text } => match core.phone_text(device, text) {
+            Ok((item, true)) => Handled::ToClipboard(item.text),
+            Ok((_, false)) => Handled::Nothing,
+            Err(e) => {
+                let ApiError(code, why) = e.into();
+                Handled::Reply(json!({ "type": "error", "status": code.as_u16(), "error": why }))
+            }
+        },
+    }
+}
+
 /// Returns an error message to send back, if any.
 async fn handle_phone_message(
     core: &Shared,
     device: &Device,
-    raw: &str,
+    raw: axum::extract::ws::Utf8Bytes,
 ) -> Option<serde_json::Value> {
-    let v: serde_json::Value = serde_json::from_str(raw).ok()?;
-    if v["type"] == "clip" {
-        let state = match v["state"].as_str() {
-            Some("synced") => ClipState::Synced,
-            Some("copied") => ClipState::Copied,
-            _ => return None,
-        };
-        if let Some(id) = v["id"].as_u64() {
-            core.clip_seen(&device.id, id, state);
-        }
-        return None;
-    }
-    if v["type"] == "model" {
-        if let Some(model) = v["model"].as_str() {
-            core.suggest_device_name(&device.id, model);
-        }
-        return None;
-    }
-    if v["type"] != "text" {
-        return None;
-    }
-    let text = v["text"].as_str().unwrap_or("").to_string();
-    match core.phone_text(device, text.clone()) {
-        Ok((_, to_clip)) => {
-            if to_clip {
-                write_clipboard(text).await;
-            }
+    let (c, d) = (core.clone(), device.clone());
+    match blocking(move || phone_message(&c, &d, raw.as_str())).await {
+        Handled::Nothing => None,
+        Handled::Reply(v) => Some(v),
+        Handled::ToClipboard(text) => {
+            write_clipboard(text).await;
             None
-        }
-        Err(e) => {
-            let ApiError(code, why) = e.into();
-            Some(json!({ "type": "error", "status": code.as_u16(), "error": why }))
         }
     }
 }
@@ -804,8 +918,8 @@ async fn write_clipboard(text: String) {
 
 // ---- PC routes ----
 
-async fn pc_state(State(core): State<Shared>) -> Json<serde_json::Value> {
-    Json(core.snapshot())
+async fn pc_state(State(core): State<Shared>) -> Response {
+    json_bytes(snapshot_bytes(&core).await)
 }
 
 async fn pc_qr(State(core): State<Shared>) -> Response {
@@ -823,13 +937,18 @@ async fn pc_qr(State(core): State<Shared>) -> Response {
     }
 }
 
-async fn pc_refresh(State(core): State<Shared>) -> Json<serde_json::Value> {
-    core.refresh_pairing();
-    Json(core.snapshot())
+async fn pc_refresh(State(core): State<Shared>) -> Response {
+    json_bytes(
+        blocking(move || {
+            core.refresh_pairing();
+            core.snapshot_bytes()
+        })
+        .await,
+    )
 }
 
 async fn pc_approve(State(core): State<Shared>, Path(id): Path<String>) -> ApiResult<StatusCode> {
-    core.approve(&id)?;
+    blocking(move || core.approve(&id)).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -839,7 +958,7 @@ async fn pc_deny(State(core): State<Shared>, Path(id): Path<String>) -> ApiResul
 }
 
 async fn pc_revoke(State(core): State<Shared>, Path(id): Path<String>) -> ApiResult<StatusCode> {
-    core.revoke(&id)?;
+    blocking(move || core.revoke(&id)).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -861,7 +980,9 @@ async fn pc_rename(
     Path(id): Path<String>,
     Json(b): Json<RenameBody>,
 ) -> ApiResult<Json<Device>> {
-    Ok(Json(core.rename_device(&id, &b.name)?))
+    Ok(Json(
+        blocking(move || core.rename_device(&id, &b.name)).await?,
+    ))
 }
 
 #[derive(Deserialize)]
@@ -897,13 +1018,32 @@ struct TextBody {
 /// clicks through everywhere else. Loopback only, like every PC route.
 async fn pc_island_shape(
     State(core): State<Shared>,
+    axum::extract::Query(q): axum::extract::Query<ShapeQuery>,
     Json(shape): Json<crate::island::Shape>,
 ) -> ApiResult<StatusCode> {
     let shape = shape
         .validated()
         .ok_or(ApiError(StatusCode::BAD_REQUEST, "Bad shape"))?;
-    core.set_island_shape(shape);
+    match q.host.as_deref() {
+        Some("web") => core.set_web_shape(shape),
+        _ => core.set_island_shape(shape),
+    }
     Ok(StatusCode::NO_CONTENT)
+}
+
+#[derive(Deserialize, Default)]
+struct ShapeQuery {
+    host: Option<String>,
+}
+
+/// The page that hosts the panel, setup, tour and Quick look says it is
+/// ready or leaving; the island page asks for one of them to open.
+async fn pc_island_web(
+    State(core): State<Shared>,
+    Json(body): Json<crate::island::web::WebBody>,
+) -> StatusCode {
+    core.web_event(body.into());
+    StatusCode::NO_CONTENT
 }
 
 #[derive(Deserialize, Default)]
@@ -922,20 +1062,19 @@ struct ItemsQuery {
 async fn pc_items(
     State(core): State<Shared>,
     axum::extract::Query(q): axum::extract::Query<ItemsQuery>,
-) -> ApiResult<Json<serde_json::Value>> {
-    let limit = q.limit.unwrap_or(50).clamp(1, 200);
-    let items = core.search_items(&crate::store::Query {
-        q: q.q,
-        board: q.board,
-        pinned_only: q.pinned.unwrap_or(false),
-        before: q.before,
-        limit,
-        filter: q.filter,
-    })?;
-    let next = (items.len() == limit)
-        .then(|| items.last().map(|i| i.id))
-        .flatten();
-    Ok(Json(json!({ "items": items, "next": next })))
+) -> ApiResult<Response> {
+    let page = blocking(move || {
+        core.items_page(&crate::store::Query {
+            q: q.q,
+            board: q.board,
+            pinned_only: q.pinned.unwrap_or(false),
+            before: q.before,
+            limit: q.limit.unwrap_or(50),
+            filter: q.filter,
+        })
+    })
+    .await?;
+    Ok(json_bytes(items_page_body(&page.items, page.next)))
 }
 
 #[derive(Deserialize)]
@@ -948,7 +1087,8 @@ async fn pc_items_pin(
     State(core): State<Shared>,
     Json(b): Json<PinBody>,
 ) -> ApiResult<Json<serde_json::Value>> {
-    Ok(Json(json!({ "changed": core.pin(&b.ids, b.pinned)? })))
+    let changed = blocking(move || core.pin(&b.ids, b.pinned)).await?;
+    Ok(Json(json!({ "changed": changed })))
 }
 
 #[derive(Deserialize)]
@@ -962,7 +1102,7 @@ async fn pc_items_board(
     State(core): State<Shared>,
     Json(b): Json<BoardBody>,
 ) -> ApiResult<Json<serde_json::Value>> {
-    let n = core.set_board(&b.ids, b.board.as_deref().unwrap_or(""))?;
+    let n = blocking(move || core.set_board(&b.ids, b.board.as_deref().unwrap_or(""))).await?;
     Ok(Json(json!({ "changed": n })))
 }
 
@@ -975,11 +1115,13 @@ async fn pc_items_delete(
     State(core): State<Shared>,
     Json(b): Json<IdsBody>,
 ) -> ApiResult<Json<serde_json::Value>> {
-    Ok(Json(json!({ "deleted": core.delete_items(&b.ids)? })))
+    let deleted = blocking(move || core.delete_items(&b.ids)).await?;
+    Ok(Json(json!({ "deleted": deleted })))
 }
 
 async fn pc_items_clear(State(core): State<Shared>) -> ApiResult<Json<serde_json::Value>> {
-    Ok(Json(json!({ "deleted": core.clear_unpinned()? })))
+    let deleted = blocking(move || core.clear_unpinned()).await?;
+    Ok(Json(json!({ "deleted": deleted })))
 }
 
 #[derive(Deserialize)]
@@ -1018,7 +1160,8 @@ async fn pc_lan_forget_public(State(core): State<Shared>) -> ApiResult<StatusCod
 
 pub async fn forget_public(core: &Shared) -> Result<(), &'static str> {
     let _gate = core.lan_gate().lock().await;
-    core.forget_public_networks()
+    let c = core.clone();
+    blocking(move || c.forget_public_networks()).await
 }
 
 pub async fn recheck_lan(core: &Shared, now: &crate::firewall::Current) -> bool {
@@ -1104,17 +1247,20 @@ async fn pc_text(
     State(core): State<Shared>,
     Json(b): Json<TextBody>,
 ) -> ApiResult<Json<crate::core::Item>> {
-    Ok(Json(core.pc_text(b.text)?))
+    Ok(Json(blocking(move || core.pc_text(b.text)).await?))
 }
 
 async fn pc_settings(
     State(core): State<Shared>,
     Json(u): Json<SettingsUpdate>,
 ) -> ApiResult<Json<crate::core::Settings>> {
-    if let Some(dir) = &u.receive_dir {
-        core.set_receive_dir(dir)?;
-    }
-    Ok(Json(core.update_settings(u)))
+    blocking(move || {
+        if let Some(dir) = &u.receive_dir {
+            core.set_receive_dir(dir)?;
+        }
+        Ok(Json(core.update_settings(u)))
+    })
+    .await
 }
 
 async fn pc_pick_receive_dir(State(core): State<Shared>) -> ApiResult<axum::response::Response> {
@@ -1168,7 +1314,7 @@ async fn pc_clipboard_send(State(core): State<Shared>) -> ApiResult<Json<crate::
             StatusCode::BAD_REQUEST,
             "The clipboard has no text. Copy some text, then try again.",
         ))?;
-    Ok(Json(core.pc_text(text)?))
+    Ok(Json(blocking(move || core.pc_text(text)).await?))
 }
 
 async fn pc_ws(ws: WebSocketUpgrade, State(core): State<Shared>) -> Response {
@@ -1178,8 +1324,7 @@ async fn pc_ws(ws: WebSocketUpgrade, State(core): State<Shared>) -> Response {
 
 async fn pc_socket(mut socket: WebSocket, core: Shared) {
     let mut rx = core.subscribe();
-    let snap = |c: &Core| text_msg(json!({ "type": "state", "state": c.snapshot() }));
-    if socket.send(snap(&core)).await.is_err() {
+    if socket.send(state_msg(&core).await).await.is_err() {
         return;
     }
     loop {
@@ -1188,19 +1333,32 @@ async fn pc_socket(mut socket: WebSocket, core: Shared) {
                 Some(Ok(Message::Close(_))) | None | Some(Err(_)) => break,
                 Some(Ok(_)) => {}
             },
-            ev = rx.recv() => match ev {
-                Ok(Event::Item(_)) | Ok(Event::Revoked(_)) | Ok(Event::Renamed(..)) | Ok(Event::Secure(_)) => {}
-                Ok(Event::Progress(t)) => {
+            ev = rx.recv() => {
+                let mut progress = Vec::new();
+                let mut refresh = false;
+                match ev {
+                    Ok(Event::Progress(t)) => progress.push(t),
+                    Ok(Event::Changed) | Err(RecvError::Lagged(_)) => refresh = true,
+                    Ok(_) => {}
+                    Err(RecvError::Closed) => break,
+                }
+                loop {
+                    match rx.try_recv() {
+                        Ok(Event::Progress(t)) => progress.push(t),
+                        Ok(Event::Changed) | Err(TryRecvError::Lagged(_)) => refresh = true,
+                        Ok(_) => {}
+                        Err(TryRecvError::Empty) => break,
+                        Err(TryRecvError::Closed) => return,
+                    }
+                }
+                for t in progress {
                     if socket.send(text_msg(json!({ "type": "progress", "transfer": t }))).await.is_err() {
-                        break;
+                        return;
                     }
                 }
-                Ok(Event::Changed) | Err(RecvError::Lagged(_)) => {
-                    if socket.send(snap(&core)).await.is_err() {
-                        break;
-                    }
+                if refresh && socket.send(state_msg(&core).await).await.is_err() {
+                    return;
                 }
-                Err(RecvError::Closed) => break,
             }
         }
     }
@@ -1410,14 +1568,18 @@ async fn upload(
             StatusCode::LENGTH_REQUIRED,
             "The file size is missing. Send the file again.",
         ))?;
-    let up = core.begin_upload(&device, &q.name, size)?;
+    let up = {
+        let (c, d, name) = (core.clone(), device.clone(), q.name.clone());
+        blocking(move || c.begin_upload(&d, &name, size)).await?
+    };
     let id = up.id;
     let mut guard = UploadGuard {
         core: core.clone(),
         id,
         done: false,
     };
-    let mut file = tokio::fs::File::from_std(up.file);
+    let mut file =
+        tokio::io::BufWriter::with_capacity(WRITE_BUFFER, tokio::fs::File::from_std(up.file));
     let mut body = body;
     let mut got = 0u64;
     loop {
@@ -1454,6 +1616,12 @@ async fn upload(
         })?;
         core.upload_progress(id, got);
     }
+    if got != size {
+        return Err(ApiError(
+            StatusCode::BAD_REQUEST,
+            "The upload was interrupted. Send the file again.",
+        ));
+    }
     file.flush().await.map_err(|_| {
         ApiError(
             StatusCode::INTERNAL_SERVER_ERROR,
@@ -1461,7 +1629,10 @@ async fn upload(
         )
     })?;
     drop(file);
-    let item = core.finish_upload(id)?;
+    let item = {
+        let c = core.clone();
+        blocking(move || c.finish_upload(id)).await?
+    };
     guard.done = true;
     let c = core.clone();
     tokio::task::spawn_blocking(move || c.make_thumb(id));
@@ -1474,7 +1645,7 @@ async fn file_ticket(
     Path(id): Path<u64>,
 ) -> ApiResult<Json<serde_json::Value>> {
     let device = bearer(&headers, &core)?;
-    let t = core.create_ticket(&device, id)?;
+    let t = blocking(move || core.create_ticket(&device, id)).await?;
     Ok(Json(json!({ "url": format!("/api/dl/{t}") })))
 }
 
@@ -1484,7 +1655,8 @@ async fn phone_download(
     Path(ticket): Path<String>,
     headers: HeaderMap,
 ) -> Response {
-    match core.redeem_ticket(&ticket) {
+    let c = core.clone();
+    match blocking(move || c.redeem_ticket(&ticket)).await {
         Some(fr) => serve_file(&core, fr, &headers, false, true).await,
         None => StatusCode::NOT_FOUND.into_response(),
     }
@@ -1501,15 +1673,19 @@ async fn serve_file(
     count: bool,
 ) -> Response {
     use futures_util::StreamExt;
-    use tokio::io::{AsyncReadExt, AsyncSeekExt};
 
-    let Ok(mut file) = tokio::fs::File::open(&fr.path).await else {
+    let path = fr.path.clone();
+    let opened = tokio::task::spawn_blocking(move || {
+        let file = std::fs::File::open(path).ok()?;
+        let len = file.metadata().ok()?.len();
+        Some((file, len))
+    })
+    .await
+    .ok()
+    .flatten();
+    let Some((file, len)) = opened else {
         return StatusCode::NOT_FOUND.into_response();
     };
-    let Ok(meta) = file.metadata().await else {
-        return StatusCode::NOT_FOUND.into_response();
-    };
-    let len = meta.len();
     let (status, start, end) =
         match crate::files::parse_range(header_str(headers, &header::RANGE), len) {
             crate::files::RangeSpec::Full => (StatusCode::OK, 0, len.saturating_sub(1)),
@@ -1549,11 +1725,16 @@ async fn serve_file(
     if status == StatusCode::PARTIAL_CONTENT {
         res = res.header(header::CONTENT_RANGE, format!("bytes {start}-{end}/{len}"));
     }
-    if file.seek(std::io::SeekFrom::Start(start)).await.is_err() {
-        return StatusCode::INTERNAL_SERVER_ERROR.into_response();
-    }
-    let stream = tokio_util::io::ReaderStream::with_capacity(file.take(n), 64 * 1024);
-    let mut dl = count.then(|| core.begin_download(&fr, start));
+    let mut dl = if count {
+        let (c, f) = (core.clone(), fr.clone());
+        Some(blocking(move || c.begin_download(&f, start)).await)
+    } else {
+        None
+    };
+    let rx = crate::files::read_range(file, start, n, READ_CHUNK);
+    let stream = futures_util::stream::unfold(rx, |mut rx| async move {
+        rx.recv().await.map(|chunk| (chunk, rx))
+    });
     let stream = stream.map(move |chunk| {
         if let (Ok(bytes), Some(dl)) = (&chunk, dl.as_mut()) {
             if dl.cancel.load(std::sync::atomic::Ordering::Relaxed) {
@@ -1584,17 +1765,40 @@ fn file_on_disk(core: &Core, id: u64) -> Result<crate::store::FileRef, ApiError>
     }
 }
 
-async fn pc_thumb(State(core): State<Shared>, Path(id): Path<u64>) -> Response {
-    match core.thumb_file(id).map(std::fs::read) {
-        Some(Ok(bytes)) => (
-            [
-                (header::CONTENT_TYPE, "image/png"),
-                (header::CACHE_CONTROL, "no-cache"),
-            ],
-            bytes,
-        )
-            .into_response(),
-        _ => StatusCode::NOT_FOUND.into_response(),
+async fn pc_thumb(State(core): State<Shared>, Path(id): Path<u64>, headers: HeaderMap) -> Response {
+    let Some(path) = tokio::task::spawn_blocking(move || core.thumb_file(id))
+        .await
+        .ok()
+        .flatten()
+    else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let Ok(meta) = tokio::fs::metadata(&path).await else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let stamp = meta
+        .modified()
+        .ok()
+        .and_then(|m| m.duration_since(std::time::UNIX_EPOCH).ok())
+        .map_or(0, |d| d.as_nanos());
+    let etag = format!("\"{:x}-{stamp:x}\"", meta.len());
+    let mut res = Response::new(Body::empty());
+    let h = res.headers_mut();
+    h.insert(header::CONTENT_TYPE, HeaderValue::from_static("image/png"));
+    h.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
+    if let Ok(v) = HeaderValue::from_str(&etag) {
+        h.insert(header::ETAG, v);
+    }
+    if assets::etag_matches(&headers, &etag) {
+        *res.status_mut() = StatusCode::NOT_MODIFIED;
+        return res;
+    }
+    match tokio::fs::read(&path).await {
+        Ok(bytes) => {
+            *res.body_mut() = Body::from(bytes);
+            res
+        }
+        Err(_) => StatusCode::NOT_FOUND.into_response(),
     }
 }
 
@@ -1676,7 +1880,7 @@ async fn pc_exists(
 }
 
 async fn pc_retry(State(core): State<Shared>, Path(id): Path<u64>) -> ApiResult<StatusCode> {
-    match core.retry_item(id) {
+    blocking(move || match core.retry_item(id) {
         Err(CoreError::NotFound) if core.file_for(id).is_some() => Err(ApiError(
             StatusCode::NOT_FOUND,
             "That phone is no longer paired. Pair it again, then send the file again.",
@@ -1685,7 +1889,8 @@ async fn pc_retry(State(core): State<Shared>, Path(id): Path<u64>) -> ApiResult<
             other?;
             Ok(StatusCode::NO_CONTENT)
         }
-    }
+    })
+    .await
 }
 
 #[derive(Deserialize)]
@@ -1741,10 +1946,77 @@ async fn pc_send(
     } else {
         crate::core::Targets::Devices(b.devices)
     };
-    let items = core.send_file(id, &targets)?;
+    let c = core.clone();
+    let items = blocking(move || c.send_file(id, &targets)).await?;
     for i in &items {
         let (c, iid) = (core.clone(), i.id);
         tokio::task::spawn_blocking(move || c.make_thumb(iid));
     }
     Ok(Json(json!({ "offered": items.len() })))
+}
+
+#[cfg(test)]
+mod wire_tests {
+    use super::*;
+    use crate::core::{Direction, FileInfo, Item};
+
+    fn fixture() -> Vec<Item> {
+        let text = |id: u64, pinned: bool| Item {
+            id,
+            direction: Direction::PhoneToPc,
+            kind: "text",
+            text: format!("line {id} \"quoted\" \u{e9}\n"),
+            created_at: 1_700_000_000_000 + id,
+            from_device: id.is_multiple_of(2).then(|| "Pixel 8".to_string()),
+            pinned,
+            board: id.is_multiple_of(3).then(|| "Trip".to_string()),
+            device_id: None,
+            file: None,
+        };
+        let file = Item {
+            id: 99,
+            direction: Direction::PcToPhone,
+            kind: "file",
+            text: "report.pdf".into(),
+            created_at: 1_700_000_000_099,
+            from_device: None,
+            pinned: true,
+            board: Some("Work".into()),
+            device_id: Some("dev-1".into()),
+            file: Some(FileInfo {
+                name: "report.pdf".into(),
+                size: 5_000_000,
+                mime: "application/pdf".into(),
+                state: "offered".into(),
+                thumb: true,
+            }),
+        };
+        let mut v: Vec<Item> = (1..8).map(|i| text(i, i == 4)).collect();
+        v.push(file);
+        v
+    }
+
+    #[test]
+    fn the_items_page_bytes_match_the_value_built_original() {
+        let items = fixture();
+        for next in [None, Some(42)] {
+            let old = json!({ "items": items, "next": next }).to_string();
+            assert_eq!(
+                String::from_utf8(items_page_body(&items, next)).unwrap(),
+                old
+            );
+        }
+        let empty: Vec<Item> = Vec::new();
+        assert_eq!(
+            String::from_utf8(items_page_body(&empty, None)).unwrap(),
+            json!({ "items": empty, "next": None::<u64> }).to_string()
+        );
+    }
+
+    #[test]
+    fn the_phone_history_bytes_match_the_value_built_original() {
+        let items = fixture();
+        let old = serde_json::to_string(&json!({ "type": "history", "items": items })).unwrap();
+        assert_eq!(history_body(&items), old);
+    }
 }

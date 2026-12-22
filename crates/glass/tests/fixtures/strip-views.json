@@ -1,0 +1,713 @@
+{
+  "strip": {
+    "surface": "strip",
+    "view": {
+      "face": "rest",
+      "tabs": [
+        {
+          "tab": "recent",
+          "label": "Recent",
+          "count": null
+        },
+        {
+          "tab": "pinned",
+          "label": "Pinned",
+          "count": 3
+        }
+      ],
+      "tab": "recent",
+      "query": "",
+      "pairings": [],
+      "cards": [
+        {
+          "itemId": 2,
+          "icon": "image",
+          "kind": "Photo",
+          "title": "beach.jpg",
+          "meta": "beach.jpg · 4.2 MB · iPhone",
+          "thumb": 2,
+          "failed": false,
+          "pinned": false,
+          "actions": [
+            "view",
+            "more"
+          ],
+          "fileName": "beach.jpg",
+          "nameInRow": false,
+          "aria": "iPhone: beach.jpg",
+          "pickLabel": "Select beach.jpg"
+        },
+        {
+          "itemId": 1,
+          "icon": "link",
+          "kind": "Link",
+          "title": "https://instagram.com/p/C9xQ2",
+          "meta": "From Pixel 8 · 2 min",
+          "failed": false,
+          "pinned": false,
+          "actions": [
+            "copy",
+            "more"
+          ],
+          "nameInRow": false,
+          "link": {
+            "host": "instagram.com",
+            "rest": "/p/C9xQ2"
+          },
+          "aria": "Pixel 8: https://instagram.com/p/C9xQ2",
+          "pickLabel": "Select https://instagram.com/p/C9xQ2"
+        },
+        {
+          "itemId": 1,
+          "icon": "file",
+          "kind": "File",
+          "title": "report.pdf",
+          "meta": "To Pixel 8 · 2.1 of 5.0 MB",
+          "progress": 42,
+          "failed": false,
+          "pinned": false,
+          "actions": [
+            "cancel",
+            "more"
+          ],
+          "fileName": "report.pdf",
+          "nameInRow": true,
+          "ext": "PDF",
+          "aria": "This PC: report.pdf",
+          "pickLabel": "Select report.pdf"
+        }
+      ],
+      "draft": "",
+      "filters": [
+        {
+          "filter": "all",
+          "label": "All",
+          "selected": true
+        },
+        {
+          "filter": "media",
+          "label": "Photos and videos",
+          "selected": false
+        },
+        {
+          "filter": "files",
+          "label": "Files",
+          "selected": false
+        }
+      ],
+      "devices": [
+        {
+          "id": "d1",
+          "name": "Pixel 8",
+          "presence": "here",
+          "label": "Here now"
+        },
+        {
+          "id": "d2",
+          "name": "iPhone",
+          "presence": "away",
+          "label": "Away"
+        }
+      ],
+      "composer": true,
+      "publicFix": false,
+      "searchFocused": false
+    }
+  },
+  "failed": {
+    "surface": "strip",
+    "view": {
+      "face": "rest",
+      "tabs": [
+        {
+          "tab": "recent",
+          "label": "Recent",
+          "count": null
+        },
+        {
+          "tab": "pinned",
+          "label": "Pinned",
+          "count": 3
+        }
+      ],
+      "tab": "recent",
+      "query": "",
+      "pairings": [],
+      "cards": [
+        {
+          "itemId": 5,
+          "icon": "file",
+          "kind": "File",
+          "title": "report.pdf",
+          "meta": "5.0 MB · To Pixel 8",
+          "failed": true,
+          "pinned": false,
+          "actions": [
+            "retry",
+            "more"
+          ],
+          "fileName": "report.pdf",
+          "nameInRow": true,
+          "ext": "PDF",
+          "failedLine": "Couldn't send report.pdf",
+          "aria": "This PC: report.pdf",
+          "pickLabel": "Select report.pdf"
+        },
+        {
+          "itemId": 1,
+          "icon": "link",
+          "kind": "Link",
+          "title": "https://instagram.com/p/C9xQ2",
+          "meta": "From Pixel 8 · 2 min",
+          "failed": false,
+          "pinned": false,
+          "actions": [
+            "copy",
+            "more"
+          ],
+          "nameInRow": false,
+          "link": {
+            "host": "instagram.com",
+            "rest": "/p/C9xQ2"
+          },
+          "aria": "Pixel 8: https://instagram.com/p/C9xQ2",
+          "pickLabel": "Select https://instagram.com/p/C9xQ2"
+        }
+      ],
+      "draft": "",
+      "filters": [
+        {
+          "filter": "all",
+          "label": "All",
+          "selected": true
+        },
+        {
+          "filter": "media",
+          "label": "Photos and videos",
+          "selected": false
+        },
+        {
+          "filter": "files",
+          "label": "Files",
+          "selected": false
+        }
+      ],
+      "devices": [
+        {
+          "id": "d1",
+          "name": "Pixel 8",
+          "presence": "here",
+          "label": "Here now"
+        },
+        {
+          "id": "d2",
+          "name": "iPhone",
+          "presence": "away",
+          "label": "Away"
+        }
+      ],
+      "composer": true,
+      "publicFix": false,
+      "searchFocused": false
+    }
+  },
+  "noPhone": {
+    "surface": "strip",
+    "view": {
+      "face": "rest",
+      "tabs": [
+        {
+          "tab": "recent",
+          "label": "Recent",
+          "count": null
+        },
+        {
+          "tab": "pinned",
+          "label": "Pinned",
+          "count": 0
+        }
+      ],
+      "tab": "recent",
+      "query": "",
+      "pairings": [],
+      "cards": [],
+      "empty": {
+        "title": "Pair a phone to start sending",
+        "sub": "Scan a code with its camera. It takes a minute.",
+        "face": "sleepy",
+        "action": "pair",
+        "actionLabel": "Add your phone"
+      },
+      "draft": "",
+      "filters": [
+        {
+          "filter": "all",
+          "label": "All",
+          "selected": true
+        },
+        {
+          "filter": "media",
+          "label": "Photos and videos",
+          "selected": false
+        },
+        {
+          "filter": "files",
+          "label": "Files",
+          "selected": false
+        }
+      ],
+      "devices": [],
+      "composer": false,
+      "publicFix": false,
+      "searchFocused": false
+    }
+  },
+  "nothing": {
+    "surface": "strip",
+    "view": {
+      "face": "rest",
+      "tabs": [
+        {
+          "tab": "recent",
+          "label": "Recent",
+          "count": null
+        },
+        {
+          "tab": "pinned",
+          "label": "Pinned",
+          "count": 0
+        }
+      ],
+      "tab": "recent",
+      "query": "",
+      "pairings": [],
+      "cards": [],
+      "empty": {
+        "title": "Nothing shared yet",
+        "sub": "Copy something on this PC, or send text from a paired phone.",
+        "face": "rest"
+      },
+      "draft": "",
+      "filters": [
+        {
+          "filter": "all",
+          "label": "All",
+          "selected": true
+        },
+        {
+          "filter": "media",
+          "label": "Photos and videos",
+          "selected": false
+        },
+        {
+          "filter": "files",
+          "label": "Files",
+          "selected": false
+        }
+      ],
+      "devices": [
+        {
+          "id": "d1",
+          "name": "Pixel 8",
+          "presence": "here",
+          "label": "Here now"
+        },
+        {
+          "id": "d2",
+          "name": "iPhone",
+          "presence": "away",
+          "label": "Away"
+        }
+      ],
+      "composer": true,
+      "publicFix": false,
+      "searchFocused": false
+    }
+  },
+  "public": {
+    "surface": "strip",
+    "view": {
+      "face": "rest",
+      "tabs": [
+        {
+          "tab": "recent",
+          "label": "Recent",
+          "count": null
+        },
+        {
+          "tab": "pinned",
+          "label": "Pinned",
+          "count": 3
+        }
+      ],
+      "tab": "recent",
+      "query": "",
+      "pairings": [],
+      "cards": [],
+      "empty": {
+        "title": "Nothing shared yet",
+        "sub": "Copy something on this PC, or send text from a paired phone.",
+        "face": "rest"
+      },
+      "draft": "",
+      "filters": [
+        {
+          "filter": "all",
+          "label": "All",
+          "selected": true
+        },
+        {
+          "filter": "media",
+          "label": "Photos and videos",
+          "selected": false
+        },
+        {
+          "filter": "files",
+          "label": "Files",
+          "selected": false
+        }
+      ],
+      "devices": [
+        {
+          "id": "d1",
+          "name": "Pixel 8",
+          "presence": "blocked",
+          "label": "Can't connect"
+        }
+      ],
+      "composer": true,
+      "publicFix": true,
+      "searchFocused": false
+    }
+  },
+  "noMatch": {
+    "surface": "strip",
+    "view": {
+      "face": "rest",
+      "tabs": [
+        {
+          "tab": "recent",
+          "label": "Recent",
+          "count": null
+        },
+        {
+          "tab": "pinned",
+          "label": "Pinned",
+          "count": 3
+        }
+      ],
+      "tab": "recent",
+      "query": "invoice march",
+      "pairings": [],
+      "cards": [],
+      "empty": {
+        "title": "Nothing matches \"invoice march\"",
+        "sub": "Try fewer words.",
+        "face": "glance",
+        "action": "clear",
+        "actionLabel": "Clear search"
+      },
+      "draft": "",
+      "filters": [
+        {
+          "filter": "all",
+          "label": "All",
+          "selected": true
+        },
+        {
+          "filter": "media",
+          "label": "Photos and videos",
+          "selected": false
+        },
+        {
+          "filter": "files",
+          "label": "Files",
+          "selected": false
+        }
+      ],
+      "devices": [
+        {
+          "id": "d1",
+          "name": "Pixel 8",
+          "presence": "here",
+          "label": "Here now"
+        },
+        {
+          "id": "d2",
+          "name": "iPhone",
+          "presence": "away",
+          "label": "Away"
+        }
+      ],
+      "composer": true,
+      "publicFix": false,
+      "searchFocused": true
+    }
+  },
+  "pairing": {
+    "surface": "strip",
+    "view": {
+      "face": "rest",
+      "tabs": [
+        {
+          "tab": "recent",
+          "label": "Recent",
+          "count": null
+        },
+        {
+          "tab": "pinned",
+          "label": "Pinned",
+          "count": 3
+        }
+      ],
+      "tab": "recent",
+      "query": "",
+      "pairings": [
+        {
+          "kind": "pair",
+          "role": "alertDialog",
+          "label": "A device wants to connect",
+          "lead": {
+            "kind": "bhai",
+            "state": "surprised"
+          },
+          "title": "Pixel 8 wants to connect",
+          "sub": "Code 4719. Check it matches the phone.",
+          "body": {
+            "kind": "code",
+            "code": "4719"
+          },
+          "errors": [],
+          "actions": [
+            {
+              "action": {
+                "kind": "deny"
+              },
+              "label": "Deny",
+              "variant": "glass",
+              "disabled": false
+            },
+            {
+              "action": {
+                "kind": "allow"
+              },
+              "label": "Allow",
+              "icon": "check",
+              "variant": "primary",
+              "disabled": false
+            }
+          ],
+          "held": false
+        }
+      ],
+      "cards": [
+        {
+          "itemId": 2,
+          "icon": "image",
+          "kind": "Photo",
+          "title": "beach.jpg",
+          "meta": "beach.jpg · 4.2 MB · iPhone",
+          "thumb": 2,
+          "failed": false,
+          "pinned": false,
+          "actions": [
+            "view",
+            "more"
+          ],
+          "fileName": "beach.jpg",
+          "nameInRow": false,
+          "aria": "iPhone: beach.jpg",
+          "pickLabel": "Select beach.jpg"
+        },
+        {
+          "itemId": 1,
+          "icon": "link",
+          "kind": "Link",
+          "title": "https://instagram.com/p/C9xQ2",
+          "meta": "From Pixel 8 · 2 min",
+          "failed": false,
+          "pinned": false,
+          "actions": [
+            "copy",
+            "more"
+          ],
+          "nameInRow": false,
+          "link": {
+            "host": "instagram.com",
+            "rest": "/p/C9xQ2"
+          },
+          "aria": "Pixel 8: https://instagram.com/p/C9xQ2",
+          "pickLabel": "Select https://instagram.com/p/C9xQ2"
+        },
+        {
+          "itemId": 1,
+          "icon": "file",
+          "kind": "File",
+          "title": "report.pdf",
+          "meta": "To Pixel 8 · 2.1 of 5.0 MB",
+          "progress": 42,
+          "failed": false,
+          "pinned": false,
+          "actions": [
+            "cancel",
+            "more"
+          ],
+          "fileName": "report.pdf",
+          "nameInRow": true,
+          "ext": "PDF",
+          "aria": "This PC: report.pdf",
+          "pickLabel": "Select report.pdf"
+        }
+      ],
+      "draft": "",
+      "filters": [
+        {
+          "filter": "all",
+          "label": "All",
+          "selected": true
+        },
+        {
+          "filter": "media",
+          "label": "Photos and videos",
+          "selected": false
+        },
+        {
+          "filter": "files",
+          "label": "Files",
+          "selected": false
+        }
+      ],
+      "devices": [
+        {
+          "id": "d1",
+          "name": "Pixel 8",
+          "presence": "here",
+          "label": "Here now"
+        },
+        {
+          "id": "d2",
+          "name": "iPhone",
+          "presence": "away",
+          "label": "Away"
+        }
+      ],
+      "composer": true,
+      "publicFix": false,
+      "searchFocused": false
+    }
+  },
+  "noBhai": {
+    "surface": "strip",
+    "view": {
+      "tabs": [
+        {
+          "tab": "recent",
+          "label": "Recent",
+          "count": null
+        },
+        {
+          "tab": "pinned",
+          "label": "Pinned",
+          "count": 3
+        }
+      ],
+      "tab": "recent",
+      "query": "",
+      "pairings": [],
+      "cards": [
+        {
+          "itemId": 2,
+          "icon": "image",
+          "kind": "Photo",
+          "title": "beach.jpg",
+          "meta": "beach.jpg · 4.2 MB · iPhone",
+          "thumb": 2,
+          "failed": false,
+          "pinned": false,
+          "actions": [
+            "view",
+            "more"
+          ],
+          "fileName": "beach.jpg",
+          "nameInRow": false,
+          "aria": "iPhone: beach.jpg",
+          "pickLabel": "Select beach.jpg"
+        },
+        {
+          "itemId": 1,
+          "icon": "link",
+          "kind": "Link",
+          "title": "https://instagram.com/p/C9xQ2",
+          "meta": "From Pixel 8 · 2 min",
+          "failed": false,
+          "pinned": false,
+          "actions": [
+            "copy",
+            "more"
+          ],
+          "nameInRow": false,
+          "link": {
+            "host": "instagram.com",
+            "rest": "/p/C9xQ2"
+          },
+          "aria": "Pixel 8: https://instagram.com/p/C9xQ2",
+          "pickLabel": "Select https://instagram.com/p/C9xQ2"
+        },
+        {
+          "itemId": 1,
+          "icon": "file",
+          "kind": "File",
+          "title": "report.pdf",
+          "meta": "To Pixel 8 · 2.1 of 5.0 MB",
+          "progress": 42,
+          "failed": false,
+          "pinned": false,
+          "actions": [
+            "cancel",
+            "more"
+          ],
+          "fileName": "report.pdf",
+          "nameInRow": true,
+          "ext": "PDF",
+          "aria": "This PC: report.pdf",
+          "pickLabel": "Select report.pdf"
+        }
+      ],
+      "draft": "",
+      "filters": [
+        {
+          "filter": "all",
+          "label": "All",
+          "selected": true
+        },
+        {
+          "filter": "media",
+          "label": "Photos and videos",
+          "selected": false
+        },
+        {
+          "filter": "files",
+          "label": "Files",
+          "selected": false
+        }
+      ],
+      "devices": [
+        {
+          "id": "d1",
+          "name": "Pixel 8",
+          "presence": "here",
+          "label": "Here now"
+        },
+        {
+          "id": "d2",
+          "name": "iPhone",
+          "presence": "away",
+          "label": "Away"
+        }
+      ],
+      "composer": true,
+      "publicFix": false,
+      "searchFocused": false
+    }
+  }
+}

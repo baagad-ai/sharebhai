@@ -1,7 +1,7 @@
 // The Island: one glass shape that grows and shrinks. State lives here (see
 // state.ts); the views are in views.tsx. Rust owns the window and tells this
 // page about the hotkey and the pointer through window.__island.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type ComponentProps } from "react";
 import { choosePick, post } from "../pc/api";
 import { useLiveState } from "../pc/useLiveState";
 import { updateSettings } from "../pc/api";
@@ -9,11 +9,18 @@ import { AddPhone, Setup } from "./Setup";
 import { preloadImages, TOUR_IMAGES } from "./preload";
 import { Tour } from "./Tour";
 import { fitsWindow, shouldRunSetup } from "./setupRules";
-import { retryItem } from "./api";
+import { retryItem, webLeave, webReady } from "./api";
+import { hostedAction, hostedLeaving, inIsland, type HostedSurface } from "./hosted";
 import { PEEK_MS, peekHeld } from "./peekText";
 import { useReaction } from "./useReaction";
 import { isPublicBlocked } from "./publicBlock";
 import { DropView, FilesProvider, PeekView, Panel, PickView, QuickLook, Rest, Strip, type History } from "./views";
+import { useAllProgress } from "./common";
+import type { Transfer } from "../shared/size";
+import type { CapsuleProps } from "./Capsule";
+import { capsuleShape } from "./capsuleView";
+import type { PairedDevice, PendingRequest } from "../pc/types";
+import type { FeedItem } from "../shared/feed";
 import {
   activeTransfers,
   detectArrival,
@@ -56,7 +63,7 @@ const SPRING =
 
 type Box = { w: number; h: number; r: number };
 
-const isFluid = (el: HTMLElement) => ["s-setup", "s-peek", "s-pick", "s-drop"].some((c) => el.classList.contains(c));
+const isFluid = (el: HTMLElement) => ["s-setup", "s-peek", "s-pick", "s-drop", "s-rest"].some((c) => el.classList.contains(c));
 
 /**
  * The morph. The shell takes a box that holds both the old and the new shape
@@ -64,7 +71,7 @@ const isFluid = (el: HTMLElement) => ["s-setup", "s-peek", "s-pick", "s-drop"].s
  * repainted per frame. The shadow is its own layer and only scales. After
  * every shape change the final box is reported to Rust for click-through.
  */
-function useMorph(mode: string) {
+function useMorph(mode: string, hosted: boolean) {
   const shell = useRef<HTMLDivElement>(null);
   const shade = useRef<HTMLDivElement>(null);
   const last = useRef<Box | null>(null);
@@ -83,8 +90,8 @@ function useMorph(mode: string) {
     const key = JSON.stringify(shape);
     if (key === posted.current) return;
     posted.current = key;
-    void post("/pc/api/island/shape", shape);
-  }, []);
+    void post(hosted ? "/pc/api/island/shape?host=web" : "/pc/api/island/shape", shape);
+  }, [hosted]);
 
   useLayoutEffect(() => {
     const el = shell.current;
@@ -106,6 +113,7 @@ function useMorph(mode: string) {
       r: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0,
     };
     sh.style.height = isFluid(el) ? `${now.h}px` : "";
+    sh.style.width = el.classList.contains("s-rest") ? `${now.w}px` : "";
     const prev = last.current;
     last.current = now;
     report();
@@ -153,6 +161,7 @@ function useMorph(mode: string) {
     const ro = new ResizeObserver(() => {
       if (el.classList.contains("morphing") || !isFluid(el)) return;
       sh.style.height = `${el.offsetHeight}px`;
+      sh.style.width = el.classList.contains("s-rest") ? `${el.offsetWidth}px` : "";
       report();
       checkOverflow(el);
     });
@@ -169,24 +178,44 @@ function useMorph(mode: string) {
   return { shell, shade, report };
 }
 
-export function Island() {
+function RestLive({ transfers, ...rest }: Omit<CapsuleProps, "moving"> & { transfers: Transfer[] }) {
+  const live = useAllProgress();
+  const moving = useMemo(() => activeTransfers(transfers, live), [transfers, live]);
+  return <Rest {...rest} moving={moving} />;
+}
+
+function PeekLive({ transfers, ...rest }: Omit<ComponentProps<typeof PeekView>, "sending"> & { transfers: Transfer[] }) {
+  const live = useAllProgress();
+  const sending = useMemo(() => activeTransfers(transfers, live).find((t) => t.state === "sending"), [transfers, live]);
+  return <PeekView {...rest} sending={sending} />;
+}
+
+const NO_TRANSFERS: Transfer[] = [];
+const NO_FEED: FeedItem[] = [];
+const NO_PENDING: PendingRequest[] = [];
+const NO_DEVICES: PairedDevice[] = [];
+const NO_BOARDS: History["boards"] = [];
+const NO_COUNTS: History["counts"] = { total: 0, unpinned: 0, pinned: 0, shelf: 0 };
+
+export function Island({ hosted = null }: { hosted?: HostedSurface | null }) {
   const { state: pc, live, progress } = useLiveState();
-  const [s, dispatch] = useReducer(reduce, initialState);
+  const [s, dispatch] = useReducer(reduce, hosted, (h) => (h ? reduce(initialState, hostedAction(h)) : initialState));
   // The file shown large, if any. The Quick look lives inside the panel so it stays inside the visible shape.
-  const [lookId, setLookId] = useState<number | null>(null);
+  const [lookId, setLookId] = useState<number | null>(hosted?.kind === "look" ? hosted.itemId : null);
   // The setup card changes size from step to step, so each step is its own shape.
   const [setupStep, setSetupStep] = useState("welcome");
   // The tour lives in the setup shape: offered once after Done, replayed from the tray.
-  const [tour, setTour] = useState<null | "offer" | "replay">(null);
+  const [tour, setTour] = useState<null | "offer" | "replay">(hosted?.kind === "tour" ? "replay" : null);
   const tourRef = useRef(tour);
   tourRef.current = tour;
-  const shapeKey = s.mode === "setup" ? `setup:${setupStep}` : s.mode;
+  const [restShape, setRestShape] = useState("");
+  const shapeKey = s.mode === "setup" ? `setup:${setupStep}` : s.mode === "rest" ? `rest:${restShape}` : s.mode;
   const kClass = s.mode === "setup" ? ` k-${setupStep}` : "";
-  const { shell, shade, report } = useMorph(shapeKey);
+  const { shell, shade, report } = useMorph(shapeKey, hosted !== null);
   const [hot, setHot] = useState<string | null>(null);
   const [dragged, setDragged] = useState<{ name: string; more: number } | null>(null);
   // "Add a phone" from the capsule, the strip or the tray: open the panel on it.
-  const [addPhone, setAddPhone] = useState(false);
+  const [addPhone, setAddPhone] = useState(hosted?.kind === "addPhone");
   const [setupDismissed, setSetupDismissed] = useState(false);
   const setupStarted = useRef(false);
   const deviceCount = pc?.devices.length ?? 0;
@@ -216,16 +245,19 @@ export function Island() {
   const modeRef = useRef(s.mode);
   modeRef.current = s.mode;
 
-  const feed = useMemo(() => pc?.feed ?? [], [pc]);
-  const pending = useMemo(() => pc?.pending ?? [], [pc]);
-  const history: History = {
-    feed,
-    boards: pc?.boards ?? [],
-    counts: pc?.historyCounts ?? { total: 0, unpinned: 0, pinned: 0, shelf: 0 },
-    rev: pc?.historyRev ?? 0,
-    retentionDays: pc?.retentionDays ?? 30,
-    retentionCount: pc?.retentionCount ?? 2000,
-  };
+  const pcFeed = pc?.feed;
+  const pcPending = pc?.pending;
+  const feed = useMemo(() => pcFeed ?? NO_FEED, [pcFeed]);
+  const pending = useMemo(() => pcPending ?? NO_PENDING, [pcPending]);
+  const boards = pc?.boards ?? NO_BOARDS;
+  const counts = pc?.historyCounts ?? NO_COUNTS;
+  const rev = pc?.historyRev ?? 0;
+  const retentionDays = pc?.retentionDays ?? 30;
+  const retentionCount = pc?.retentionCount ?? 2000;
+  const history: History = useMemo(
+    () => ({ feed, boards, counts, rev, retentionDays, retentionCount }),
+    [feed, boards, counts, rev, retentionDays, retentionCount],
+  );
 
   // A copy marked private was skipped: say so quietly for a few seconds.
   const [skipped, setSkipped] = useState(false);
@@ -240,11 +272,11 @@ export function Island() {
 
   // Arrivals: a new item from a phone, or a pairing request, peeks out.
   useEffect(() => {
-    if (!pc) return;
+    if (!pc || hosted) return;
     const r = detectArrival(seen.current, feed, pending, pc.notice);
     seen.current = r.seen;
     if (r.peek) dispatch({ t: "peek", peek: r.peek });
-  }, [pc, feed, pending]);
+  }, [pc, feed, pending, hosted]);
 
   // The tray's targets can change while it is open (a phone pairs): tell the PC where they are.
   useEffect(() => {
@@ -254,8 +286,8 @@ export function Island() {
   // Files from Explorer's Send to: the picker opens when they arrive and closes when they are sent or cancelled.
   const picking = !!pc?.pick;
   useEffect(() => {
-    dispatch({ t: picking ? "pick-open" : "pick-close" });
-  }, [picking]);
+    if (!hosted) dispatch({ t: picking ? "pick-open" : "pick-close" });
+  }, [picking, hosted]);
 
   // A pairing peek ends when its request is answered or expires.
   useEffect(() => {
@@ -318,14 +350,26 @@ export function Island() {
 
   // The first run opens the setup by itself, once per launch.
   useEffect(() => {
-    if (setupStarted.current || !shouldRunSetup(pc, setupDismissed)) return;
+    if (hosted || setupStarted.current || !shouldRunSetup(pc, setupDismissed)) return;
     setupStarted.current = true;
     dispatch({ t: "setup-open" });
-  }, [pc, setupDismissed]);
+  }, [pc, setupDismissed, hosted]);
+
+
+  const openPanel = useCallback(() => dispatch({ t: "open-panel" }), []);
+  const closePanel = useCallback(() => dispatch({ t: "escape" }), []);
 
   const openAddPhone = useCallback(() => {
     setAddPhone(true);
     dispatch({ t: "open-panel" });
+  }, []);
+
+  const applySurface = useCallback((surface: HostedSurface) => {
+    const plan = inIsland(surface);
+    setLookId(plan.lookId);
+    setAddPhone(plan.addPhone);
+    setTour(plan.tour);
+    dispatch(plan.action);
   }, []);
 
   const onEnter = useCallback(() => {
@@ -359,6 +403,8 @@ export function Island() {
   useEffect(() => {
     const api = {
       toggle: () => dispatch({ t: "toggle" }),
+      open: applySurface,
+      back: (to: "strip" | "rest") => dispatch(to === "strip" ? { t: "hover-open" } : { t: "escape" }),
       addPhone: openAddPhone,
       tour: replayTour,
       enter: onEnter,
@@ -376,7 +422,7 @@ export function Island() {
       },
     };
     (window as unknown as { __island: typeof api }).__island = api;
-  }, [onEnter, onLeave, openAddPhone, replayTour]);
+  }, [onEnter, onLeave, openAddPhone, replayTour, applySurface]);
 
   useEffect(
     () => () => {
@@ -386,21 +432,22 @@ export function Island() {
     [],
   );
 
-  const moving = useMemo(() => activeTransfers(pc?.transfers ?? [], progress), [pc, progress]);
+  const transfers = pc?.transfers ?? NO_TRANSFERS;
+  const look = useCallback(
+    (id: number) => {
+      setLookId(id);
+      dispatch({ t: "open-panel" });
+    },
+    [],
+  );
+  const devices = pc?.devices ?? NO_DEVICES;
+  const clips = pc?.clips;
+  const receiveDir = pc?.receiveDir;
+  const showBhai = pc?.showBhai;
+  const bhaiEnergy = pc?.bhaiEnergy;
   const files = useMemo(
-    () => ({
-      progress,
-      devices: pc?.devices ?? [],
-      clips: pc?.clips,
-      receiveDir: pc?.receiveDir,
-      showBhai: pc?.showBhai,
-      energy: pc?.bhaiEnergy,
-      look: (id: number) => {
-        setLookId(id);
-        dispatch({ t: "open-panel" });
-      },
-    }),
-    [progress, pc],
+    () => ({ progress, devices, clips, receiveDir, showBhai, energy: bhaiEnergy, look }),
+    [progress, devices, clips, receiveDir, showBhai, bhaiEnergy, look],
   );
   // Leaving the panel closes the Quick look.
   useEffect(() => {
@@ -411,8 +458,21 @@ export function Island() {
   }, [s.mode]);
   const lookItem = lookId === null ? undefined : feed.find((i) => i.id === lookId && i.file);
 
+  useEffect(() => {
+    if (hostedLeaving(hosted, s.mode)) void webLeave(s.mode as "strip" | "rest");
+  }, [hosted, s.mode]);
+
+  const readySent = useRef(false);
+  useEffect(() => {
+    if (!hosted || !pc || readySent.current) return;
+    readySent.current = true;
+    requestAnimationFrame(() => requestAnimationFrame(() => void webReady()));
+  }, [hosted, pc]);
+
   const peekItem =
     s.peek?.kind === "item" ? feed.find((i) => i.id === (s.peek as { itemId: number }).itemId) : undefined;
+
+  if (hostedLeaving(hosted, s.mode)) return null;
 
   return (
     <FilesProvider value={files}>
@@ -427,19 +487,15 @@ export function Island() {
         aria-label="sharebhai"
       >
         <div className="in" data-stage key={s.mode}>
-          {s.mode === "rest" && <Rest
+          {s.mode === "rest" && <RestLive
               feed={feed}
-              devices={pc?.devices ?? []}
+              devices={devices}
               live={live}
               loaded={!!pc}
               notice={skipped ? "Skipped a private copy" : undefined}
-              moving={moving}
-              onAddPhone={openAddPhone}
+              transfers={transfers}
               showBhai={pc?.showBhai}
               energy={pc?.bhaiEnergy}
-              rotating={pc?.rotatingLine}
-              todayCount={pc?.todayCount}
-              lastTipAt={pc?.lastTipAt}
               lastWinkAt={pc?.lastWinkAt}
               sharingOn={pc ? pc.lanEnabled && pc.lan.open : true}
               publicBlocked={isPublicBlocked(pc)}
@@ -447,23 +503,23 @@ export function Island() {
               pending={pending}
               reaction={reaction}
               onRetry={retryItem}
-              onTip={(at) => void updateSettings({ lastTipAt: at })}
+              onView={(v) => setRestShape(capsuleShape(v))}
             />}
           {s.mode === "peek" && (
-            <PeekView
+            <PeekLive
               peek={s.peek}
               item={peekItem}
               request={pending.find((p) => s.peek?.kind === "pair" && p.id === s.peek.requestId)}
               toClipboard={pc?.phoneClipboardToPc ?? false}
               receiveDir={pc?.receiveDir}
-              sending={moving.find((t) => t.state === "sending")}
+              transfers={transfers}
               showBhai={pc?.showBhai}
               energy={pc?.bhaiEnergy}
               onHold={onPeekHold}
             />
           )}
           {s.mode === "drop" && (
-            <DropView devices={pc?.devices ?? []} hot={hot} files={dragged} showBhai={pc?.showBhai} energy={pc?.bhaiEnergy} />
+            <DropView devices={devices} hot={hot} files={dragged} showBhai={pc?.showBhai} energy={pc?.bhaiEnergy} />
           )}
           {s.mode === "pick" && pc?.pick && (
             <PickView
@@ -482,9 +538,9 @@ export function Island() {
           {s.mode === "strip" && (
             <Strip
               history={history}
-              devices={pc?.devices ?? []}
+              devices={devices}
               pending={pending}
-              onOpenPanel={() => dispatch({ t: "open-panel" })}
+              onOpenPanel={openPanel}
               onAddPhone={openAddPhone}
               publicBlocked={isPublicBlocked(pc)}
             />
@@ -493,9 +549,9 @@ export function Island() {
             <Panel
               pc={pc ?? undefined}
               history={history}
-              devices={pc?.devices ?? []}
+              devices={devices}
               pending={pending}
-              onClose={() => dispatch({ t: "escape" })}
+              onClose={closePanel}
               startAtAddPhone={addPhone}
               addPhoneView={pc ? <AddPhone pc={pc} onDone={() => setAddPhone(false)} /> : undefined}
             />

@@ -114,6 +114,11 @@ export function connectedName(
 
 export const stepLabel = (n: number, total: number) => `Step ${n} of ${total}`;
 
+export function firewallDelay(unchanged: number): number {
+  if (unchanged < 5) return 1500;
+  return unchanged < 11 ? 5000 : 15000;
+}
+
 export const qrExpired = (expiresAt: number, now: number) => expiresAt > 0 && now >= expiresAt;
 
 /** The address shown under the QR: no scheme, no trailing slash. */

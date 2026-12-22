@@ -9,16 +9,13 @@ import {
   type BhaiState,
 } from "../ui/bhai";
 import type { IconName } from "../ui/Icon/Icon";
-import { linkParts, isLink, ago } from "./state";
-import type { Line } from "./rotatingLine";
+import { linkParts, isLink } from "./state";
 import { PUBLIC_CAPSULE } from "./publicBlock";
 
-export const NO_ITEMS = "Nothing shared yet";
-export const NO_PHONE = "No phone yet";
 export const CONNECTING = "Connecting";
 export const RECONNECTING = "Reconnecting";
 
-export type Right = "pct" | "none" | "retry" | "add" | "fix";
+export type Right = "pct" | "none" | "retry" | "fix";
 export type Tone = "normal" | "dim" | "bad" | "warn";
 export type Lead = { kind: "bhai"; state: BhaiState } | { kind: "icon"; name: IconName };
 
@@ -29,10 +26,18 @@ export interface CapsuleView {
   tone: Tone;
   right: Right;
   pct?: number;
-  rotates: boolean;
+  phones: number;
   transfer: boolean;
   error: boolean;
 }
+
+export interface Glance {
+  text: string;
+  em?: string;
+}
+
+export const capsuleShape = (v: CapsuleView): string =>
+  `${Math.min(v.phones, 2)}:${v.text === "" ? "bare" : "text"}:${v.right}`;
 
 export interface Reaction {
   state: "happy" | "wink";
@@ -57,11 +62,9 @@ export interface CapsuleInput {
   pendingNames: string[];
   failed: Failed | null;
   reaction: Reaction | null;
-  glance: Line | null;
+  glance: Glance | null;
   notice?: string;
-  line: Line | null;
   last: FeedItem | null;
-  now: number;
   publicBlocked: boolean;
 }
 
@@ -89,12 +92,6 @@ export function itemContent(item: FeedItem): string {
   return `${host}${rest}`;
 }
 
-function plainTitle(item: FeedItem | null): { text: string; em?: string } {
-  if (!item) return { text: NO_ITEMS };
-  const who = item.fromDevice ?? (item.direction === "pc->phone" ? "This PC" : undefined);
-  return { text: itemContent(item), em: who ? `· ${who}` : undefined };
-}
-
 export function capsuleView(i: CapsuleInput): CapsuleView {
   const phoneConnected = i.devices.some((d) => d.connected);
   const moving = i.live ? i.moving : [];
@@ -120,7 +117,7 @@ export function capsuleView(i: CapsuleInput): CapsuleView {
     text,
     tone,
     right,
-    rotates: false,
+    phones: 0,
     transfer: false,
     error: false,
     ...extra,
@@ -151,31 +148,10 @@ export function capsuleView(i: CapsuleInput): CapsuleView {
   if (i.publicBlocked) return base("worried", PUBLIC_CAPSULE, "warn", "fix");
   if (i.glance) return base(state, i.glance.text, "normal", "none", { em: i.glance.em });
   if (i.notice) return base(state === "sleepy" ? "sleepy" : "rest", i.notice, "dim", "none");
-  if (i.devices.length === 0) return base("sleepy", NO_PHONE, "dim", "add");
-
   const blinking = i.blink && state === "rest";
-  const lead = here(blinking ? "blink" : state);
-
-  if (!i.showBhai) {
-    const t = plainTitle(i.last);
-    return { lead, text: t.text, em: t.em, tone: "normal", right: "none", rotates: false, transfer: false, error: false };
-  }
-  const line = i.line ?? lastFallback(i);
-  return {
-    lead,
-    text: line.text,
-    em: line.em,
-    tone: i.line ? "normal" : i.last ? "normal" : "dim",
-    right: "none",
-    rotates: !!i.line,
-    transfer: false,
-    error: false,
-  };
-}
-
-function lastFallback(i: CapsuleInput): { text: string; em?: string } {
-  if (!i.last) return { text: NO_ITEMS };
-  return { text: itemLabel(i.last), em: `· ${ago(i.last.createdAt, i.now)}` };
+  return base(blinking ? "blink" : state, "", "normal", "none", {
+    phones: i.devices.filter((d) => d.connected).length,
+  });
 }
 
 export function sendReaction(outcome: SendOutcome, seenId: number): Reaction | null {

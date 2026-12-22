@@ -26,7 +26,7 @@ export function pairReducer(state: PairState, action: PairAction): PairState {
     case "waiting":
       return { phase: "waiting", code: action.code };
     case "connecting":
-      return { phase: "connecting" };
+      return state.phase === "reconnecting" ? state : { phase: "connecting" };
     case "ready":
       return { phase: "connected", name: action.name };
     case "renamed":
@@ -37,6 +37,12 @@ export function pairReducer(state: PairState, action: PairAction): PairState {
         ? { phase: "reconnecting" }
         : state;
   }
+}
+
+const POLL_STEPS_MS = [1000, 1500, 2000, 4000];
+
+export function pollDelay(attempt: number): number {
+  return POLL_STEPS_MS[Math.min(attempt, POLL_STEPS_MS.length - 1)];
 }
 
 export function statusLabel(state: PairState): string {

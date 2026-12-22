@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from "react";
+import { ProgressStore, type ProgressSource } from "../pc/progressStore";
 import { mergeFeed, type FeedItem } from "../shared/feed";
 import { claimHandoff, handoffFromHash } from "./secureApi";
-import { deviceNameFromAgent, initialPairState, pairReducer, realModel, type ModelSource, type PairState } from "./pairing";
+import { deviceNameFromAgent, initialPairState, pairReducer, pollDelay, realModel, type ModelSource, type PairState } from "./pairing";
 import type { Transfer } from "../shared/size";
 import { clipReports, type ClipReport } from "./clips";
 import { secureDoneFlag } from "./secureDoneFlag";
@@ -23,8 +24,7 @@ type ServerMessage =
 export interface Session {
   state: PairState;
   items: FeedItem[];
-  /** Live progress by history id, pushed by the PC. */
-  transfers: Record<number, Transfer>;
+  progress: ProgressSource;
   uploads: Upload[];
   /** Send files to the PC, one after another. */
   sendFiles: (files: File[]) => void;
@@ -51,7 +51,7 @@ export function useSession(): Session {
   const [problem, setProblem] = useState("");
   const [secureAsk, setSecureAsk] = useState(0);
   const socketRef = useRef<WebSocket | null>(null);
-  const [transfers, setTransfers] = useState<Record<number, Transfer>>({});
+  const [progress] = useState(() => new ProgressStore());
   const maxBytes = useRef(0);
   const [store] = useState(
     () =>
@@ -102,7 +102,7 @@ export function useSession(): Session {
           setItems((prev) => mergeFeed(prev, [m.item]));
           report(ws, clipReports([m.item], "synced"));
         } else if (m.type === "progress") {
-          setTransfers((prev) => ({ ...prev, [m.transfer.id]: m.transfer }));
+          progress.set(m.transfer);
         } else if (m.type === "secure") {
           setSecureAsk((n) => n + 1);
         } else if (m.type === "error") {
@@ -127,8 +127,13 @@ export function useSession(): Session {
 
     async function poll(id: string, code: string) {
       dispatch({ type: "waiting", code });
+      let attempt = 0;
       while (alive) {
-        await new Promise((r) => setTimeout(r, 1000));
+        if (document.visibilityState === "hidden") {
+          await new Promise<void>((r) => document.addEventListener("visibilitychange", () => r(), { once: true }));
+          attempt = 0;
+        }
+        await new Promise((r) => setTimeout(r, pollDelay(attempt++)));
         if (!alive) return;
         let r: Response;
         try {
@@ -212,7 +217,7 @@ export function useSession(): Session {
       socketRef.current = null;
       ws?.close();
     };
-  }, []);
+  }, [progress]);
 
   const send = useCallback((text: string): boolean => {
     const ws = socketRef.current;
@@ -258,7 +263,7 @@ export function useSession(): Session {
     if (ws) report(ws, clipReports([item], "copied"));
   }, []);
 
-  return { state, items, transfers, uploads, sendFiles, cancelUpload, resendUpload, removeUpload, clearUploads, download, problem, send, reportCopied, secureAsk };
+  return { state, items, progress, uploads, sendFiles, cancelUpload, resendUpload, removeUpload, clearUploads, download, problem, send, reportCopied, secureAsk };
 }
 
 function report(ws: WebSocket, reports: ClipReport[]) {

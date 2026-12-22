@@ -1,0 +1,356 @@
+{
+  "cases": [
+    {
+      "name": "text offers Copy and More",
+      "fn": "cardActionsFor",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "hello",
+          "createdAt": 1
+        },
+        {}
+      ],
+      "expected": [
+        "copy",
+        "more"
+      ]
+    },
+    {
+      "name": "a shelf file offers Send to and Remove",
+      "fn": "cardActionsFor",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "a.pdf",
+          "createdAt": 1,
+          "file": {
+            "name": "a.pdf",
+            "size": 10,
+            "mime": "application/pdf",
+            "state": "shelf",
+            "thumb": false
+          }
+        },
+        {}
+      ],
+      "expected": [
+        "send-to",
+        "remove"
+      ]
+    },
+    {
+      "name": "a finished file offers View and More",
+      "fn": "cardActionsFor",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "a.pdf",
+          "createdAt": 1,
+          "file": {
+            "name": "a.pdf",
+            "size": 10,
+            "mime": "application/pdf",
+            "state": "done",
+            "thumb": false
+          }
+        },
+        {}
+      ],
+      "expected": [
+        "view",
+        "more"
+      ]
+    },
+    {
+      "name": "a live receive offers Cancel",
+      "fn": "cardActionsFor",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "a.pdf",
+          "createdAt": 1,
+          "file": {
+            "name": "a.pdf",
+            "size": 10,
+            "mime": "application/pdf",
+            "state": "done",
+            "thumb": false
+          }
+        },
+        {
+          "2": {
+            "id": 2,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "a.pdf",
+            "size": 10,
+            "done": 3,
+            "state": "receiving"
+          }
+        }
+      ],
+      "expected": [
+        "cancel",
+        "more"
+      ]
+    },
+    {
+      "name": "a sending item offers Cancel",
+      "fn": "cardActionsFor",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "a.pdf",
+          "createdAt": 1,
+          "file": {
+            "name": "a.pdf",
+            "size": 10,
+            "mime": "application/pdf",
+            "state": "sending",
+            "thumb": false
+          }
+        },
+        {}
+      ],
+      "expected": [
+        "cancel",
+        "more"
+      ]
+    },
+    {
+      "name": "an offered file offers only More",
+      "fn": "cardActionsFor",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "a.pdf",
+          "createdAt": 1,
+          "file": {
+            "name": "a.pdf",
+            "size": 10,
+            "mime": "application/pdf",
+            "state": "offered",
+            "thumb": false
+          }
+        },
+        {}
+      ],
+      "expected": [
+        "more"
+      ]
+    },
+    {
+      "name": "a failed send offers Retry",
+      "fn": "cardActionsFor",
+      "args": [
+        {
+          "id": 2,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "a.pdf",
+          "createdAt": 1,
+          "file": {
+            "name": "a.pdf",
+            "size": 10,
+            "mime": "application/pdf",
+            "state": "failed",
+            "thumb": false
+          }
+        },
+        {}
+      ],
+      "expected": [
+        "retry",
+        "more"
+      ]
+    },
+    {
+      "name": "a live failure of a send offers Retry",
+      "fn": "cardActionsFor",
+      "args": [
+        {
+          "id": 2,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "a.pdf",
+          "createdAt": 1,
+          "file": {
+            "name": "a.pdf",
+            "size": 10,
+            "mime": "application/pdf",
+            "state": "done",
+            "thumb": false
+          }
+        },
+        {
+          "2": {
+            "id": 2,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "a.pdf",
+            "size": 10,
+            "done": 3,
+            "state": "failed"
+          }
+        }
+      ],
+      "expected": [
+        "retry",
+        "more"
+      ]
+    },
+    {
+      "name": "a failed receive never offers Retry",
+      "fn": "cardActionsFor",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "a.pdf",
+          "createdAt": 1,
+          "file": {
+            "name": "a.pdf",
+            "size": 10,
+            "mime": "application/pdf",
+            "state": "failed",
+            "thumb": false
+          }
+        },
+        {}
+      ],
+      "expected": [
+        "more"
+      ]
+    },
+    {
+      "name": "a live failure of a receive never offers Retry",
+      "fn": "cardActionsFor",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "a.pdf",
+          "createdAt": 1,
+          "file": {
+            "name": "a.pdf",
+            "size": 10,
+            "mime": "application/pdf",
+            "state": "done",
+            "thumb": false
+          }
+        },
+        {
+          "2": {
+            "id": 2,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "a.pdf",
+            "size": 10,
+            "done": 3,
+            "state": "failed"
+          }
+        }
+      ],
+      "expected": [
+        "more"
+      ]
+    },
+    {
+      "name": "idle says nothing",
+      "fn": "copyStatus",
+      "args": [
+        "idle"
+      ],
+      "expected": ""
+    },
+    {
+      "name": "ok says nothing",
+      "fn": "copyStatus",
+      "args": [
+        "ok"
+      ],
+      "expected": ""
+    },
+    {
+      "name": "a failed copy says how to copy by hand",
+      "fn": "copyStatus",
+      "args": [
+        "fail"
+      ],
+      "expected": "Could not copy. Select the text and press Ctrl+C."
+    },
+    {
+      "name": "names the file and says files stay",
+      "fn": "deleteCopy",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1,
+          "file": {
+            "name": "beach.jpg",
+            "size": 10,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": {
+        "question": "Delete beach.jpg?",
+        "detail": "Removes it from history only. Files stay where they are on this PC.",
+        "safeLabel": "Keep it",
+        "riskyLabel": "Yes, delete"
+      }
+    },
+    {
+      "name": "does not claim a file for text",
+      "fn": "deleteCopy",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "hello",
+          "createdAt": 1
+        }
+      ],
+      "expected": {
+        "question": "Delete this item?",
+        "detail": "Removes it from history.",
+        "safeLabel": "Keep it",
+        "riskyLabel": "Yes, delete"
+      }
+    },
+    {
+      "name": "counts the items",
+      "fn": "bulkDeleteCopy",
+      "args": [
+        3
+      ],
+      "expected": {
+        "question": "Delete 3 items from history?",
+        "detail": "Files stay on this PC.",
+        "safeLabel": "Keep",
+        "riskyLabel": "Yes, delete 3"
+      }
+    }
+  ]
+}

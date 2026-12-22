@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 use std::net::Ipv4Addr;
 use std::path::PathBuf;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -18,7 +18,10 @@ use tokio::sync::{broadcast, watch};
 
 use crate::store::{Counts, Query, SavedDevice, Store, clean_board};
 
+pub mod facts;
 mod send;
+#[cfg(test)]
+pub(crate) mod snapshot_oracle;
 mod transfer;
 use crate::tls::Tls;
 pub use send::{SendOutcome, notice_text};
@@ -113,24 +116,30 @@ pub enum Direction {
     PcToPhone,
 }
 
+#[derive(Debug, serde::Serialize)]
+pub struct ItemsPage {
+    pub items: Vec<Item>,
+    pub next: Option<u64>,
+}
+
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Item {
-    pub id: u64,
-    pub direction: Direction,
-    pub kind: &'static str,
-    pub text: String,
-    pub created_at: u64,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub from_device: Option<String>,
-    pub pinned: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub board: Option<String>,
+    pub created_at: u64,
     /// For a file: the paired device it came from or is for.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub device_id: Option<String>,
+    pub direction: Direction,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub file: Option<FileInfo>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from_device: Option<String>,
+    pub id: u64,
+    pub kind: &'static str,
+    pub pinned: bool,
+    pub text: String,
 }
 
 /// What the page may know about a saved file. The path on disk is never sent.
@@ -149,9 +158,9 @@ pub const MAX_CLIP_STATES: usize = 50;
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FileInfo {
+    pub mime: String,
     pub name: String,
     pub size: u64,
-    pub mime: String,
     /// receiving, sending, offered or done.
     pub state: String,
     pub thumb: bool,
@@ -261,10 +270,10 @@ pub struct Device {
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PendingView {
-    pub id: String,
-    pub device_name: String,
     pub code: String,
     pub created_at: u64,
+    pub device_name: String,
+    pub id: String,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -341,7 +350,7 @@ pub enum Event {
     /// Something the PC page shows has changed; send a fresh snapshot.
     Changed,
     /// A feed item to push to every phone.
-    Item(Item),
+    Item(Arc<Item>),
     /// A device was revoked; its socket must close.
     Revoked(String),
     /// A device's name changed: its id and the new name.
@@ -433,11 +442,17 @@ struct Inner {
 }
 
 #[derive(Clone)]
-pub struct LanConn(watch::Receiver<u64>);
+pub struct LanConn {
+    stop: watch::Receiver<u64>,
+    shut: bool,
+}
 
 impl LanConn {
     pub async fn closed(&mut self) {
-        let _ = self.0.changed().await;
+        if self.shut {
+            return;
+        }
+        let _ = self.stop.changed().await;
     }
 }
 
@@ -456,15 +471,21 @@ pub struct Core {
     /// Where thumbnails are cached.
     data_dir: PathBuf,
     transfers: Mutex<HashMap<u64, Active>>,
+    thumb_gate: Mutex<()>,
     tickets: Mutex<HashMap<String, Ticket>>,
     /// Paired devices with an open socket, and how many sockets each has.
     connected: Mutex<HashMap<String, usize>>,
     /// Where the Island window says its visible shape is (for click-through).
     island: Mutex<crate::island::Shape>,
+    island_watcher: Mutex<Option<std::thread::Thread>>,
+    web_shape: Mutex<crate::island::Shape>,
+    web_watcher: Mutex<Option<std::thread::Thread>>,
+    web_sink: Mutex<Option<crate::island::web::WebSink>>,
     /// Files chosen in Explorer's Send to, waiting for a target.
     pick: Mutex<send::Pick>,
     lan_tasks: Mutex<Vec<tokio::task::AbortHandle>>,
     lan_stop: watch::Sender<u64>,
+    lan_listening: AtomicBool,
     lan_gate: tokio::sync::Mutex<()>,
 }
 
@@ -562,12 +583,18 @@ impl Core {
             store_error: None,
             data_dir: std::env::temp_dir().join("sharebhai-data"),
             transfers: Mutex::new(HashMap::new()),
+            thumb_gate: Mutex::new(()),
             tickets: Mutex::new(HashMap::new()),
             connected: Mutex::new(HashMap::new()),
             island: Mutex::new(crate::island::Shape::default()),
+            island_watcher: Mutex::new(None),
+            web_shape: Mutex::new(crate::island::Shape::default()),
+            web_watcher: Mutex::new(None),
+            web_sink: Mutex::new(None),
             pick: Mutex::new(send::Pick::default()),
             lan_tasks: Mutex::new(Vec::new()),
             lan_stop: watch::channel(0).0,
+            lan_listening: AtomicBool::new(false),
             lan_gate: tokio::sync::Mutex::new(()),
         }
     }
@@ -767,11 +794,18 @@ impl Core {
         &self.lan_gate
     }
 
+    pub fn lan_listening(&self) {
+        self.lan_listening.store(true, Ordering::SeqCst);
+    }
+
     pub fn lan_conn(&self) -> LanConn {
-        LanConn(self.lan_stop.subscribe())
+        let stop = self.lan_stop.subscribe();
+        let shut = !self.lan_listening.load(Ordering::SeqCst);
+        LanConn { stop, shut }
     }
 
     pub fn close_lan(&self, error: Option<String>) {
+        self.lan_listening.store(false, Ordering::SeqCst);
         for t in self
             .lan_tasks
             .lock()
@@ -914,12 +948,13 @@ impl Core {
             }
             g.last_origin.insert(device_id.to_string(), origin.clone()) != Some(origin.clone())
         };
+        if !changed {
+            return;
+        }
         if let Err(e) = self.store.set_device_origin(device_id, &origin, now_ms()) {
             tracing::warn!("could not save where a device connected from: {e}");
         }
-        if changed {
-            self.emit(Event::Changed);
-        }
+        self.emit(Event::Changed);
     }
 
     /// After a new CA, no device trusts us yet.
@@ -1244,10 +1279,9 @@ impl Core {
 
     /// What one phone may see: text for everyone, files only if they are its own.
     pub fn history_for(&self, device_id: &str) -> Vec<Item> {
-        self.history()
-            .into_iter()
-            .filter(|i| i.file.is_none() || i.device_id.as_deref() == Some(device_id))
-            .collect()
+        self.store
+            .window_for(MAX_FEED, device_id)
+            .unwrap_or_default()
     }
 
     /// Text from a phone. Returns the item and whether the caller should also
@@ -1260,7 +1294,7 @@ impl Core {
             g.settings.phone_clipboard_to_pc && self.cfg.clipboard
         };
         let item = self.push_item(Direction::PhoneToPc, text, Some(device.name.clone()))?;
-        self.emit(Event::Item(item.clone()));
+        self.emit(Event::Item(Arc::new(item.clone())));
         self.emit(Event::Changed);
         Ok((item, to_clip))
     }
@@ -1271,7 +1305,7 @@ impl Core {
         self.lock().last_pushed = Some((text.clone(), now_ms()));
         let item = self.push_item(Direction::PcToPhone, text, None)?;
         self.track_clip(item.id);
-        self.emit(Event::Item(item.clone()));
+        self.emit(Event::Item(Arc::new(item.clone())));
         self.emit(Event::Changed);
         Ok(item)
     }
@@ -1338,9 +1372,15 @@ impl Core {
         }
         let item = self.push_item(Direction::PcToPhone, text, None).ok()?;
         self.track_clip(item.id);
-        self.emit(Event::Item(item.clone()));
+        self.emit(Event::Item(Arc::new(item.clone())));
         self.emit(Event::Changed);
         Some(item)
+    }
+
+    /// The island wrote this text to the PC clipboard itself: the watcher must
+    /// not push it to the phones as a new PC copy.
+    pub fn mark_clipboard_write(&self, text: &str) {
+        self.lock().last_phone_text = Some((text.to_string(), now_ms()));
     }
 
     /// A PC copy that is marked private was neither stored nor sent. The page
@@ -1372,6 +1412,22 @@ impl Core {
 
     pub fn search_items(&self, q: &Query) -> Result<Vec<Item>, CoreError> {
         Self::storage(self.store.search(q))
+    }
+
+    pub fn items_page(&self, q: &Query) -> Result<ItemsPage, CoreError> {
+        let limit = q.limit.clamp(1, 200);
+        let items = self.search_items(&Query {
+            q: q.q.clone(),
+            board: q.board.clone(),
+            pinned_only: q.pinned_only,
+            before: q.before,
+            limit,
+            filter: q.filter.clone(),
+        })?;
+        let next = (items.len() == limit)
+            .then(|| items.last().map(|i| i.id))
+            .flatten();
+        Ok(ItemsPage { items, next })
     }
 
     fn check_ids(ids: &[u64]) -> Result<(), CoreError> {
@@ -1517,40 +1573,40 @@ impl Core {
             }
             g.settings
         };
-        let save = |k: &str, v: String| {
-            if let Err(e) = self.store.set_setting(k, &v) {
-                tracing::warn!("could not save a setting: {e}");
-            }
-        };
-        save("pc_clipboard_push", (s.pc_clipboard_push as u8).to_string());
-        save(
-            "phone_clipboard_to_pc",
-            (s.phone_clipboard_to_pc as u8).to_string(),
-        );
-        save("retention_days", s.retention_days.to_string());
-        save("retention_count", s.retention_count.to_string());
-        save("max_file_bytes", s.max_file_bytes.to_string());
-        save("explorer_menu", (s.explorer_menu as u8).to_string());
-        save(
-            "start_with_windows",
-            (s.start_with_windows as u8).to_string(),
-        );
-        save("setup_done", (s.setup_done as u8).to_string());
-        save("lan_enabled", (s.lan_enabled as u8).to_string());
-        save("show_bhai", (s.show_bhai as u8).to_string());
-        save("bhai_energy", s.bhai_energy.as_str().to_string());
-        save(
-            "rotating_last_item",
-            (s.rotating_line.last_item as u8).to_string(),
-        );
-        save(
-            "rotating_phones_here",
-            (s.rotating_line.phones_here as u8).to_string(),
-        );
-        save("rotating_tips", (s.rotating_line.tips as u8).to_string());
-        save("rotating_today", (s.rotating_line.today as u8).to_string());
-        save("last_wink_at", s.last_wink_at.to_string());
-        save("last_tip_at", s.last_tip_at.to_string());
+        let rows = [
+            ("pc_clipboard_push", (s.pc_clipboard_push as u8).to_string()),
+            (
+                "phone_clipboard_to_pc",
+                (s.phone_clipboard_to_pc as u8).to_string(),
+            ),
+            ("retention_days", s.retention_days.to_string()),
+            ("retention_count", s.retention_count.to_string()),
+            ("max_file_bytes", s.max_file_bytes.to_string()),
+            ("explorer_menu", (s.explorer_menu as u8).to_string()),
+            (
+                "start_with_windows",
+                (s.start_with_windows as u8).to_string(),
+            ),
+            ("setup_done", (s.setup_done as u8).to_string()),
+            ("lan_enabled", (s.lan_enabled as u8).to_string()),
+            ("show_bhai", (s.show_bhai as u8).to_string()),
+            ("bhai_energy", s.bhai_energy.as_str().to_string()),
+            (
+                "rotating_last_item",
+                (s.rotating_line.last_item as u8).to_string(),
+            ),
+            (
+                "rotating_phones_here",
+                (s.rotating_line.phones_here as u8).to_string(),
+            ),
+            ("rotating_tips", (s.rotating_line.tips as u8).to_string()),
+            ("rotating_today", (s.rotating_line.today as u8).to_string()),
+            ("last_wink_at", s.last_wink_at.to_string()),
+            ("last_tip_at", s.last_tip_at.to_string()),
+        ];
+        if let Err(e) = self.store.set_settings(&rows) {
+            tracing::warn!("could not save a setting: {e}");
+        }
         if u.retention_days.is_some() || u.retention_count.is_some() {
             self.prune();
         }
@@ -1604,7 +1660,28 @@ impl Core {
     }
 
     pub fn set_island_shape(&self, shape: crate::island::Shape) {
-        *self.island.lock().unwrap_or_else(|e| e.into_inner()) = shape;
+        let changed = {
+            let mut cur = self.island.lock().unwrap_or_else(|e| e.into_inner());
+            let changed = *cur != shape;
+            *cur = shape;
+            changed
+        };
+        if changed
+            && let Some(t) = self
+                .island_watcher
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .as_ref()
+        {
+            t.unpark();
+        }
+    }
+
+    pub fn watch_island_shape(&self, thread: std::thread::Thread) {
+        *self
+            .island_watcher
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) = Some(thread);
     }
 
     pub fn island_shape(&self) -> crate::island::Shape {
@@ -1612,6 +1689,50 @@ impl Core {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .clone()
+    }
+
+    pub fn set_web_shape(&self, shape: crate::island::Shape) {
+        let changed = {
+            let mut cur = self.web_shape.lock().unwrap_or_else(|e| e.into_inner());
+            let changed = *cur != shape;
+            *cur = shape;
+            changed
+        };
+        if changed
+            && let Some(t) = self
+                .web_watcher
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .as_ref()
+        {
+            t.unpark();
+        }
+    }
+
+    pub fn watch_web_shape(&self, thread: std::thread::Thread) {
+        *self.web_watcher.lock().unwrap_or_else(|e| e.into_inner()) = Some(thread);
+    }
+
+    pub fn web_shape(&self) -> crate::island::Shape {
+        self.web_shape
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
+    }
+
+    pub fn set_web_sink(&self, sink: crate::island::web::WebSink) {
+        *self.web_sink.lock().unwrap_or_else(|e| e.into_inner()) = Some(sink);
+    }
+
+    pub fn web_event(&self, event: crate::island::web::WebEvent) {
+        if let Some(sink) = self
+            .web_sink
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .as_ref()
+        {
+            sink(event);
+        }
     }
 
     pub fn pair_url(&self) -> String {
@@ -1646,135 +1767,6 @@ impl Core {
             w.push("No local network address was found. The phone address will not work until this PC is on Wi-Fi or Ethernet.".to_string());
         }
         w
-    }
-
-    pub fn snapshot(&self) -> serde_json::Value {
-        let now = now_ms();
-        let (
-            pending,
-            devices,
-            settings,
-            expires,
-            rev,
-            private_skip,
-            notice,
-            lan,
-            (public_now, public_blocked),
-            clips,
-            setting_errors,
-            send_result,
-        ) = {
-            let g = self.lock();
-            let mut pending: Vec<PendingView> = g
-                .requests
-                .iter()
-                .filter(|(_, r)| {
-                    r.state == ReqState::Pending && now < r.created_at + REQUEST_TTL_MS
-                })
-                .map(|(id, r)| PendingView {
-                    id: id.clone(),
-                    device_name: r.device_name.clone(),
-                    code: r.code.clone(),
-                    created_at: r.created_at,
-                })
-                .collect();
-            pending.sort_by_key(|p| p.created_at);
-            let mut devices: Vec<serde_json::Value> = {
-                let mut v: Vec<&Device> = g.sessions.values().collect();
-                v.sort_by_key(|d| d.connected_at);
-                v.iter()
-                    .map(|d| {
-                        let secure = g
-                            .last_origin
-                            .get(&d.id)
-                            .is_some_and(|o| o.starts_with("https://"));
-                        serde_json::json!({
-                            "id": d.id, "name": d.name,
-                            "connectedAt": d.connected_at, "secure": secure,
-                            "nameAuto": d.name_auto,
-                            "connected": self.is_connected(&d.id),
-                        })
-                    })
-                    .collect()
-            };
-            devices.sort_by_key(|d| {
-                (
-                    d["connectedAt"].as_u64(),
-                    d["name"].as_str().map(str::to_string),
-                )
-            });
-            (
-                pending,
-                devices,
-                g.settings,
-                g.pairing.expires_at,
-                g.rev,
-                g.private_skip_at,
-                g.notice.clone(),
-                g.lan.clone(),
-                (g.public_now, g.public_blocked),
-                serde_json::json!(g.clips),
-                g.setting_errors
-                    .iter()
-                    .map(|(k, v)| (k.json_key().to_string(), serde_json::json!(v)))
-                    .collect::<serde_json::Map<_, _>>(),
-                g.send_result.clone(),
-            )
-        };
-        let feed = self.history();
-        let boards: Vec<serde_json::Value> = self
-            .store
-            .boards()
-            .unwrap_or_default()
-            .into_iter()
-            .map(|(name, count)| serde_json::json!({ "name": name, "count": count }))
-            .collect();
-        serde_json::json!({
-            "lanUrl": self.shown_lan_url(),
-            "pairUrl": self.pair_url(),
-            "pairingExpiresAt": expires,
-            "pending": pending,
-            "devices": devices,
-            "feed": feed,
-            "pcClipboardPush": settings.pc_clipboard_push,
-            "clips": clips,
-            "phoneClipboardToPc": settings.phone_clipboard_to_pc,
-            "retentionDays": settings.retention_days,
-            "retentionCount": settings.retention_count,
-            "maxFileBytes": settings.max_file_bytes,
-            "explorerMenu": settings.explorer_menu,
-            "startWithWindows": settings.start_with_windows,
-            "setupDone": settings.setup_done,
-            "lanEnabled": settings.lan_enabled,
-            "showBhai": settings.show_bhai,
-            "bhaiEnergy": settings.bhai_energy,
-            "rotatingLine": settings.rotating_line,
-            "lastWinkAt": settings.last_wink_at,
-            "lastTipAt": settings.last_tip_at,
-            "todayCount": self.today_count(),
-            "settingErrors": setting_errors,
-            "sendOutcome": {
-                "id": send_result.id,
-                "kind": match (send_result.id, send_result.failed) {
-                    (0, _) => "none",
-                    (_, true) => "failed",
-                    (_, false) => "sent",
-                },
-                "text": send_result.text,
-                "itemId": send_result.item,
-            },
-            "lan": { "open": lan.0, "bound": lan.1, "error": lan.2, "public": public_now, "publicBlocked": public_blocked },
-            "notice": { "id": notice.0, "text": notice.1 },
-            "pick": self.pick_view(),
-            "receiveDir": self.receive_dir().to_string_lossy(),
-            "transfers": self.active_transfers(),
-            "historyRev": rev,
-            "historyCounts": self.history_counts(),
-            "boards": boards,
-            "privateSkippedAt": private_skip,
-            "httpsUrl": self.https_url(),
-            "serverWarnings": self.warnings(),
-        })
     }
 }
 
@@ -2245,6 +2237,35 @@ mod tests {
         let h = c.history();
         assert_eq!(h.len(), MAX_FEED);
         assert_eq!(h[0].text, "m25");
+    }
+
+    #[test]
+    fn a_phone_still_gets_a_full_feed_when_other_phones_files_are_the_newest() {
+        let c = core();
+        for i in 0..MAX_FEED {
+            c.pc_text(format!("t{i}")).unwrap();
+        }
+        for i in 0..50 {
+            c.store
+                .insert_file(
+                    Direction::PhoneToPc,
+                    &format!("f{i}.bin"),
+                    10,
+                    "application/octet-stream",
+                    std::path::Path::new("x"),
+                    "done",
+                    Some(("other", "Other phone")),
+                    now_ms(),
+                )
+                .unwrap();
+        }
+        let mine = c.history_for("me");
+        assert_eq!(mine.len(), MAX_FEED);
+        assert!(mine.iter().all(|i| i.file.is_none()));
+        assert_eq!(mine[0].text, "t0");
+        let theirs = c.history_for("other");
+        assert_eq!(theirs.len(), MAX_FEED);
+        assert_eq!(theirs.iter().filter(|i| i.file.is_some()).count(), 50);
     }
 
     #[test]

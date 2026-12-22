@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><style>{{GLASS}}{{README}}
+html,body{width:1280px;height:520px}
+body{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:32px;box-sizing:border-box}
+.tile{display:flex;flex-direction:column}
+.stage{height:290px;position:relative;overflow:hidden}
+.text{padding:26px 28px 0;display:flex;flex-direction:column;gap:8px}
+.n{color:var(--blue-text)}
+.qr{width:214px;height:214px;border-radius:26px;overflow:hidden;position:relative;box-shadow:0 0 70px -8px rgba(91,140,255,.6)}
+.qr img{position:absolute;width:764px;left:-444px;top:-130px}
+</style></head><body>
+<div class="tile"><div class="stage"><div class="qr"><img src="{{SHOT:setup-qr}}" alt=""></div></div><div class="text"><h2><span class="n">1</span>&ensp;Scan</h2><p>Point your phone's camera at the code on your PC. It opens in the browser you already have.</p></div></div>
+<div class="tile"><div class="stage"><img class="lift" style="width:352px" src="{{SHOT:peek-pair}}" alt=""></div><div class="text"><h2><span class="n">2</span>&ensp;Allow</h2><p>Check that both screens show the same number, then press Allow on the PC.</p></div></div>
+<div class="tile"><div class="stage"><img class="lift" style="width:352px" src="{{SHOT:peek-text}}" alt=""></div><div class="text"><h2><span class="n">3</span>&ensp;Share</h2><p>Copy on one, paste on the other. Text, links, photos and files go both ways.</p></div></div>
+</body></html>

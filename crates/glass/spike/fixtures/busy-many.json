@@ -1,0 +1,16 @@
+{
+ "surface": "rest",
+ "view": {
+  "lead": {
+   "kind": "bhai",
+   "state": "busy"
+  },
+  "text": "3 files moving",
+  "tone": "normal",
+  "right": "pct",
+  "rotates": false,
+  "transfer": true,
+  "error": false,
+  "pct": 68
+ }
+}

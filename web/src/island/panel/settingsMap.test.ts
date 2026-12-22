@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
+import * as settingsMap from "./settingsMap";
 import {
   ENERGY_OPTIONS,
-  ROTATING_OPTIONS,
   energyPatch,
   isEnergy,
-  rotatingPatch,
   settingError,
   showBhaiPatch,
   turnOnOutcome,
@@ -20,23 +19,14 @@ describe("Island and Bhai settings", () => {
       { value: "still", label: "Still" },
     ]);
   });
-  it("offers the four rotating lines with the canvas labels", () => {
-    expect(ROTATING_OPTIONS).toEqual([
-      { key: "lastItem", label: "Last item" },
-      { key: "phonesHere", label: "Phones here" },
-      { key: "tips", label: "Tips" },
-      { key: "today", label: "Today" },
-    ]);
+  it("no longer offers the rotating line", () => {
+    expect(Object.keys(settingsMap).filter((k) => /rotating/i.test(k))).toEqual([]);
   });
   it("saves Show Bhai as showBhai", () => {
     expect(showBhaiPatch(false)).toEqual({ showBhai: false });
   });
   it("saves the energy as bhaiEnergy", () => {
     expect(energyPatch("still")).toEqual({ bhaiEnergy: "still" });
-  });
-  it("saves one rotating line without touching the others", () => {
-    expect(rotatingPatch("today", true)).toEqual({ rotatingLine: { today: true } });
-    expect(rotatingPatch("lastItem", false)).toEqual({ rotatingLine: { lastItem: false } });
   });
   it("only accepts the three energies", () => {
     expect(isEnergy("calm")).toBe(true);

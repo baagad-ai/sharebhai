@@ -1,0 +1,12 @@
+[package]
+name = "sharebhai-island-model"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "sharebhai: the native island view model, shared by the logic and the renderer"
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1.0.157"

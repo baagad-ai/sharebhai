@@ -12,23 +12,29 @@
     "layout": "node scripts/layout.mjs",
     "layout:island": "node scripts/layout.mjs --p2-only",
     "layout:panel": "node scripts/layout.mjs --p4-only",
-    "layout:shadow": "node scripts/layout.mjs --shadow-only"
+    "layout:shadow": "node scripts/layout.mjs --shadow-only",
+    "native:oracle": "node scripts/native-oracle.mjs"
   },
   "dependencies": {
-    "@fontsource/anton": "^5.3.1",
-    "@fontsource/inter": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/outfit": "^5.3.1",
+    "preact": "^11.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@fontsource-variable/outfit": "^5.3.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "playwright": "^1.66.0",
+    "preact-render-to-string": "^6.8.4",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
-  }
+  },
+  "sideEffects": [
+    "**/styles.css",
+    "**/firstrun.css"
+  ]
 }

@@ -1,21 +1,11 @@
 import { useEffect, useState } from "react";
 import { BigCode, Bhai, Button, Icon, Notice } from "../ui";
 import { FindCode, PcArt } from "./help";
-import { pairReason, slowConnect } from "./logic";
+import { pairReason, slowConnect, SLOW_CONNECT_MS } from "./logic";
 import { cancelWaiting } from "./pairApi";
 import type { PairState } from "./pairing";
 import { Body, Center, Foot, Heading, Lead, Screen } from "./Shell";
 import styles from "./pair.module.css";
-
-function useElapsed(): number {
-  const [ms, setMs] = useState(0);
-  useEffect(() => {
-    const start = Date.now();
-    const id = setInterval(() => setMs(Date.now() - start), 1000);
-    return () => clearInterval(id);
-  }, []);
-  return ms;
-}
 
 export function Asking({ title, elapsedMs }: { title: string; elapsedMs: number }) {
   const slow = slowConnect(elapsedMs);
@@ -40,7 +30,12 @@ export function Asking({ title, elapsedMs }: { title: string; elapsedMs: number 
 }
 
 function AskingLive({ title }: { title: string }) {
-  return <Asking title={title} elapsedMs={useElapsed()} />;
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setSlow(true), SLOW_CONNECT_MS);
+    return () => clearTimeout(id);
+  }, []);
+  return <Asking title={title} elapsedMs={slow ? SLOW_CONNECT_MS : 0} />;
 }
 
 export function Waiting({ code, onCancel }: { code: string; onCancel: () => void }) {

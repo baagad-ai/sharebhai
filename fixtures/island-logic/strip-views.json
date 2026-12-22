@@ -1,0 +1,5227 @@
+{
+  "cases": [
+    {
+      "args": [
+        {
+          "createdAt": 1799999760000,
+          "direction": "phone->pc",
+          "fromDevice": "Pixel 8",
+          "id": 4,
+          "kind": "text",
+          "text": "Meet at the east gate at 6."
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "copy",
+          "more"
+        ],
+        "aria": "Pixel 8: Meet at the east gate at 6.",
+        "failed": false,
+        "icon": "text",
+        "itemId": 4,
+        "kind": "Text",
+        "meta": "From Pixel 8 · 4 min",
+        "nameInRow": false,
+        "pickLabel": "Select Meet at the east gate at 6.",
+        "pinned": false,
+        "title": "Meet at the east gate at 6."
+      },
+      "fn": "cardView",
+      "name": "text card"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999280000,
+          "direction": "phone->pc",
+          "fromDevice": "iPhone",
+          "id": 3,
+          "kind": "text",
+          "text": "https://instagram.com/p/C9xQ2-travel-reel"
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "copy",
+          "more"
+        ],
+        "aria": "iPhone: https://instagram.com/p/C9xQ2-travel-reel",
+        "failed": false,
+        "icon": "link",
+        "itemId": 3,
+        "kind": "Link",
+        "link": {
+          "host": "instagram.com",
+          "rest": "/p/C9xQ2-travel-reel"
+        },
+        "meta": "From iPhone · 12 min",
+        "nameInRow": false,
+        "pickLabel": "Select https://instagram.com/p/C9xQ2-travel-ree",
+        "pinned": false,
+        "title": "https://instagram.com/p/C9xQ2-travel-reel"
+      },
+      "fn": "cardView",
+      "name": "link card"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999760000,
+          "direction": "phone->pc",
+          "fromDevice": "Pixel 8",
+          "id": 7,
+          "kind": "text",
+          "pinned": true,
+          "text": "Meet at the east gate at 6."
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "copy",
+          "more"
+        ],
+        "aria": "Pixel 8: Meet at the east gate at 6.",
+        "failed": false,
+        "icon": "text",
+        "itemId": 7,
+        "kind": "Text",
+        "meta": "From Pixel 8 · 4 min",
+        "nameInRow": false,
+        "pickLabel": "Select Meet at the east gate at 6.",
+        "pinned": true,
+        "title": "Meet at the east gate at 6."
+      },
+      "fn": "cardView",
+      "name": "pinned text card"
+    },
+    {
+      "args": [
+        {
+          "board": "Work",
+          "createdAt": 1799999760000,
+          "direction": "phone->pc",
+          "fromDevice": "Pixel 8",
+          "id": 7,
+          "kind": "text",
+          "text": "Meet at the east gate at 6."
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "copy",
+          "more"
+        ],
+        "aria": "Pixel 8: Meet at the east gate at 6.",
+        "failed": false,
+        "icon": "text",
+        "itemId": 7,
+        "kind": "Text",
+        "meta": "From Pixel 8 · 4 min · Work",
+        "nameInRow": false,
+        "pickLabel": "Select Meet at the east gate at 6.",
+        "pinned": false,
+        "title": "Meet at the east gate at 6."
+      },
+      "fn": "cardView",
+      "name": "text card with a board"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999760000,
+          "direction": "phone->pc",
+          "id": 7,
+          "kind": "text",
+          "text": "Meet at the east gate at 6."
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "copy",
+          "more"
+        ],
+        "aria": "A phone: Meet at the east gate at 6.",
+        "failed": false,
+        "icon": "text",
+        "itemId": 7,
+        "kind": "Text",
+        "meta": "From A phone · 4 min",
+        "nameInRow": false,
+        "pickLabel": "Select Meet at the east gate at 6.",
+        "pinned": false,
+        "title": "Meet at the east gate at 6."
+      },
+      "fn": "cardView",
+      "name": "text card from an unnamed phone"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999760000,
+          "direction": "pc->phone",
+          "id": 7,
+          "kind": "text",
+          "text": "Meet at the east gate at 6."
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "copy",
+          "more"
+        ],
+        "aria": "This PC: Meet at the east gate at 6.",
+        "failed": false,
+        "icon": "text",
+        "itemId": 7,
+        "kind": "Text",
+        "meta": "From this PC · 4 min",
+        "nameInRow": false,
+        "pickLabel": "Select Meet at the east gate at 6.",
+        "pinned": false,
+        "title": "Meet at the east gate at 6."
+      },
+      "fn": "cardView",
+      "name": "text card sent from this PC"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999760000,
+          "direction": "phone->pc",
+          "fromDevice": "Pixel 8",
+          "id": 7,
+          "kind": "text",
+          "text": "Flight BA 142 lands at 18:05, terminal 5. Gate changes will be on the board. Please do not wait at arrivals, the taxi is booked."
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "copy",
+          "more"
+        ],
+        "aria": "Pixel 8: Flight BA 142 lands at 18:05, terminal 5. Gate changes will be on the board. Ple",
+        "failed": false,
+        "icon": "text",
+        "itemId": 7,
+        "kind": "Text",
+        "meta": "From Pixel 8 · 4 min",
+        "nameInRow": false,
+        "pickLabel": "Select Flight BA 142 lands at 18:05, terminal 5",
+        "pinned": false,
+        "title": "Flight BA 142 lands at 18:05, terminal 5. Gate changes will be on the board. Please do not wait at arrivals, the taxi is booked."
+      },
+      "fn": "cardView",
+      "name": "long text card keeps 80 characters in the aria label"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999400000,
+          "deviceId": "d2",
+          "direction": "phone->pc",
+          "file": {
+            "mime": "image/jpeg",
+            "name": "beach.jpg",
+            "size": 4200000,
+            "state": "done",
+            "thumb": true
+          },
+          "fromDevice": "iPhone",
+          "id": 2,
+          "kind": "file",
+          "text": "beach.jpg"
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "view",
+          "more"
+        ],
+        "aria": "iPhone: beach.jpg",
+        "failed": false,
+        "fileName": "beach.jpg",
+        "icon": "image",
+        "itemId": 2,
+        "kind": "Photo",
+        "meta": "beach.jpg · 4.2 MB · iPhone",
+        "nameInRow": false,
+        "pickLabel": "Select beach.jpg",
+        "pinned": false,
+        "thumb": 2,
+        "title": "beach.jpg"
+      },
+      "fn": "cardView",
+      "name": "photo card with a thumbnail"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799998800000,
+          "deviceId": "d2",
+          "direction": "phone->pc",
+          "file": {
+            "mime": "video/mp4",
+            "name": "clip.mp4",
+            "size": 4200000,
+            "state": "done",
+            "thumb": false
+          },
+          "fromDevice": "iPhone",
+          "id": 8,
+          "kind": "file",
+          "text": "clip.mp4"
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "view",
+          "more"
+        ],
+        "aria": "iPhone: clip.mp4",
+        "ext": "MP4",
+        "failed": false,
+        "fileName": "clip.mp4",
+        "icon": "video",
+        "itemId": 8,
+        "kind": "Video",
+        "meta": "clip.mp4 · 4.2 MB · iPhone",
+        "nameInRow": false,
+        "pickLabel": "Select clip.mp4",
+        "pinned": false,
+        "title": "clip.mp4"
+      },
+      "fn": "cardView",
+      "name": "video card"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999400000,
+          "deviceId": "d2",
+          "direction": "phone->pc",
+          "file": {
+            "mime": "application/pdf",
+            "name": "report.pdf",
+            "size": 4200000,
+            "state": "done",
+            "thumb": false
+          },
+          "fromDevice": "iPhone",
+          "id": 9,
+          "kind": "file",
+          "text": "report.pdf"
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "view",
+          "more"
+        ],
+        "aria": "iPhone: report.pdf",
+        "ext": "PDF",
+        "failed": false,
+        "fileName": "report.pdf",
+        "icon": "file",
+        "itemId": 9,
+        "kind": "File",
+        "meta": "4.2 MB · iPhone",
+        "nameInRow": true,
+        "pickLabel": "Select report.pdf",
+        "pinned": false,
+        "title": "report.pdf"
+      },
+      "fn": "cardView",
+      "name": "file card shows its extension"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999400000,
+          "deviceId": "d2",
+          "direction": "phone->pc",
+          "file": {
+            "mime": "application/octet-stream",
+            "name": "archive.backup2026",
+            "size": 4200000,
+            "state": "done",
+            "thumb": false
+          },
+          "fromDevice": "iPhone",
+          "id": 14,
+          "kind": "file",
+          "text": "archive.backup2026"
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "view",
+          "more"
+        ],
+        "aria": "iPhone: archive.backup2026",
+        "ext": "BACKU",
+        "failed": false,
+        "fileName": "archive.backup2026",
+        "icon": "file",
+        "itemId": 14,
+        "kind": "File",
+        "meta": "4.2 MB · iPhone",
+        "nameInRow": true,
+        "pickLabel": "Select archive.backup2026",
+        "pinned": false,
+        "title": "archive.backup2026"
+      },
+      "fn": "cardView",
+      "name": "file card with a long extension"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999400000,
+          "deviceId": "d2",
+          "direction": "phone->pc",
+          "file": {
+            "mime": "text/plain",
+            "name": "README",
+            "size": 4200000,
+            "state": "done",
+            "thumb": false
+          },
+          "fromDevice": "iPhone",
+          "id": 15,
+          "kind": "file",
+          "text": "README"
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "view",
+          "more"
+        ],
+        "aria": "iPhone: README",
+        "failed": false,
+        "fileName": "README",
+        "icon": "file",
+        "itemId": 15,
+        "kind": "File",
+        "meta": "4.2 MB · iPhone",
+        "nameInRow": true,
+        "pickLabel": "Select README",
+        "pinned": false,
+        "title": "README"
+      },
+      "fn": "cardView",
+      "name": "file card without an extension"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999400000,
+          "deviceId": "d2",
+          "direction": "phone->pc",
+          "file": {
+            "mime": "application/gzip",
+            "name": "my.photos.final.tar.gz",
+            "size": 4200000,
+            "state": "done",
+            "thumb": false
+          },
+          "fromDevice": "iPhone",
+          "id": 16,
+          "kind": "file",
+          "text": "my.photos.final.tar.gz"
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "view",
+          "more"
+        ],
+        "aria": "iPhone: my.photos.final.tar.gz",
+        "ext": "GZ",
+        "failed": false,
+        "fileName": "my.photos.final.tar.gz",
+        "icon": "file",
+        "itemId": 16,
+        "kind": "File",
+        "meta": "4.2 MB · iPhone",
+        "nameInRow": true,
+        "pickLabel": "Select my.photos.final.tar.gz",
+        "pinned": false,
+        "title": "my.photos.final.tar.gz"
+      },
+      "fn": "cardView",
+      "name": "file card with a lower case multi dot name"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999940000,
+          "deviceId": "d1",
+          "direction": "pc->phone",
+          "file": {
+            "mime": "application/pdf",
+            "name": "report.pdf",
+            "size": 5000000,
+            "state": "sending",
+            "thumb": false
+          },
+          "fromDevice": "Pixel 8",
+          "id": 1,
+          "kind": "file",
+          "text": "report.pdf"
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {
+            "1": {
+              "deviceId": "d1",
+              "direction": "pc->phone",
+              "done": 2100000,
+              "id": 1,
+              "name": "report.pdf",
+              "size": 5000000,
+              "state": "sending"
+            }
+          },
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "cancel",
+          "more"
+        ],
+        "aria": "This PC: report.pdf",
+        "ext": "PDF",
+        "failed": false,
+        "fileName": "report.pdf",
+        "icon": "file",
+        "itemId": 1,
+        "kind": "File",
+        "meta": "To Pixel 8 · 2.1 of 5.0 MB",
+        "nameInRow": true,
+        "pickLabel": "Select report.pdf",
+        "pinned": false,
+        "progress": 42.0,
+        "title": "report.pdf"
+      },
+      "fn": "cardView",
+      "name": "sending file shows progress from live facts"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999400000,
+          "deviceId": "d2",
+          "direction": "phone->pc",
+          "file": {
+            "mime": "application/zip",
+            "name": "holiday.zip",
+            "size": 100000000,
+            "state": "receiving",
+            "thumb": false
+          },
+          "fromDevice": "iPhone",
+          "id": 10,
+          "kind": "file",
+          "text": "holiday.zip"
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {
+            "10": {
+              "deviceId": "d2",
+              "direction": "phone->pc",
+              "done": 36000000,
+              "id": 10,
+              "name": "holiday.zip",
+              "size": 100000000,
+              "state": "receiving"
+            }
+          },
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "cancel",
+          "more"
+        ],
+        "aria": "iPhone: holiday.zip",
+        "ext": "ZIP",
+        "failed": false,
+        "fileName": "holiday.zip",
+        "icon": "file",
+        "itemId": 10,
+        "kind": "File",
+        "meta": "From iPhone · 36.0 of 100.0 MB",
+        "nameInRow": true,
+        "pickLabel": "Select holiday.zip",
+        "pinned": false,
+        "progress": 36.0,
+        "title": "holiday.zip"
+      },
+      "fn": "cardView",
+      "name": "receiving file shows progress"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999940000,
+          "deviceId": "d1",
+          "direction": "pc->phone",
+          "file": {
+            "mime": "application/pdf",
+            "name": "report.pdf",
+            "size": 5000000,
+            "state": "sending",
+            "thumb": false
+          },
+          "fromDevice": "Pixel 8",
+          "id": 1,
+          "kind": "file",
+          "text": "report.pdf"
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "cancel",
+          "more"
+        ],
+        "aria": "This PC: report.pdf",
+        "ext": "PDF",
+        "failed": false,
+        "fileName": "report.pdf",
+        "icon": "file",
+        "itemId": 1,
+        "kind": "File",
+        "meta": "To Pixel 8 · 0.0 of 5.0 MB",
+        "nameInRow": true,
+        "pickLabel": "Select report.pdf",
+        "pinned": false,
+        "progress": 0.0,
+        "title": "report.pdf"
+      },
+      "fn": "cardView",
+      "name": "sending file without live facts"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999940000,
+          "deviceId": "d2",
+          "direction": "pc->phone",
+          "file": {
+            "mime": "application/pdf",
+            "name": "report.pdf",
+            "size": 5000000,
+            "state": "failed",
+            "thumb": false
+          },
+          "fromDevice": "iPhone",
+          "id": 5,
+          "kind": "file",
+          "text": "report.pdf"
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "retry",
+          "more"
+        ],
+        "aria": "This PC: report.pdf",
+        "ext": "PDF",
+        "failed": true,
+        "failedLine": "Couldn't send report.pdf",
+        "fileName": "report.pdf",
+        "icon": "file",
+        "itemId": 5,
+        "kind": "File",
+        "meta": "5.0 MB · To iPhone",
+        "nameInRow": true,
+        "pickLabel": "Select report.pdf",
+        "pinned": false,
+        "title": "report.pdf"
+      },
+      "fn": "cardView",
+      "name": "failed outgoing file offers Retry"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999400000,
+          "deviceId": "d2",
+          "direction": "phone->pc",
+          "file": {
+            "mime": "image/heic",
+            "name": "photo.heic",
+            "size": 4200000,
+            "state": "failed",
+            "thumb": false
+          },
+          "fromDevice": "iPhone",
+          "id": 11,
+          "kind": "file",
+          "text": "photo.heic"
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "more"
+        ],
+        "aria": "iPhone: photo.heic",
+        "ext": "HEIC",
+        "failed": true,
+        "failedLine": "Couldn't receive photo.heic. Ask the phone to send it again.",
+        "fileName": "photo.heic",
+        "icon": "image",
+        "itemId": 11,
+        "kind": "Photo",
+        "meta": "photo.heic · 4.2 MB · From iPhone",
+        "nameInRow": false,
+        "pickLabel": "Select photo.heic",
+        "pinned": false,
+        "title": "photo.heic"
+      },
+      "fn": "cardView",
+      "name": "failed incoming file"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999400000,
+          "deviceId": null,
+          "direction": "pc->phone",
+          "file": {
+            "mime": "application/pdf",
+            "name": "kept.pdf",
+            "size": 4200000,
+            "state": "shelf",
+            "thumb": false
+          },
+          "id": 12,
+          "kind": "file",
+          "text": "kept.pdf"
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "sendTo",
+          "remove"
+        ],
+        "aria": "This PC: kept.pdf",
+        "ext": "PDF",
+        "failed": false,
+        "fileName": "kept.pdf",
+        "icon": "file",
+        "itemId": 12,
+        "kind": "File",
+        "meta": "Kept on the shelf · choose a phone",
+        "nameInRow": true,
+        "pickLabel": "Select kept.pdf",
+        "pinned": false,
+        "title": "kept.pdf"
+      },
+      "fn": "cardView",
+      "name": "shelved file offers Send to and Remove"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999520000,
+          "deviceId": "d1",
+          "direction": "pc->phone",
+          "file": {
+            "mime": "application/pdf",
+            "name": "report.pdf",
+            "size": 4200000,
+            "state": "done",
+            "thumb": false
+          },
+          "fromDevice": "Pixel 8",
+          "id": 6,
+          "kind": "file",
+          "text": "report.pdf"
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "view",
+          "more"
+        ],
+        "aria": "This PC: report.pdf",
+        "ext": "PDF",
+        "failed": false,
+        "fileName": "report.pdf",
+        "icon": "file",
+        "itemId": 6,
+        "kind": "File",
+        "meta": "To Pixel 8 · 4.2 MB",
+        "nameInRow": true,
+        "pickLabel": "Select report.pdf",
+        "pinned": false,
+        "title": "report.pdf"
+      },
+      "fn": "cardView",
+      "name": "sent file to a phone shows where"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999400000,
+          "deviceId": "d1",
+          "direction": "pc->phone",
+          "file": {
+            "mime": "application/pdf",
+            "name": "offer.pdf",
+            "size": 4200000,
+            "state": "offered",
+            "thumb": false
+          },
+          "fromDevice": "Pixel 8",
+          "id": 13,
+          "kind": "file",
+          "text": "offer.pdf"
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "more"
+        ],
+        "aria": "This PC: offer.pdf",
+        "ext": "PDF",
+        "failed": false,
+        "fileName": "offer.pdf",
+        "icon": "file",
+        "itemId": 13,
+        "kind": "File",
+        "meta": "4.2 MB · Ready for Pixel 8 to download",
+        "nameInRow": true,
+        "pickLabel": "Select offer.pdf",
+        "pinned": false,
+        "title": "offer.pdf"
+      },
+      "fn": "cardView",
+      "name": "offered file waits for the phone"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999400000,
+          "deviceId": "d1",
+          "direction": "pc->phone",
+          "file": {
+            "mime": "application/pdf",
+            "name": "offer.pdf",
+            "size": 4200000,
+            "state": "offered",
+            "thumb": false
+          },
+          "fromDevice": "Pixel 8",
+          "id": 13,
+          "kind": "file",
+          "text": "offer.pdf"
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "more"
+        ],
+        "aria": "This PC: offer.pdf",
+        "ext": "PDF",
+        "failed": false,
+        "fileName": "offer.pdf",
+        "icon": "file",
+        "itemId": 13,
+        "kind": "File",
+        "meta": "4.2 MB · Ready for Pixel 8 to download",
+        "nameInRow": true,
+        "pickLabel": "Select offer.pdf",
+        "pinned": false,
+        "title": "offer.pdf"
+      },
+      "fn": "cardView",
+      "name": "offered file for a phone that is here"
+    },
+    {
+      "args": [
+        {
+          "board": "Recipes",
+          "createdAt": 1799999400000,
+          "deviceId": "d2",
+          "direction": "phone->pc",
+          "file": {
+            "mime": "application/pdf",
+            "name": "a.pdf",
+            "size": 4200000,
+            "state": "done",
+            "thumb": false
+          },
+          "fromDevice": "iPhone",
+          "id": 17,
+          "kind": "file",
+          "text": "a.pdf"
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "view",
+          "more"
+        ],
+        "aria": "iPhone: a.pdf",
+        "ext": "PDF",
+        "failed": false,
+        "fileName": "a.pdf",
+        "icon": "file",
+        "itemId": 17,
+        "kind": "File",
+        "meta": "4.2 MB · iPhone · Recipes",
+        "nameInRow": true,
+        "pickLabel": "Select a.pdf",
+        "pinned": false,
+        "title": "a.pdf"
+      },
+      "fn": "cardView",
+      "name": "a file with a board"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799999400000,
+          "deviceId": "d2",
+          "direction": "phone->pc",
+          "file": {
+            "mime": "application/pdf",
+            "name": "report.pdf",
+            "size": 4200000,
+            "state": "done",
+            "thumb": false
+          },
+          "fromDevice": "iPhone",
+          "id": 9,
+          "kind": "file",
+          "text": "report.pdf"
+        },
+        {
+          "devices": [],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "view",
+          "more"
+        ],
+        "aria": "iPhone: report.pdf",
+        "ext": "PDF",
+        "failed": false,
+        "fileName": "report.pdf",
+        "icon": "file",
+        "itemId": 9,
+        "kind": "File",
+        "meta": "4.2 MB · iPhone",
+        "nameInRow": true,
+        "pickLabel": "Select report.pdf",
+        "pinned": false,
+        "title": "report.pdf"
+      },
+      "fn": "cardView",
+      "name": "a file card with no devices known"
+    },
+    {
+      "args": [
+        {
+          "createdAt": 1799989200000,
+          "direction": "phone->pc",
+          "fromDevice": "Pixel 8",
+          "id": 18,
+          "kind": "text",
+          "text": "Meet at the east gate at 6."
+        },
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "live": {},
+          "now": 1800000000000
+        }
+      ],
+      "expected": {
+        "actions": [
+          "copy",
+          "more"
+        ],
+        "aria": "Pixel 8: Meet at the east gate at 6.",
+        "failed": false,
+        "icon": "text",
+        "itemId": 18,
+        "kind": "Text",
+        "meta": "From Pixel 8 · 3 h",
+        "nameInRow": false,
+        "pickLabel": "Select Meet at the east gate at 6.",
+        "pinned": false,
+        "title": "Meet at the east gate at 6."
+      },
+      "fn": "cardView",
+      "name": "a card from an hour ago"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            },
+            {
+              "createdAt": 1799999280000,
+              "direction": "phone->pc",
+              "fromDevice": "iPhone",
+              "id": 3,
+              "kind": "text",
+              "text": "https://instagram.com/p/C9xQ2-travel-reel"
+            },
+            {
+              "createdAt": 1799999400000,
+              "deviceId": "d2",
+              "direction": "phone->pc",
+              "file": {
+                "mime": "image/jpeg",
+                "name": "beach.jpg",
+                "size": 4200000,
+                "state": "done",
+                "thumb": true
+              },
+              "fromDevice": "iPhone",
+              "id": 2,
+              "kind": "file",
+              "text": "beach.jpg"
+            },
+            {
+              "createdAt": 1799999940000,
+              "deviceId": "d1",
+              "direction": "pc->phone",
+              "file": {
+                "mime": "application/pdf",
+                "name": "report.pdf",
+                "size": 5000000,
+                "state": "sending",
+                "thumb": false
+              },
+              "fromDevice": "Pixel 8",
+              "id": 1,
+              "kind": "file",
+              "text": "report.pdf"
+            }
+          ],
+          "filter": "all",
+          "live": {
+            "1": {
+              "deviceId": "d1",
+              "direction": "pc->phone",
+              "done": 2100000,
+              "id": 1,
+              "name": "report.pdf",
+              "size": 5000000,
+              "state": "sending"
+            }
+          },
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 3,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "Pixel 8: Meet at the east gate at 6.",
+            "failed": false,
+            "icon": "text",
+            "itemId": 4,
+            "kind": "Text",
+            "meta": "From Pixel 8 · 4 min",
+            "nameInRow": false,
+            "pickLabel": "Select Meet at the east gate at 6.",
+            "pinned": false,
+            "title": "Meet at the east gate at 6."
+          },
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "iPhone: https://instagram.com/p/C9xQ2-travel-reel",
+            "failed": false,
+            "icon": "link",
+            "itemId": 3,
+            "kind": "Link",
+            "link": {
+              "host": "instagram.com",
+              "rest": "/p/C9xQ2-travel-reel"
+            },
+            "meta": "From iPhone · 12 min",
+            "nameInRow": false,
+            "pickLabel": "Select https://instagram.com/p/C9xQ2-travel-ree",
+            "pinned": false,
+            "title": "https://instagram.com/p/C9xQ2-travel-reel"
+          },
+          {
+            "actions": [
+              "view",
+              "more"
+            ],
+            "aria": "iPhone: beach.jpg",
+            "failed": false,
+            "fileName": "beach.jpg",
+            "icon": "image",
+            "itemId": 2,
+            "kind": "Photo",
+            "meta": "beach.jpg · 4.2 MB · iPhone",
+            "nameInRow": false,
+            "pickLabel": "Select beach.jpg",
+            "pinned": false,
+            "thumb": 2,
+            "title": "beach.jpg"
+          },
+          {
+            "actions": [
+              "cancel",
+              "more"
+            ],
+            "aria": "This PC: report.pdf",
+            "ext": "PDF",
+            "failed": false,
+            "fileName": "report.pdf",
+            "icon": "file",
+            "itemId": 1,
+            "kind": "File",
+            "meta": "To Pixel 8 · 2.1 of 5.0 MB",
+            "nameInRow": true,
+            "pickLabel": "Select report.pdf",
+            "pinned": false,
+            "progress": 42.0,
+            "title": "report.pdf"
+          }
+        ],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 3,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "the p3 strip: shelf first, then newest first"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999940000,
+              "deviceId": "d2",
+              "direction": "pc->phone",
+              "file": {
+                "mime": "application/pdf",
+                "name": "report.pdf",
+                "size": 5000000,
+                "state": "failed",
+                "thumb": false
+              },
+              "fromDevice": "iPhone",
+              "id": 5,
+              "kind": "file",
+              "text": "report.pdf"
+            },
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            },
+            {
+              "createdAt": 1799999280000,
+              "direction": "phone->pc",
+              "fromDevice": "iPhone",
+              "id": 3,
+              "kind": "text",
+              "text": "https://instagram.com/p/C9xQ2-travel-reel"
+            },
+            {
+              "createdAt": 1799999400000,
+              "deviceId": "d2",
+              "direction": "phone->pc",
+              "file": {
+                "mime": "image/jpeg",
+                "name": "beach.jpg",
+                "size": 4200000,
+                "state": "done",
+                "thumb": true
+              },
+              "fromDevice": "iPhone",
+              "id": 2,
+              "kind": "file",
+              "text": "beach.jpg"
+            }
+          ],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 3,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [
+          {
+            "actions": [
+              "retry",
+              "more"
+            ],
+            "aria": "This PC: report.pdf",
+            "ext": "PDF",
+            "failed": true,
+            "failedLine": "Couldn't send report.pdf",
+            "fileName": "report.pdf",
+            "icon": "file",
+            "itemId": 5,
+            "kind": "File",
+            "meta": "5.0 MB · To iPhone",
+            "nameInRow": true,
+            "pickLabel": "Select report.pdf",
+            "pinned": false,
+            "title": "report.pdf"
+          },
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "Pixel 8: Meet at the east gate at 6.",
+            "failed": false,
+            "icon": "text",
+            "itemId": 4,
+            "kind": "Text",
+            "meta": "From Pixel 8 · 4 min",
+            "nameInRow": false,
+            "pickLabel": "Select Meet at the east gate at 6.",
+            "pinned": false,
+            "title": "Meet at the east gate at 6."
+          },
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "iPhone: https://instagram.com/p/C9xQ2-travel-reel",
+            "failed": false,
+            "icon": "link",
+            "itemId": 3,
+            "kind": "Link",
+            "link": {
+              "host": "instagram.com",
+              "rest": "/p/C9xQ2-travel-reel"
+            },
+            "meta": "From iPhone · 12 min",
+            "nameInRow": false,
+            "pickLabel": "Select https://instagram.com/p/C9xQ2-travel-ree",
+            "pinned": false,
+            "title": "https://instagram.com/p/C9xQ2-travel-reel"
+          },
+          {
+            "actions": [
+              "view",
+              "more"
+            ],
+            "aria": "iPhone: beach.jpg",
+            "failed": false,
+            "fileName": "beach.jpg",
+            "icon": "image",
+            "itemId": 2,
+            "kind": "Photo",
+            "meta": "beach.jpg · 4.2 MB · iPhone",
+            "nameInRow": false,
+            "pickLabel": "Select beach.jpg",
+            "pinned": false,
+            "thumb": 2,
+            "title": "beach.jpg"
+          }
+        ],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 3,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "the failed strip"
+    },
+    {
+      "args": [
+        {
+          "devices": [],
+          "draft": "",
+          "energy": "lively",
+          "feed": [],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [],
+        "composer": false,
+        "devices": [],
+        "draft": "",
+        "empty": {
+          "action": "pair",
+          "actionLabel": "Add your phone",
+          "face": "sleepy",
+          "sub": "Scan a code with its camera. It takes a minute.",
+          "title": "Pair a phone to start sending"
+        },
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "a strip with no phone"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "empty": {
+          "face": "rest",
+          "sub": "Copy something on this PC, or send text from a paired phone.",
+          "title": "Nothing shared yet"
+        },
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "a strip with nothing shared"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": true,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Can't connect",
+            "name": "Pixel 8",
+            "presence": "blocked"
+          },
+          {
+            "id": "d2",
+            "label": "Can't connect",
+            "name": "iPhone",
+            "presence": "blocked"
+          }
+        ],
+        "draft": "",
+        "empty": {
+          "face": "rest",
+          "sub": "Copy something on this PC, or send text from a paired phone.",
+          "title": "Nothing shared yet"
+        },
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": true,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "a strip on public wi-fi"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            }
+          ],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": true,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "Pixel 8: Meet at the east gate at 6.",
+            "failed": false,
+            "icon": "text",
+            "itemId": 4,
+            "kind": "Text",
+            "meta": "From Pixel 8 · 4 min",
+            "nameInRow": false,
+            "pickLabel": "Select Meet at the east gate at 6.",
+            "pinned": false,
+            "title": "Meet at the east gate at 6."
+          }
+        ],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Can't connect",
+            "name": "Pixel 8",
+            "presence": "blocked"
+          },
+          {
+            "id": "d2",
+            "label": "Can't connect",
+            "name": "iPhone",
+            "presence": "blocked"
+          }
+        ],
+        "draft": "",
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": true,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "a public strip still lists cards"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            },
+            {
+              "createdAt": 1799999280000,
+              "direction": "phone->pc",
+              "fromDevice": "iPhone",
+              "id": 3,
+              "kind": "text",
+              "text": "https://instagram.com/p/C9xQ2-travel-reel"
+            },
+            {
+              "createdAt": 1799999400000,
+              "deviceId": "d2",
+              "direction": "phone->pc",
+              "file": {
+                "mime": "image/jpeg",
+                "name": "beach.jpg",
+                "size": 4200000,
+                "state": "done",
+                "thumb": true
+              },
+              "fromDevice": "iPhone",
+              "id": 2,
+              "kind": "file",
+              "text": "beach.jpg"
+            }
+          ],
+          "filter": "files",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "empty": {
+          "action": "all",
+          "actionLabel": "Show all",
+          "face": "rest",
+          "sub": "Show all to see everything.",
+          "title": "No files yet"
+        },
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": false
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": true
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "the files filter with no files"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            },
+            {
+              "createdAt": 1799999280000,
+              "direction": "phone->pc",
+              "fromDevice": "iPhone",
+              "id": 3,
+              "kind": "text",
+              "text": "https://instagram.com/p/C9xQ2-travel-reel"
+            },
+            {
+              "createdAt": 1799999400000,
+              "deviceId": "d2",
+              "direction": "phone->pc",
+              "file": {
+                "mime": "image/jpeg",
+                "name": "beach.jpg",
+                "size": 4200000,
+                "state": "done",
+                "thumb": true
+              },
+              "fromDevice": "iPhone",
+              "id": 2,
+              "kind": "file",
+              "text": "beach.jpg"
+            },
+            {
+              "createdAt": 1799999400000,
+              "deviceId": "d2",
+              "direction": "phone->pc",
+              "file": {
+                "mime": "application/pdf",
+                "name": "report.pdf",
+                "size": 4200000,
+                "state": "done",
+                "thumb": false
+              },
+              "fromDevice": "iPhone",
+              "id": 9,
+              "kind": "file",
+              "text": "report.pdf"
+            }
+          ],
+          "filter": "files",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": [
+            {
+              "createdAt": 1799999400000,
+              "deviceId": "d2",
+              "direction": "phone->pc",
+              "file": {
+                "mime": "application/pdf",
+                "name": "report.pdf",
+                "size": 4200000,
+                "state": "done",
+                "thumb": false
+              },
+              "fromDevice": "iPhone",
+              "id": 9,
+              "kind": "file",
+              "text": "report.pdf"
+            }
+          ],
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [
+          {
+            "actions": [
+              "view",
+              "more"
+            ],
+            "aria": "iPhone: report.pdf",
+            "ext": "PDF",
+            "failed": false,
+            "fileName": "report.pdf",
+            "icon": "file",
+            "itemId": 9,
+            "kind": "File",
+            "meta": "4.2 MB · iPhone",
+            "nameInRow": true,
+            "pickLabel": "Select report.pdf",
+            "pinned": false,
+            "title": "report.pdf"
+          }
+        ],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": false
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": true
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "the files filter with a server answer"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            },
+            {
+              "createdAt": 1799999400000,
+              "deviceId": "d2",
+              "direction": "phone->pc",
+              "file": {
+                "mime": "image/jpeg",
+                "name": "beach.jpg",
+                "size": 4200000,
+                "state": "done",
+                "thumb": true
+              },
+              "fromDevice": "iPhone",
+              "id": 2,
+              "kind": "file",
+              "text": "beach.jpg"
+            }
+          ],
+          "filter": "media",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": [
+            {
+              "createdAt": 1799999400000,
+              "deviceId": "d2",
+              "direction": "phone->pc",
+              "file": {
+                "mime": "image/jpeg",
+                "name": "beach.jpg",
+                "size": 4200000,
+                "state": "done",
+                "thumb": true
+              },
+              "fromDevice": "iPhone",
+              "id": 2,
+              "kind": "file",
+              "text": "beach.jpg"
+            },
+            {
+              "createdAt": 1799998800000,
+              "deviceId": "d2",
+              "direction": "phone->pc",
+              "file": {
+                "mime": "video/mp4",
+                "name": "clip.mp4",
+                "size": 4200000,
+                "state": "done",
+                "thumb": false
+              },
+              "fromDevice": "iPhone",
+              "id": 8,
+              "kind": "file",
+              "text": "clip.mp4"
+            }
+          ],
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [
+          {
+            "actions": [
+              "view",
+              "more"
+            ],
+            "aria": "iPhone: beach.jpg",
+            "failed": false,
+            "fileName": "beach.jpg",
+            "icon": "image",
+            "itemId": 2,
+            "kind": "Photo",
+            "meta": "beach.jpg · 4.2 MB · iPhone",
+            "nameInRow": false,
+            "pickLabel": "Select beach.jpg",
+            "pinned": false,
+            "thumb": 2,
+            "title": "beach.jpg"
+          },
+          {
+            "actions": [
+              "view",
+              "more"
+            ],
+            "aria": "iPhone: clip.mp4",
+            "ext": "MP4",
+            "failed": false,
+            "fileName": "clip.mp4",
+            "icon": "video",
+            "itemId": 8,
+            "kind": "Video",
+            "meta": "clip.mp4 · 4.2 MB · iPhone",
+            "nameInRow": false,
+            "pickLabel": "Select clip.mp4",
+            "pinned": false,
+            "title": "clip.mp4"
+          }
+        ],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": false
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": true
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "the media filter with a server answer"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            },
+            {
+              "createdAt": 1799999280000,
+              "direction": "phone->pc",
+              "fromDevice": "iPhone",
+              "id": 3,
+              "kind": "text",
+              "text": "https://instagram.com/p/C9xQ2-travel-reel"
+            },
+            {
+              "createdAt": 1799999400000,
+              "deviceId": "d2",
+              "direction": "phone->pc",
+              "file": {
+                "mime": "image/jpeg",
+                "name": "beach.jpg",
+                "size": 4200000,
+                "state": "done",
+                "thumb": true
+              },
+              "fromDevice": "iPhone",
+              "id": 2,
+              "kind": "file",
+              "text": "beach.jpg"
+            },
+            {
+              "createdAt": 1799999940000,
+              "deviceId": "d1",
+              "direction": "pc->phone",
+              "file": {
+                "mime": "application/pdf",
+                "name": "report.pdf",
+                "size": 5000000,
+                "state": "sending",
+                "thumb": false
+              },
+              "fromDevice": "Pixel 8",
+              "id": 1,
+              "kind": "file",
+              "text": "report.pdf"
+            }
+          ],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "invoice march",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "empty": {
+          "face": "rest",
+          "sub": "Looking through your history.",
+          "title": "Searching"
+        },
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "invoice march",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "a search with no answer yet is searching"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            },
+            {
+              "createdAt": 1799999280000,
+              "direction": "phone->pc",
+              "fromDevice": "iPhone",
+              "id": 3,
+              "kind": "text",
+              "text": "https://instagram.com/p/C9xQ2-travel-reel"
+            },
+            {
+              "createdAt": 1799999400000,
+              "deviceId": "d2",
+              "direction": "phone->pc",
+              "file": {
+                "mime": "image/jpeg",
+                "name": "beach.jpg",
+                "size": 4200000,
+                "state": "done",
+                "thumb": true
+              },
+              "fromDevice": "iPhone",
+              "id": 2,
+              "kind": "file",
+              "text": "beach.jpg"
+            },
+            {
+              "createdAt": 1799999940000,
+              "deviceId": "d1",
+              "direction": "pc->phone",
+              "file": {
+                "mime": "application/pdf",
+                "name": "report.pdf",
+                "size": 5000000,
+                "state": "sending",
+                "thumb": false
+              },
+              "fromDevice": "Pixel 8",
+              "id": 1,
+              "kind": "file",
+              "text": "report.pdf"
+            }
+          ],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "invoice march",
+          "reducedMotion": false,
+          "serverItems": [],
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "empty": {
+          "action": "clear",
+          "actionLabel": "Clear search",
+          "face": "glance",
+          "sub": "Try fewer words.",
+          "title": "Nothing matches \"invoice march\""
+        },
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "invoice march",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "a search with an empty answer finds nothing"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            },
+            {
+              "createdAt": 1799999280000,
+              "direction": "phone->pc",
+              "fromDevice": "iPhone",
+              "id": 3,
+              "kind": "text",
+              "text": "https://instagram.com/p/C9xQ2-travel-reel"
+            },
+            {
+              "createdAt": 1799999400000,
+              "deviceId": "d2",
+              "direction": "phone->pc",
+              "file": {
+                "mime": "image/jpeg",
+                "name": "beach.jpg",
+                "size": 4200000,
+                "state": "done",
+                "thumb": true
+              },
+              "fromDevice": "iPhone",
+              "id": 2,
+              "kind": "file",
+              "text": "beach.jpg"
+            },
+            {
+              "createdAt": 1799999940000,
+              "deviceId": "d1",
+              "direction": "pc->phone",
+              "file": {
+                "mime": "application/pdf",
+                "name": "report.pdf",
+                "size": 5000000,
+                "state": "sending",
+                "thumb": false
+              },
+              "fromDevice": "Pixel 8",
+              "id": 1,
+              "kind": "file",
+              "text": "report.pdf"
+            }
+          ],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "gate",
+          "reducedMotion": false,
+          "serverItems": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            }
+          ],
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "Pixel 8: Meet at the east gate at 6.",
+            "failed": false,
+            "icon": "text",
+            "itemId": 4,
+            "kind": "Text",
+            "meta": "From Pixel 8 · 4 min",
+            "nameInRow": false,
+            "pickLabel": "Select Meet at the east gate at 6.",
+            "pinned": false,
+            "title": "Meet at the east gate at 6."
+          }
+        ],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "gate",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "a search with an answer lists it"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            },
+            {
+              "createdAt": 1799999280000,
+              "direction": "phone->pc",
+              "fromDevice": "iPhone",
+              "id": 3,
+              "kind": "text",
+              "text": "https://instagram.com/p/C9xQ2-travel-reel"
+            },
+            {
+              "createdAt": 1799999400000,
+              "deviceId": "d2",
+              "direction": "phone->pc",
+              "file": {
+                "mime": "image/jpeg",
+                "name": "beach.jpg",
+                "size": 4200000,
+                "state": "done",
+                "thumb": true
+              },
+              "fromDevice": "iPhone",
+              "id": 2,
+              "kind": "file",
+              "text": "beach.jpg"
+            }
+          ],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "Pixel 8: Meet at the east gate at 6.",
+            "failed": false,
+            "icon": "text",
+            "itemId": 4,
+            "kind": "Text",
+            "meta": "From Pixel 8 · 4 min",
+            "nameInRow": false,
+            "pickLabel": "Select Meet at the east gate at 6.",
+            "pinned": false,
+            "title": "Meet at the east gate at 6."
+          },
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "iPhone: https://instagram.com/p/C9xQ2-travel-reel",
+            "failed": false,
+            "icon": "link",
+            "itemId": 3,
+            "kind": "Link",
+            "link": {
+              "host": "instagram.com",
+              "rest": "/p/C9xQ2-travel-reel"
+            },
+            "meta": "From iPhone · 12 min",
+            "nameInRow": false,
+            "pickLabel": "Select https://instagram.com/p/C9xQ2-travel-ree",
+            "pinned": false,
+            "title": "https://instagram.com/p/C9xQ2-travel-reel"
+          },
+          {
+            "actions": [
+              "view",
+              "more"
+            ],
+            "aria": "iPhone: beach.jpg",
+            "failed": false,
+            "fileName": "beach.jpg",
+            "icon": "image",
+            "itemId": 2,
+            "kind": "Photo",
+            "meta": "beach.jpg · 4.2 MB · iPhone",
+            "nameInRow": false,
+            "pickLabel": "Select beach.jpg",
+            "pinned": false,
+            "thumb": 2,
+            "title": "beach.jpg"
+          }
+        ],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "pinned with no pins"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 20,
+              "kind": "text",
+              "pinned": true,
+              "text": "Meet at the east gate at 6."
+            },
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            }
+          ],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 1,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "pinned"
+        }
+      ],
+      "expected": {
+        "cards": [
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "Pixel 8: Meet at the east gate at 6.",
+            "failed": false,
+            "icon": "text",
+            "itemId": 20,
+            "kind": "Text",
+            "meta": "From Pixel 8 · 4 min",
+            "nameInRow": false,
+            "pickLabel": "Select Meet at the east gate at 6.",
+            "pinned": true,
+            "title": "Meet at the east gate at 6."
+          }
+        ],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "",
+        "tab": "pinned",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 1,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "pinned lists only pins"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 20,
+              "kind": "text",
+              "pinned": true,
+              "text": "Meet at the east gate at 6."
+            },
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            }
+          ],
+          "filter": "media",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "pinned"
+        }
+      ],
+      "expected": {
+        "cards": [],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "empty": {
+          "action": "all",
+          "actionLabel": "Show all",
+          "face": "rest",
+          "sub": "Show all to see everything.",
+          "title": "No photos or videos pinned yet"
+        },
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": false
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": true
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "",
+        "tab": "pinned",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "pinned with a filter"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            }
+          ],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [
+            {
+              "code": "4719",
+              "createdAt": 1800000000000,
+              "deviceName": "Pixel 8",
+              "id": "r1"
+            }
+          ],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "Pixel 8: Meet at the east gate at 6.",
+            "failed": false,
+            "icon": "text",
+            "itemId": 4,
+            "kind": "Text",
+            "meta": "From Pixel 8 · 4 min",
+            "nameInRow": false,
+            "pickLabel": "Select Meet at the east gate at 6.",
+            "pinned": false,
+            "title": "Meet at the east gate at 6."
+          }
+        ],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [
+          {
+            "actions": [
+              {
+                "action": {
+                  "kind": "deny"
+                },
+                "disabled": false,
+                "label": "Deny",
+                "variant": "glass"
+              },
+              {
+                "action": {
+                  "kind": "allow"
+                },
+                "disabled": false,
+                "icon": "check",
+                "label": "Allow",
+                "variant": "primary"
+              }
+            ],
+            "body": {
+              "code": "4719",
+              "kind": "code"
+            },
+            "errors": [],
+            "held": false,
+            "kind": "pair",
+            "label": "A device wants to connect",
+            "lead": {
+              "kind": "bhai",
+              "state": "surprised"
+            },
+            "role": "alertDialog",
+            "sub": "Code 4719. Check it matches the phone.",
+            "title": "Pixel 8 wants to connect"
+          }
+        ],
+        "publicFix": false,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "a pending phone becomes a pairing row"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [
+            {
+              "code": "4719",
+              "createdAt": 1800000000000,
+              "deviceName": "Pixel 8",
+              "id": "r1"
+            },
+            {
+              "code": "1234",
+              "createdAt": 1800000000000,
+              "deviceName": "iPhone",
+              "id": "r2"
+            }
+          ],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "empty": {
+          "face": "rest",
+          "sub": "Copy something on this PC, or send text from a paired phone.",
+          "title": "Nothing shared yet"
+        },
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [
+          {
+            "actions": [
+              {
+                "action": {
+                  "kind": "deny"
+                },
+                "disabled": false,
+                "label": "Deny",
+                "variant": "glass"
+              },
+              {
+                "action": {
+                  "kind": "allow"
+                },
+                "disabled": false,
+                "icon": "check",
+                "label": "Allow",
+                "variant": "primary"
+              }
+            ],
+            "body": {
+              "code": "4719",
+              "kind": "code"
+            },
+            "errors": [],
+            "held": false,
+            "kind": "pair",
+            "label": "A device wants to connect",
+            "lead": {
+              "kind": "bhai",
+              "state": "surprised"
+            },
+            "role": "alertDialog",
+            "sub": "Code 4719. Check it matches the phone.",
+            "title": "Pixel 8 wants to connect"
+          },
+          {
+            "actions": [
+              {
+                "action": {
+                  "kind": "deny"
+                },
+                "disabled": false,
+                "label": "Deny",
+                "variant": "glass"
+              },
+              {
+                "action": {
+                  "kind": "allow"
+                },
+                "disabled": false,
+                "icon": "check",
+                "label": "Allow",
+                "variant": "primary"
+              }
+            ],
+            "body": {
+              "code": "1234",
+              "kind": "code"
+            },
+            "errors": [],
+            "held": false,
+            "kind": "pair",
+            "label": "A device wants to connect",
+            "lead": {
+              "kind": "bhai",
+              "state": "surprised"
+            },
+            "role": "alertDialog",
+            "sub": "Code 1234. Check it matches the phone.",
+            "title": "iPhone wants to connect"
+          }
+        ],
+        "publicFix": false,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "two pending phones"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "hello",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            }
+          ],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "Pixel 8: Meet at the east gate at 6.",
+            "failed": false,
+            "icon": "text",
+            "itemId": 4,
+            "kind": "Text",
+            "meta": "From Pixel 8 · 4 min",
+            "nameInRow": false,
+            "pickLabel": "Select Meet at the east gate at 6.",
+            "pinned": false,
+            "title": "Meet at the east gate at 6."
+          }
+        ],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "hello",
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "a draft is kept"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            }
+          ],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": false,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "Pixel 8: Meet at the east gate at 6.",
+            "failed": false,
+            "icon": "text",
+            "itemId": 4,
+            "kind": "Text",
+            "meta": "From Pixel 8 · 4 min",
+            "nameInRow": false,
+            "pickLabel": "Select Meet at the east gate at 6.",
+            "pinned": false,
+            "title": "Meet at the east gate at 6."
+          }
+        ],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "Bhai off has no face"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "calm",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            }
+          ],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "Pixel 8: Meet at the east gate at 6.",
+            "failed": false,
+            "icon": "text",
+            "itemId": 4,
+            "kind": "Text",
+            "meta": "From Pixel 8 · 4 min",
+            "nameInRow": false,
+            "pickLabel": "Select Meet at the east gate at 6.",
+            "pinned": false,
+            "title": "Meet at the east gate at 6."
+          }
+        ],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "calm energy rests"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            }
+          ],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": true,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "Pixel 8: Meet at the east gate at 6.",
+            "failed": false,
+            "icon": "text",
+            "itemId": 4,
+            "kind": "Text",
+            "meta": "From Pixel 8 · 4 min",
+            "nameInRow": false,
+            "pickLabel": "Select Meet at the east gate at 6.",
+            "pinned": false,
+            "title": "Meet at the east gate at 6."
+          }
+        ],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "reduced motion rests"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            },
+            {
+              "createdAt": 1799999400000,
+              "deviceId": null,
+              "direction": "pc->phone",
+              "file": {
+                "mime": "application/pdf",
+                "name": "kept.pdf",
+                "size": 4200000,
+                "state": "shelf",
+                "thumb": false
+              },
+              "id": 12,
+              "kind": "file",
+              "text": "kept.pdf"
+            },
+            {
+              "createdAt": 1799999280000,
+              "direction": "phone->pc",
+              "fromDevice": "iPhone",
+              "id": 3,
+              "kind": "text",
+              "text": "https://instagram.com/p/C9xQ2-travel-reel"
+            }
+          ],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [
+          {
+            "actions": [
+              "sendTo",
+              "remove"
+            ],
+            "aria": "This PC: kept.pdf",
+            "ext": "PDF",
+            "failed": false,
+            "fileName": "kept.pdf",
+            "icon": "file",
+            "itemId": 12,
+            "kind": "File",
+            "meta": "Kept on the shelf · choose a phone",
+            "nameInRow": true,
+            "pickLabel": "Select kept.pdf",
+            "pinned": false,
+            "title": "kept.pdf"
+          },
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "Pixel 8: Meet at the east gate at 6.",
+            "failed": false,
+            "icon": "text",
+            "itemId": 4,
+            "kind": "Text",
+            "meta": "From Pixel 8 · 4 min",
+            "nameInRow": false,
+            "pickLabel": "Select Meet at the east gate at 6.",
+            "pinned": false,
+            "title": "Meet at the east gate at 6."
+          },
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "iPhone: https://instagram.com/p/C9xQ2-travel-reel",
+            "failed": false,
+            "icon": "link",
+            "itemId": 3,
+            "kind": "Link",
+            "link": {
+              "host": "instagram.com",
+              "rest": "/p/C9xQ2-travel-reel"
+            },
+            "meta": "From iPhone · 12 min",
+            "nameInRow": false,
+            "pickLabel": "Select https://instagram.com/p/C9xQ2-travel-ree",
+            "pinned": false,
+            "title": "https://instagram.com/p/C9xQ2-travel-reel"
+          }
+        ],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "the shelf comes first even when it is older"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999400000,
+              "deviceId": "d2",
+              "direction": "phone->pc",
+              "file": {
+                "mime": "application/zip",
+                "name": "holiday.zip",
+                "size": 100000000,
+                "state": "receiving",
+                "thumb": false
+              },
+              "fromDevice": "iPhone",
+              "id": 10,
+              "kind": "file",
+              "text": "holiday.zip"
+            },
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            }
+          ],
+          "filter": "all",
+          "live": {
+            "10": {
+              "deviceId": "d2",
+              "direction": "phone->pc",
+              "done": 36000000,
+              "id": 10,
+              "name": "holiday.zip",
+              "size": 100000000,
+              "state": "receiving"
+            }
+          },
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [
+          {
+            "actions": [
+              "cancel",
+              "more"
+            ],
+            "aria": "iPhone: holiday.zip",
+            "ext": "ZIP",
+            "failed": false,
+            "fileName": "holiday.zip",
+            "icon": "file",
+            "itemId": 10,
+            "kind": "File",
+            "meta": "From iPhone · 36.0 of 100.0 MB",
+            "nameInRow": true,
+            "pickLabel": "Select holiday.zip",
+            "pinned": false,
+            "progress": 36.0,
+            "title": "holiday.zip"
+          },
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "Pixel 8: Meet at the east gate at 6.",
+            "failed": false,
+            "icon": "text",
+            "itemId": 4,
+            "kind": "Text",
+            "meta": "From Pixel 8 · 4 min",
+            "nameInRow": false,
+            "pickLabel": "Select Meet at the east gate at 6.",
+            "pinned": false,
+            "title": "Meet at the east gate at 6."
+          }
+        ],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "a receiving file shows its progress"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            }
+          ],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "recent"
+        }
+      ],
+      "expected": {
+        "cards": [
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "Pixel 8: Meet at the east gate at 6.",
+            "failed": false,
+            "icon": "text",
+            "itemId": 4,
+            "kind": "Text",
+            "meta": "From Pixel 8 · 4 min",
+            "nameInRow": false,
+            "pickLabel": "Select Meet at the east gate at 6.",
+            "pinned": false,
+            "title": "Meet at the east gate at 6."
+          }
+        ],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          }
+        ],
+        "draft": "",
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "one paired phone and one away"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 20,
+              "kind": "text",
+              "pinned": true,
+              "text": "Meet at the east gate at 6."
+            }
+          ],
+          "filter": "all",
+          "live": {},
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 0,
+          "publicBlocked": false,
+          "query": "zz",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "pinned"
+        }
+      ],
+      "expected": {
+        "cards": [],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "empty": {
+          "face": "rest",
+          "sub": "Looking through your history.",
+          "title": "Searching"
+        },
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "zz",
+        "tab": "pinned",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 0,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": false
+      },
+      "fn": "stripView",
+      "name": "pinned tab with a search"
+    },
+    {
+      "args": [
+        {
+          "devices": [
+            {
+              "connected": true,
+              "connectedAt": 1,
+              "id": "d1",
+              "name": "Pixel 8",
+              "secure": false
+            },
+            {
+              "connected": false,
+              "connectedAt": 1,
+              "id": "d2",
+              "name": "iPhone",
+              "secure": false
+            }
+          ],
+          "draft": "",
+          "energy": "lively",
+          "feed": [
+            {
+              "createdAt": 1799999760000,
+              "direction": "phone->pc",
+              "fromDevice": "Pixel 8",
+              "id": 4,
+              "kind": "text",
+              "text": "Meet at the east gate at 6."
+            },
+            {
+              "createdAt": 1799999280000,
+              "direction": "phone->pc",
+              "fromDevice": "iPhone",
+              "id": 3,
+              "kind": "text",
+              "text": "https://instagram.com/p/C9xQ2-travel-reel"
+            },
+            {
+              "createdAt": 1799999400000,
+              "deviceId": "d2",
+              "direction": "phone->pc",
+              "file": {
+                "mime": "image/jpeg",
+                "name": "beach.jpg",
+                "size": 4200000,
+                "state": "done",
+                "thumb": true
+              },
+              "fromDevice": "iPhone",
+              "id": 2,
+              "kind": "file",
+              "text": "beach.jpg"
+            },
+            {
+              "createdAt": 1799999940000,
+              "deviceId": "d1",
+              "direction": "pc->phone",
+              "file": {
+                "mime": "application/pdf",
+                "name": "report.pdf",
+                "size": 5000000,
+                "state": "sending",
+                "thumb": false
+              },
+              "fromDevice": "Pixel 8",
+              "id": 1,
+              "kind": "file",
+              "text": "report.pdf"
+            }
+          ],
+          "filter": "all",
+          "live": {
+            "1": {
+              "deviceId": "d1",
+              "direction": "pc->phone",
+              "done": 2100000,
+              "id": 1,
+              "name": "report.pdf",
+              "size": 5000000,
+              "state": "sending"
+            }
+          },
+          "now": 1800000000000,
+          "pending": [],
+          "pinnedCount": 3,
+          "publicBlocked": false,
+          "query": "",
+          "reducedMotion": false,
+          "serverItems": null,
+          "showBhai": true,
+          "tab": "recent",
+          "searchFocused": true
+        }
+      ],
+      "expected": {
+        "cards": [
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "Pixel 8: Meet at the east gate at 6.",
+            "failed": false,
+            "icon": "text",
+            "itemId": 4,
+            "kind": "Text",
+            "meta": "From Pixel 8 · 4 min",
+            "nameInRow": false,
+            "pickLabel": "Select Meet at the east gate at 6.",
+            "pinned": false,
+            "title": "Meet at the east gate at 6."
+          },
+          {
+            "actions": [
+              "copy",
+              "more"
+            ],
+            "aria": "iPhone: https://instagram.com/p/C9xQ2-travel-reel",
+            "failed": false,
+            "icon": "link",
+            "itemId": 3,
+            "kind": "Link",
+            "link": {
+              "host": "instagram.com",
+              "rest": "/p/C9xQ2-travel-reel"
+            },
+            "meta": "From iPhone · 12 min",
+            "nameInRow": false,
+            "pickLabel": "Select https://instagram.com/p/C9xQ2-travel-ree",
+            "pinned": false,
+            "title": "https://instagram.com/p/C9xQ2-travel-reel"
+          },
+          {
+            "actions": [
+              "view",
+              "more"
+            ],
+            "aria": "iPhone: beach.jpg",
+            "failed": false,
+            "fileName": "beach.jpg",
+            "icon": "image",
+            "itemId": 2,
+            "kind": "Photo",
+            "meta": "beach.jpg · 4.2 MB · iPhone",
+            "nameInRow": false,
+            "pickLabel": "Select beach.jpg",
+            "pinned": false,
+            "thumb": 2,
+            "title": "beach.jpg"
+          },
+          {
+            "actions": [
+              "cancel",
+              "more"
+            ],
+            "aria": "This PC: report.pdf",
+            "ext": "PDF",
+            "failed": false,
+            "fileName": "report.pdf",
+            "icon": "file",
+            "itemId": 1,
+            "kind": "File",
+            "meta": "To Pixel 8 · 2.1 of 5.0 MB",
+            "nameInRow": true,
+            "pickLabel": "Select report.pdf",
+            "pinned": false,
+            "progress": 42.0,
+            "title": "report.pdf"
+          }
+        ],
+        "composer": true,
+        "devices": [
+          {
+            "id": "d1",
+            "label": "Here now",
+            "name": "Pixel 8",
+            "presence": "here"
+          },
+          {
+            "id": "d2",
+            "label": "Away",
+            "name": "iPhone",
+            "presence": "away"
+          }
+        ],
+        "draft": "",
+        "face": "rest",
+        "filters": [
+          {
+            "filter": "all",
+            "label": "All",
+            "selected": true
+          },
+          {
+            "filter": "media",
+            "label": "Photos and videos",
+            "selected": false
+          },
+          {
+            "filter": "files",
+            "label": "Files",
+            "selected": false
+          }
+        ],
+        "pairings": [],
+        "publicFix": false,
+        "query": "",
+        "tab": "recent",
+        "tabs": [
+          {
+            "count": null,
+            "label": "Recent",
+            "tab": "recent"
+          },
+          {
+            "count": 3,
+            "label": "Pinned",
+            "tab": "pinned"
+          }
+        ],
+        "searchFocused": true
+      },
+      "fn": "stripView",
+      "name": "search field focused"
+    }
+  ]
+}

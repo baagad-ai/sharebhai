@@ -1,8 +1,8 @@
 import { useState, type RefObject } from "react";
 import type { AutoRead } from "./autoRead";
 import { Bhai, Button, Chip, Icon, Notice, Sheet } from "../ui";
-import type { SecureState } from "./secure";
-import styles from "./home.module.css";
+import type { SecureState } from "./secureInfo";
+import styles from "./connection.module.css";
 
 export interface ConnSheetProps {
   open: boolean;

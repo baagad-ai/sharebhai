@@ -1,0 +1,3242 @@
+{
+  "cases": [
+    {
+      "name": "a Public network shows in amber with the fix",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": true
+        }
+      ],
+      "expected": {
+        "text": "Public Wi-Fi blocks phones",
+        "tone": "warn",
+        "right": "fix",
+        "lead": {
+          "kind": "bhai",
+          "state": "worried"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "a Public network beats the no-phone state",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": true
+        }
+      ],
+      "expected": {
+        "text": "Public Wi-Fi blocks phones",
+        "tone": "warn",
+        "right": "fix"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "a Public network with Bhai off",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": false,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": true
+        }
+      ],
+      "expected": {
+        "text": "Public Wi-Fi blocks phones",
+        "tone": "warn",
+        "right": "fix",
+        "lead": {
+          "kind": "icon",
+          "name": "alert"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "a reaction speaks before a Public network",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": {
+            "state": "happy",
+            "text": "Sent"
+          },
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": true
+        }
+      ],
+      "expected": {
+        "text": "Sent"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "a notice does not speak before a Public network",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": true,
+          "notice": "Skipped a private copy"
+        }
+      ],
+      "expected": {
+        "text": "Public Wi-Fi blocks phones"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "rests as Bhai and one phone glyph when a phone is connected",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": "",
+        "right": "none",
+        "tone": "normal",
+        "phones": 1,
+        "transfer": false,
+        "error": false,
+        "lead": {
+          "kind": "bhai",
+          "state": "rest"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "counts three connected phones",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "a",
+              "name": "a",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "b",
+              "name": "b",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "c",
+              "name": "c",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d",
+              "name": "d",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": "",
+        "phones": 3,
+        "lead": {
+          "kind": "bhai",
+          "state": "rest"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "counts only the phones that are connected",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "a",
+              "name": "a",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "b",
+              "name": "b",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "phones": 1
+      },
+      "match": "subset"
+    },
+    {
+      "name": "blinks at rest",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": true,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "lead": {
+          "kind": "bhai",
+          "state": "blink"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "blink gives way to surprised",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": true,
+          "moving": [],
+          "pendingNames": [
+            "Pixel 8"
+          ],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "lead": {
+          "kind": "bhai",
+          "state": "surprised"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "blink gives way to sleepy",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": true,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "lead": {
+          "kind": "bhai",
+          "state": "sleepy"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "does not blink when Bhai is told to be Still",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "still",
+          "reducedMotion": false,
+          "blink": true,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "lead": {
+          "kind": "bhai",
+          "state": "rest"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "does not blink with reduced motion",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": true,
+          "blink": true,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "lead": {
+          "kind": "bhai",
+          "state": "rest"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "glances at something that arrived",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": {
+            "kind": "lastItem",
+            "text": "Photo from iPhone",
+            "em": "· now"
+          },
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": "Photo from iPhone",
+        "em": "· now",
+        "lead": {
+          "kind": "bhai",
+          "state": "glance"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "a glance without an em",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": {
+            "kind": "lastItem",
+            "text": "x"
+          },
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": "x",
+        "lead": {
+          "kind": "bhai",
+          "state": "glance"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "is surprised when a phone asks to join",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [
+            "Pixel 8"
+          ],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": "Pixel 8 wants to connect",
+        "right": "none",
+        "lead": {
+          "kind": "bhai",
+          "state": "surprised"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "names the first of several pairing phones",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [
+            "Pixel 8",
+            "iPad"
+          ],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": "Pixel 8 wants to connect"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "is busy with one file",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [
+            {
+              "id": 1,
+              "deviceId": "d1",
+              "direction": "phone->pc",
+              "name": "report.pdf",
+              "size": 100,
+              "done": 42,
+              "state": "receiving"
+            }
+          ],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": "report.pdf",
+        "right": "pct",
+        "pct": 42,
+        "transfer": true,
+        "lead": {
+          "kind": "bhai",
+          "state": "busy"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "is busy with many files",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [
+            {
+              "id": 1,
+              "deviceId": "d1",
+              "direction": "phone->pc",
+              "name": "f1",
+              "size": 100,
+              "done": 36,
+              "state": "receiving"
+            },
+            {
+              "id": 2,
+              "deviceId": "d1",
+              "direction": "phone->pc",
+              "name": "f2",
+              "size": 100,
+              "done": 100,
+              "state": "receiving"
+            },
+            {
+              "id": 3,
+              "deviceId": "d1",
+              "direction": "phone->pc",
+              "name": "f3",
+              "size": 100,
+              "done": 68,
+              "state": "receiving"
+            }
+          ],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": "3 files moving",
+        "pct": 68
+      },
+      "match": "subset"
+    },
+    {
+      "name": "floors the average percent",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [
+            {
+              "id": 1,
+              "deviceId": "d1",
+              "direction": "phone->pc",
+              "name": "f1",
+              "size": 100,
+              "done": 50,
+              "state": "receiving"
+            },
+            {
+              "id": 2,
+              "deviceId": "d1",
+              "direction": "phone->pc",
+              "name": "f2",
+              "size": 100,
+              "done": 51,
+              "state": "receiving"
+            }
+          ],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "pct": 50
+      },
+      "match": "subset"
+    },
+    {
+      "name": "ignores moving files while offline",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": false,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [
+            {
+              "id": 1,
+              "deviceId": "d1",
+              "direction": "phone->pc",
+              "name": "f1",
+              "size": 100,
+              "done": 50,
+              "state": "receiving"
+            }
+          ],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": "Reconnecting"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "is happy with the send result",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": {
+            "state": "happy",
+            "text": "Sent to iPhone"
+          },
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": "Sent to iPhone",
+        "right": "none",
+        "lead": {
+          "kind": "bhai",
+          "state": "happy"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "winks at the first pairing",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": {
+            "state": "wink",
+            "text": "Pixel 8 is connected"
+          },
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "lead": {
+          "kind": "bhai",
+          "state": "wink"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "turns a wink into a smile when Bhai is calm",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "calm",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": {
+            "state": "wink",
+            "text": "x"
+          },
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "lead": {
+          "kind": "bhai",
+          "state": "happy"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "is worried with Retry when a send failed, and nothing outranks it",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [
+            "Pixel 8"
+          ],
+          "failed": {
+            "text": "Couldn't send report.pdf",
+            "itemId": 4
+          },
+          "reaction": {
+            "state": "happy",
+            "text": "x"
+          },
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": "Couldn't send report.pdf",
+        "tone": "bad",
+        "right": "retry",
+        "error": true,
+        "lead": {
+          "kind": "bhai",
+          "state": "worried"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "shows the quiet notice at rest",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false,
+          "notice": "Skipped a private copy"
+        }
+      ],
+      "expected": {
+        "text": "Skipped a private copy",
+        "tone": "dim",
+        "right": "none",
+        "lead": {
+          "kind": "bhai",
+          "state": "rest"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "the quiet notice keeps sleepy when asleep",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": false,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false,
+          "notice": "Skipped a private copy"
+        }
+      ],
+      "expected": {
+        "lead": {
+          "kind": "bhai",
+          "state": "sleepy"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "an empty notice is no notice",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false,
+          "notice": ""
+        }
+      ],
+      "expected": {
+        "text": "",
+        "phones": 1
+      },
+      "match": "subset"
+    },
+    {
+      "name": "is sleepy while connecting",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": false,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": "Connecting",
+        "tone": "dim",
+        "lead": {
+          "kind": "bhai",
+          "state": "sleepy"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "is sleepy while reconnecting",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": false,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": "Reconnecting",
+        "tone": "dim",
+        "lead": {
+          "kind": "bhai",
+          "state": "sleepy"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "rests as Bhai alone when none is paired",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": "",
+        "right": "none",
+        "tone": "normal",
+        "phones": 0,
+        "lead": {
+          "kind": "bhai",
+          "state": "sleepy"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "sleeps as Bhai alone when every phone is away",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": "",
+        "phones": 0,
+        "lead": {
+          "kind": "bhai",
+          "state": "sleepy"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "sleeps when sharing is off",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": false,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "lead": {
+          "kind": "bhai",
+          "state": "sleepy"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "never shows the last item at rest",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": "",
+        "tone": "normal"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "rests without a line when nothing was shared",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": null,
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": "",
+        "tone": "normal"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "an error shows no phone glyph",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": true,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": {
+            "text": "x",
+            "itemId": 1
+          },
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "error": true,
+        "transfer": false,
+        "phones": 0
+      },
+      "match": "subset"
+    },
+    {
+      "name": "Bhai off rests as the kind icon alone",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": false,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "lead": {
+          "kind": "icon",
+          "name": "link"
+        },
+        "text": "",
+        "right": "none",
+        "phones": 1
+      },
+      "match": "subset"
+    },
+    {
+      "name": "Bhai off uses an image icon for a photo",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": false,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "beach.jpg",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8",
+            "file": {
+              "name": "beach.jpg",
+              "size": 1,
+              "mime": "image/jpeg",
+              "state": "done",
+              "thumb": true
+            }
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "lead": {
+          "kind": "icon",
+          "name": "image"
+        },
+        "text": ""
+      },
+      "match": "subset"
+    },
+    {
+      "name": "Bhai off uses a video icon for a video",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": false,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "beach.jpg",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8",
+            "file": {
+              "name": "beach.jpg",
+              "size": 1,
+              "mime": "video/mp4",
+              "state": "done",
+              "thumb": true
+            }
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "lead": {
+          "kind": "icon",
+          "name": "video"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "Bhai off uses a file icon for a document",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": false,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "beach.jpg",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8",
+            "file": {
+              "name": "beach.jpg",
+              "size": 1,
+              "mime": "application/pdf",
+              "state": "done",
+              "thumb": true
+            }
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "lead": {
+          "kind": "icon",
+          "name": "file"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "Bhai off uses a text icon for text",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": false,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "hello",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "lead": {
+          "kind": "icon",
+          "name": "text"
+        },
+        "text": ""
+      },
+      "match": "subset"
+    },
+    {
+      "name": "Bhai off still says when something failed",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": false,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": {
+            "text": "Couldn't send report.pdf",
+            "itemId": 1
+          },
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "lead": {
+          "kind": "icon",
+          "name": "alert"
+        },
+        "right": "retry"
+      },
+      "match": "subset"
+    },
+    {
+      "name": "Bhai off shows a check for a reaction",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": false,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": {
+            "state": "happy",
+            "text": "Sent"
+          },
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "lead": {
+          "kind": "icon",
+          "name": "check"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "Bhai off shows a phone for a pairing",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": false,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [
+            "Pixel 8"
+          ],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "phone->pc",
+            "kind": "text",
+            "text": "https://instagram.com/p/C9xQ2",
+            "createdAt": 1799999880000,
+            "fromDevice": "Pixel 8"
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "lead": {
+          "kind": "icon",
+          "name": "phone"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "Bhai off names an empty history",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": false,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": null,
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": "",
+        "lead": {
+          "kind": "icon",
+          "name": "phone"
+        }
+      },
+      "match": "subset"
+    },
+    {
+      "name": "Bhai off does not name the sender at rest",
+      "fn": "capsuleView",
+      "args": [
+        {
+          "loaded": true,
+          "live": true,
+          "sharingOn": true,
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 2,
+              "secure": false,
+              "connected": false
+            }
+          ],
+          "showBhai": false,
+          "energy": "lively",
+          "reducedMotion": false,
+          "blink": false,
+          "moving": [],
+          "pendingNames": [],
+          "failed": null,
+          "reaction": null,
+          "glance": null,
+          "last": {
+            "id": 1,
+            "direction": "pc->phone",
+            "kind": "text",
+            "text": "hello",
+            "createdAt": 1799999880000
+          },
+          "now": 1800000000000,
+          "publicBlocked": false
+        }
+      ],
+      "expected": {
+        "text": ""
+      },
+      "match": "subset"
+    },
+    {
+      "name": "names an item by kind and phone",
+      "fn": "itemLabel",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "https://instagram.com/p/C9xQ2",
+          "createdAt": 1799999880000,
+          "fromDevice": "Pixel 8"
+        }
+      ],
+      "expected": "Link from Pixel 8"
+    },
+    {
+      "name": "names text",
+      "fn": "itemLabel",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "hello",
+          "createdAt": 1799999880000,
+          "fromDevice": "Pixel 8"
+        }
+      ],
+      "expected": "Text from Pixel 8"
+    },
+    {
+      "name": "names a photo",
+      "fn": "itemLabel",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "https://instagram.com/p/C9xQ2",
+          "createdAt": 1799999880000,
+          "fromDevice": "Pixel 8",
+          "file": {
+            "name": "a.jpg",
+            "size": 1,
+            "mime": "image/png",
+            "state": "done",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": "Photo from Pixel 8"
+    },
+    {
+      "name": "names a video",
+      "fn": "itemLabel",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "https://instagram.com/p/C9xQ2",
+          "createdAt": 1799999880000,
+          "fromDevice": "Pixel 8",
+          "file": {
+            "name": "a.mp4",
+            "size": 1,
+            "mime": "video/mp4",
+            "state": "done",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": "Video from Pixel 8"
+    },
+    {
+      "name": "names a file",
+      "fn": "itemLabel",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "https://instagram.com/p/C9xQ2",
+          "createdAt": 1799999880000,
+          "fromDevice": "Pixel 8",
+          "file": {
+            "name": "a.pdf",
+            "size": 1,
+            "mime": "application/pdf",
+            "state": "done",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": "File from Pixel 8"
+    },
+    {
+      "name": "names text from this PC",
+      "fn": "itemLabel",
+      "args": [
+        {
+          "id": 1,
+          "direction": "pc->phone",
+          "kind": "text",
+          "text": "hello",
+          "createdAt": 1799999880000
+        }
+      ],
+      "expected": "Text from this PC"
+    },
+    {
+      "name": "names text sent to a phone",
+      "fn": "itemLabel",
+      "args": [
+        {
+          "id": 1,
+          "direction": "pc->phone",
+          "kind": "text",
+          "text": "hello",
+          "createdAt": 1799999880000,
+          "fromDevice": "iPhone"
+        }
+      ],
+      "expected": "Text to iPhone"
+    },
+    {
+      "name": "names a phone item with no phone name",
+      "fn": "itemLabel",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "https://instagram.com/p/C9xQ2",
+          "createdAt": 1799999880000
+        }
+      ],
+      "expected": "Link from a phone"
+    },
+    {
+      "name": "a link shows host and path without www",
+      "fn": "itemContent",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "https://www.Example.com/a/b?x=1#top",
+          "createdAt": 1799999880000,
+          "fromDevice": "Pixel 8"
+        }
+      ],
+      "expected": "example.com/a/b?x=1#top"
+    },
+    {
+      "name": "a link with only a host drops the slash",
+      "fn": "itemContent",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "https://example.com/",
+          "createdAt": 1799999880000,
+          "fromDevice": "Pixel 8"
+        }
+      ],
+      "expected": "example.com"
+    },
+    {
+      "name": "a link keeps a non-default port",
+      "fn": "itemContent",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "http://example.com:8080/x",
+          "createdAt": 1799999880000,
+          "fromDevice": "Pixel 8"
+        }
+      ],
+      "expected": "example.com:8080/x"
+    },
+    {
+      "name": "plain text stays whole, trimmed",
+      "fn": "itemContent",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "  hello there  ",
+          "createdAt": 1799999880000,
+          "fromDevice": "Pixel 8"
+        }
+      ],
+      "expected": "hello there"
+    },
+    {
+      "name": "a file shows its name",
+      "fn": "itemContent",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "beach.jpg",
+          "createdAt": 1799999880000,
+          "fromDevice": "Pixel 8",
+          "file": {
+            "name": "beach.jpg",
+            "size": 1,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": true
+          }
+        }
+      ],
+      "expected": "beach.jpg"
+    },
+    {
+      "name": "splits a link into its host and the rest",
+      "fn": "linkParts",
+      "args": [
+        "https://www.example.com/a?b=1#c"
+      ],
+      "expected": {
+        "host": "example.com",
+        "rest": "/a?b=1#c"
+      }
+    },
+    {
+      "name": "leaves text that is not a link whole",
+      "fn": "linkParts",
+      "args": [
+        "hello world"
+      ],
+      "expected": {
+        "host": "hello world",
+        "rest": ""
+      }
+    },
+    {
+      "name": "an empty query and fragment add nothing",
+      "fn": "linkParts",
+      "args": [
+        "https://example.com/a?#"
+      ],
+      "expected": {
+        "host": "example.com",
+        "rest": "/a"
+      }
+    },
+    {
+      "name": "a whole http address",
+      "fn": "isLink",
+      "args": [
+        "http://a.co"
+      ],
+      "expected": true
+    },
+    {
+      "name": "case-insensitive scheme",
+      "fn": "isLink",
+      "args": [
+        "HTTPS://a.co/x"
+      ],
+      "expected": true
+    },
+    {
+      "name": "padded with spaces",
+      "fn": "isLink",
+      "args": [
+        "  https://a.co  "
+      ],
+      "expected": true
+    },
+    {
+      "name": "a space inside is not a link",
+      "fn": "isLink",
+      "args": [
+        "https://a.co x"
+      ],
+      "expected": false
+    },
+    {
+      "name": "a scheme alone is not a link",
+      "fn": "isLink",
+      "args": [
+        "https://"
+      ],
+      "expected": false
+    },
+    {
+      "name": "other schemes are not links",
+      "fn": "isLink",
+      "args": [
+        "ftp://a.co"
+      ],
+      "expected": false
+    },
+    {
+      "name": "text that mentions a link is not a link",
+      "fn": "isLink",
+      "args": [
+        "see https://a.co"
+      ],
+      "expected": false
+    },
+    {
+      "name": "reacts to a new sent result",
+      "fn": "sendReaction",
+      "args": [
+        {
+          "id": 2,
+          "kind": "sent",
+          "text": "Sent to iPhone",
+          "itemId": null
+        },
+        1
+      ],
+      "expected": {
+        "state": "happy",
+        "text": "Sent to iPhone"
+      }
+    },
+    {
+      "name": "reacts once only",
+      "fn": "sendReaction",
+      "args": [
+        {
+          "id": 2,
+          "kind": "sent",
+          "text": "Sent to iPhone",
+          "itemId": null
+        },
+        2
+      ],
+      "expected": null
+    },
+    {
+      "name": "ignores no result",
+      "fn": "sendReaction",
+      "args": [
+        {
+          "id": 0,
+          "kind": "none",
+          "text": "",
+          "itemId": null
+        },
+        0
+      ],
+      "expected": null
+    },
+    {
+      "name": "ignores a failed result",
+      "fn": "sendReaction",
+      "args": [
+        {
+          "id": 3,
+          "kind": "failed",
+          "text": "Couldn't send report.pdf",
+          "itemId": 7
+        },
+        0
+      ],
+      "expected": null
+    },
+    {
+      "name": "stays failed while the item is failed",
+      "fn": "failedSend",
+      "args": [
+        {
+          "id": 3,
+          "kind": "failed",
+          "text": "Couldn't send report.pdf",
+          "itemId": 7
+        },
+        [
+          {
+            "id": 7,
+            "direction": "pc->phone",
+            "kind": "file",
+            "text": "report.pdf",
+            "createdAt": 1800000000000,
+            "file": {
+              "name": "report.pdf",
+              "size": 5,
+              "mime": "application/pdf",
+              "state": "failed",
+              "thumb": false
+            }
+          }
+        ]
+      ],
+      "expected": {
+        "text": "Couldn't send report.pdf",
+        "itemId": 7
+      }
+    },
+    {
+      "name": "clears once the item is offered again",
+      "fn": "failedSend",
+      "args": [
+        {
+          "id": 3,
+          "kind": "failed",
+          "text": "Couldn't send report.pdf",
+          "itemId": 7
+        },
+        [
+          {
+            "id": 7,
+            "direction": "pc->phone",
+            "kind": "file",
+            "text": "report.pdf",
+            "createdAt": 1800000000000,
+            "file": {
+              "name": "report.pdf",
+              "size": 5,
+              "mime": "application/pdf",
+              "state": "offered",
+              "thumb": false
+            }
+          }
+        ]
+      ],
+      "expected": null
+    },
+    {
+      "name": "clears once the item is gone",
+      "fn": "failedSend",
+      "args": [
+        {
+          "id": 3,
+          "kind": "failed",
+          "text": "Couldn't send report.pdf",
+          "itemId": 7
+        },
+        []
+      ],
+      "expected": null
+    },
+    {
+      "name": "ignores a sent result",
+      "fn": "failedSend",
+      "args": [
+        {
+          "id": 2,
+          "kind": "sent",
+          "text": "Sent to iPhone",
+          "itemId": null
+        },
+        [
+          {
+            "id": 7,
+            "direction": "pc->phone",
+            "kind": "file",
+            "text": "report.pdf",
+            "createdAt": 1800000000000,
+            "file": {
+              "name": "report.pdf",
+              "size": 5,
+              "mime": "application/pdf",
+              "state": "failed",
+              "thumb": false
+            }
+          }
+        ]
+      ],
+      "expected": null
+    },
+    {
+      "name": "ignores a failure with no item",
+      "fn": "failedSend",
+      "args": [
+        {
+          "id": 3,
+          "kind": "failed",
+          "text": "Couldn't send report.pdf",
+          "itemId": null
+        },
+        [
+          {
+            "id": 7,
+            "direction": "pc->phone",
+            "kind": "file",
+            "text": "report.pdf",
+            "createdAt": 1800000000000,
+            "file": {
+              "name": "report.pdf",
+              "size": 5,
+              "mime": "application/pdf",
+              "state": "failed",
+              "thumb": false
+            }
+          }
+        ]
+      ],
+      "expected": null
+    },
+    {
+      "name": "does nothing when no phone is new",
+      "fn": "pairedReaction",
+      "args": [
+        [
+          "d1",
+          "d2"
+        ],
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connectedAt": 1,
+            "secure": false,
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connectedAt": 2,
+            "secure": false,
+            "connected": false
+          }
+        ],
+        0,
+        null,
+        1800000000000
+      ],
+      "expected": null
+    },
+    {
+      "name": "winks for a new phone when it has not winked",
+      "fn": "pairedReaction",
+      "args": [
+        [
+          "d2"
+        ],
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connectedAt": 1,
+            "secure": false,
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connectedAt": 2,
+            "secure": false,
+            "connected": false
+          }
+        ],
+        0,
+        null,
+        1800000000000
+      ],
+      "expected": {
+        "state": "wink",
+        "text": "Pixel 8 is connected"
+      }
+    },
+    {
+      "name": "winks again after a day",
+      "fn": "pairedReaction",
+      "args": [
+        [
+          "d2"
+        ],
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connectedAt": 1,
+            "secure": false,
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connectedAt": 2,
+            "secure": false,
+            "connected": false
+          }
+        ],
+        1799913600000,
+        null,
+        1800000000000
+      ],
+      "expected": {
+        "state": "wink",
+        "text": "Pixel 8 is connected"
+      }
+    },
+    {
+      "name": "smiles instead inside a day",
+      "fn": "pairedReaction",
+      "args": [
+        [
+          "d2"
+        ],
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connectedAt": 1,
+            "secure": false,
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connectedAt": 2,
+            "secure": false,
+            "connected": false
+          }
+        ],
+        1799913600001,
+        null,
+        1800000000000
+      ],
+      "expected": {
+        "state": "happy",
+        "text": "Pixel 8 is connected"
+      }
+    },
+    {
+      "name": "never winks twice in a row",
+      "fn": "pairedReaction",
+      "args": [
+        [
+          "d2"
+        ],
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connectedAt": 1,
+            "secure": false,
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connectedAt": 2,
+            "secure": false,
+            "connected": false
+          }
+        ],
+        0,
+        "wink",
+        1800000000000
+      ],
+      "expected": {
+        "state": "happy",
+        "text": "Pixel 8 is connected"
+      }
+    },
+    {
+      "name": "names the newest of several new phones",
+      "fn": "pairedReaction",
+      "args": [
+        [],
+        [
+          {
+            "id": "d1",
+            "name": "Pixel 8",
+            "connectedAt": 1,
+            "secure": false,
+            "connected": true
+          },
+          {
+            "id": "d2",
+            "name": "iPhone",
+            "connectedAt": 2,
+            "secure": false,
+            "connected": false
+          }
+        ],
+        0,
+        null,
+        1800000000000
+      ],
+      "expected": {
+        "state": "wink",
+        "text": "iPhone is connected"
+      }
+    }
+  ]
+}

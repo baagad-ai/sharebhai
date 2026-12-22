@@ -3,6 +3,7 @@
 
 use std::path::Path;
 
+use super::facts::PickFacts;
 use super::*;
 use crate::files;
 use crate::menu::SendTarget;
@@ -72,6 +73,12 @@ impl Core {
     /// Keep a file on the shelf. It stays where it is: the shelf only remembers
     /// the path, it never copies.
     pub fn shelve_path(&self, path: &Path) -> Result<Item, CoreError> {
+        let item = self.shelve_one(path)?;
+        self.changed();
+        Ok(item)
+    }
+
+    fn shelve_one(&self, path: &Path) -> Result<Item, CoreError> {
         let meta =
             std::fs::metadata(path)
                 .ok()
@@ -90,7 +97,6 @@ impl Core {
             None,
             now_ms(),
         ))?;
-        self.changed();
         Ok(item)
     }
 
@@ -120,20 +126,17 @@ impl Core {
         }
     }
 
-    pub fn pick_view(&self) -> serde_json::Value {
+    pub fn pick_facts(&self) -> Option<PickFacts> {
         let pick = self.pick.lock().unwrap_or_else(|e| e.into_inner());
         if pick.paths.is_empty() {
-            return serde_json::Value::Null;
+            return None;
         }
-        let mut view = serde_json::json!({
-            "count": pick.files,
-            "name": pick.name,
-            "folders": pick.paths.len() - pick.files,
-        });
-        if !pick.errors.is_empty() {
-            view["errors"] = serde_json::json!(pick.errors);
-        }
-        view
+        Some(PickFacts {
+            count: pick.files,
+            name: pick.name.clone(),
+            folders: pick.paths.len() - pick.files,
+            errors: (!pick.errors.is_empty()).then(|| pick.errors.clone()),
+        })
     }
 
     pub fn finish_pick(&self, target: Option<&SendTarget>) -> Option<SendOutcome> {
@@ -229,8 +232,8 @@ impl Core {
         let mut done = Vec::new();
         for (path, name) in files.iter().zip(&names) {
             let result = match target {
-                SendTarget::Shelf => self.shelve_path(path).map(|i| vec![i]),
-                _ => self.offer_path(path, &targets),
+                SendTarget::Shelf => self.shelve_one(path).map(|i| vec![i]),
+                _ => self.offer_one(path, &targets),
             };
             match result {
                 Ok(items) => {
@@ -239,6 +242,9 @@ impl Core {
                 }
                 Err(_) => out.refused += 1,
             }
+        }
+        if !done.is_empty() {
+            self.changed();
         }
         match target {
             SendTarget::Shelf => out.shelved = done.len(),

@@ -3,6 +3,9 @@
 import type { FeedItem } from "../shared/feed";
 import type { Transfer } from "../shared/size";
 import { percent } from "../shared/size";
+import { ago } from "../shared/time";
+
+export { ago };
 import type { ClipState, PcState, PendingRequest } from "../pc/types";
 
 export type Mode = "rest" | "peek" | "strip" | "panel" | "drop" | "pick" | "setup";
@@ -173,15 +176,13 @@ const startOfDay = (ms: number) => {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 };
 
-export function dayLabel(ms: number, now: number): string {
+const DAY_FORMAT = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" });
+
+export function dayLabel(ms: number, now: number, format: Intl.DateTimeFormat = DAY_FORMAT): string {
   const days = Math.round((startOfDay(now) - startOfDay(ms)) / 86_400_000);
   if (days <= 0) return "Today";
   if (days === 1) return "Yesterday";
-  return new Date(ms).toLocaleDateString(undefined, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
+  return format.format(ms);
 }
 
 /** Newest first, grouped by calendar day. */
@@ -191,21 +192,19 @@ export function groupByDay(
 ): { label: string; items: FeedItem[] }[] {
   const sorted = [...items].sort((a, b) => b.createdAt - a.createdAt || b.id - a.id);
   const groups: { label: string; items: FeedItem[] }[] = [];
+  const labels = new Map<number, string>();
   for (const item of sorted) {
-    const label = dayLabel(item.createdAt, now);
+    const day = startOfDay(item.createdAt);
+    let label = labels.get(day);
+    if (label === undefined) {
+      label = dayLabel(item.createdAt, now);
+      labels.set(day, label);
+    }
     const last = groups[groups.length - 1];
     if (last && last.label === label) last.items.push(item);
     else groups.push({ label, items: [item] });
   }
   return groups;
-}
-
-export function ago(ms: number, now: number): string {
-  const s = Math.max(0, Math.round((now - ms) / 1000));
-  if (s < 45) return "now";
-  if (s < 3600) return `${Math.max(1, Math.round(s / 60))} min`;
-  if (s < 86_400) return `${Math.round(s / 3600)} h`;
-  return `${Math.round(s / 86_400)} d`;
 }
 
 // ---------- Saved history: sections, selection, confirmation ----------
@@ -234,28 +233,26 @@ export const sameSection = (a: Section, b: Section) =>
  * snapshot does not hold everything.
  */
 export function localList(feed: FeedItem[], section: Section, filter: KindFilter = "all", q = ""): FeedItem[] {
+  if (!isListSection(section)) return [];
   const needle = q.trim().toLowerCase();
   const matchesText = (i: FeedItem) => !needle || `${i.text} ${i.file?.name ?? ""}`.toLowerCase().includes(needle);
-  const newest = [...feed].sort((a, b) => b.id - a.id).filter((i) => matchesKind(i, filter) && matchesText(i));
-  switch (section.kind) {
-    case "received":
-      return newest.filter((i) => i.file && i.direction === "phone->pc");
-    case "sent":
-      return newest.filter((i) => i.file && i.direction === "pc->phone" && !isShelved(i));
-    case "moving":
-      return newest.filter((i) => isMoving(i));
-    case "pinned":
-      return newest.filter((i) => i.pinned);
-    case "board":
-      return newest.filter((i) => i.board === section.name);
-    case "devices":
-    case "addphone":
-    case "security":
-    case "settings":
-      return [];
-    default:
-      return newest;
-  }
+  const inSection = (i: FeedItem): boolean => {
+    switch (section.kind) {
+      case "received":
+        return !!i.file && i.direction === "phone->pc";
+      case "sent":
+        return !!i.file && i.direction === "pc->phone" && !isShelved(i);
+      case "moving":
+        return isMoving(i);
+      case "pinned":
+        return !!i.pinned;
+      case "board":
+        return i.board === section.name;
+      default:
+        return true;
+    }
+  };
+  return feed.filter((i) => inSection(i) && matchesKind(i, filter) && matchesText(i)).sort((a, b) => b.id - a.id);
 }
 
 /** What to ask the server for, or null when the snapshot is enough. */
@@ -416,9 +413,9 @@ export const pairedOn = (at: number) => shortDate(new Date(at), true);
 
 const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 
-export function whenLine(at: number, now: number): string {
+export function whenLine(at: number, now: number, format: Intl.DateTimeFormat = DAY_FORMAT): string {
   const d = new Date(at);
-  const day = dayLabel(at, now);
+  const day = dayLabel(at, now, format);
   const head = day === "Today" || day === "Yesterday" ? day : shortDate(d, d.getFullYear() !== new Date(now).getFullYear());
   return `${head}, ${hhmm(d)}`;
 }

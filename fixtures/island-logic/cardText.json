@@ -1,0 +1,1558 @@
+{
+  "cases": [
+    {
+      "name": "Text",
+      "fn": "kindLabel",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "Meet at the east gate",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8"
+        }
+      ],
+      "expected": "Text"
+    },
+    {
+      "name": "Link",
+      "fn": "kindLabel",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "https://instagram.com/p/C9xQ2",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8"
+        }
+      ],
+      "expected": "Link"
+    },
+    {
+      "name": "Photo",
+      "fn": "kindLabel",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": "Photo"
+    },
+    {
+      "name": "File",
+      "fn": "kindLabel",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "report.pdf",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "report.pdf",
+            "size": 4200000,
+            "mime": "application/pdf",
+            "state": "done",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": "File"
+    },
+    {
+      "name": "Video",
+      "fn": "kindLabel",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "clip.mp4",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "clip.mp4",
+            "size": 4200000,
+            "mime": "video/mp4",
+            "state": "done",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": "Video"
+    },
+    {
+      "name": "text",
+      "fn": "kindIcon",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "hello",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8"
+        }
+      ],
+      "expected": "text"
+    },
+    {
+      "name": "link",
+      "fn": "kindIcon",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "https://a.com/x",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8"
+        }
+      ],
+      "expected": "link"
+    },
+    {
+      "name": "image",
+      "fn": "kindIcon",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "a.jpg",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "a.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": "image"
+    },
+    {
+      "name": "file",
+      "fn": "kindIcon",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "a.pdf",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "a.pdf",
+            "size": 4200000,
+            "mime": "application/pdf",
+            "state": "done",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": "file"
+    },
+    {
+      "name": "video",
+      "fn": "kindIcon",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "a.mp4",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "a.mp4",
+            "size": 4200000,
+            "mime": "video/mp4",
+            "state": "done",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": "video"
+    },
+    {
+      "name": "a document has its name in a row",
+      "fn": "nameInRow",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "report.pdf",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "report.pdf",
+            "size": 4200000,
+            "mime": "application/pdf",
+            "state": "done",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": true
+    },
+    {
+      "name": "a photo keeps the name in the meta line",
+      "fn": "nameInRow",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": true
+          }
+        }
+      ],
+      "expected": false
+    },
+    {
+      "name": "a shelved photo has its name in a row",
+      "fn": "nameInRow",
+      "args": [
+        {
+          "id": 2,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "shelf",
+            "thumb": true
+          }
+        }
+      ],
+      "expected": true
+    },
+    {
+      "name": "text never has a name row",
+      "fn": "nameInRow",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "hi",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "name": "a document: size and device, name in its own row",
+      "fn": "cardMeta",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "report.pdf",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "report.pdf",
+            "size": 4200000,
+            "mime": "application/pdf",
+            "state": "done",
+            "thumb": false
+          }
+        },
+        {
+          "now": 1800000000000,
+          "live": {},
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ]
+        }
+      ],
+      "expected": "4.2 MB · iPhone"
+    },
+    {
+      "name": "a sent document: To and size",
+      "fn": "cardMeta",
+      "args": [
+        {
+          "id": 2,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "report-march.pdf",
+          "createdAt": 1800000000000,
+          "fromDevice": "Pixel 8",
+          "deviceId": "d1",
+          "file": {
+            "name": "report-march.pdf",
+            "size": 5000000,
+            "mime": "application/pdf",
+            "state": "done",
+            "thumb": false
+          }
+        },
+        {
+          "now": 1800000000000,
+          "live": {},
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ]
+        }
+      ],
+      "expected": "To Pixel 8 · 5.0 MB"
+    },
+    {
+      "name": "a photo keeps its name in the line",
+      "fn": "cardMeta",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": true
+          }
+        },
+        {
+          "now": 1800000000000,
+          "live": {},
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ]
+        }
+      ],
+      "expected": "beach.jpg · 4.2 MB · iPhone"
+    },
+    {
+      "name": "a shelved photo",
+      "fn": "cardMeta",
+      "args": [
+        {
+          "id": 2,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "shelf",
+            "thumb": true
+          }
+        },
+        {
+          "now": 1800000000000,
+          "live": {},
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ]
+        }
+      ],
+      "expected": "Kept on the shelf · choose a phone"
+    },
+    {
+      "name": "text: From and the age",
+      "fn": "cardMeta",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "Meet at the east gate",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8"
+        },
+        {
+          "now": 1800000000000,
+          "live": {},
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ]
+        }
+      ],
+      "expected": "From Pixel 8 · 4 min"
+    },
+    {
+      "name": "text from this PC",
+      "fn": "cardMeta",
+      "args": [
+        {
+          "id": 1,
+          "direction": "pc->phone",
+          "kind": "text",
+          "text": "hi",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8"
+        },
+        {
+          "now": 1800000000000,
+          "live": {},
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ]
+        }
+      ],
+      "expected": "From this PC · 4 min"
+    },
+    {
+      "name": "text with a board",
+      "fn": "cardMeta",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "hi",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8",
+          "board": "Trip"
+        },
+        {
+          "now": 1800000000000,
+          "live": {},
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ]
+        }
+      ],
+      "expected": "From Pixel 8 · 4 min · Trip"
+    },
+    {
+      "name": "text with no phone name",
+      "fn": "cardMeta",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "hi",
+          "createdAt": 1799999760000
+        },
+        {
+          "now": 1800000000000,
+          "live": {},
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ]
+        }
+      ],
+      "expected": "From A phone · 4 min"
+    },
+    {
+      "name": "progress to the phone while sending",
+      "fn": "cardMeta",
+      "args": [
+        {
+          "id": 2,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "report.pdf",
+          "createdAt": 1800000000000,
+          "fromDevice": "Pixel 8",
+          "deviceId": "d1",
+          "file": {
+            "name": "report.pdf",
+            "size": 5000000,
+            "mime": "application/pdf",
+            "state": "sending",
+            "thumb": false
+          }
+        },
+        {
+          "now": 1800000000000,
+          "live": {
+            "2": {
+              "id": 2,
+              "deviceId": "d1",
+              "direction": "pc->phone",
+              "name": "x",
+              "size": 5000000,
+              "done": 2100000,
+              "state": "sending"
+            }
+          },
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ]
+        }
+      ],
+      "expected": "To Pixel 8 · 2.1 of 5.0 MB"
+    },
+    {
+      "name": "progress from the phone while receiving",
+      "fn": "cardMeta",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "a.zip",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "a.zip",
+            "size": 5000000,
+            "mime": "application/zip",
+            "state": "receiving",
+            "thumb": false
+          }
+        },
+        {
+          "now": 1800000000000,
+          "live": {
+            "2": {
+              "id": 2,
+              "deviceId": "d2",
+              "direction": "phone->pc",
+              "name": "a.zip",
+              "size": 5000000,
+              "done": 1000000,
+              "state": "receiving"
+            }
+          },
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ]
+        }
+      ],
+      "expected": "From iPhone · 1.0 of 5.0 MB"
+    },
+    {
+      "name": "a file with a board",
+      "fn": "cardMeta",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": true
+          },
+          "board": "Trip"
+        },
+        {
+          "now": 1800000000000,
+          "live": {},
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ]
+        }
+      ],
+      "expected": "beach.jpg · 4.2 MB · iPhone · Trip"
+    },
+    {
+      "name": "a failed send says who it was for",
+      "fn": "cardMeta",
+      "args": [
+        {
+          "id": 2,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "report.pdf",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "report.pdf",
+            "size": 4200000,
+            "mime": "application/pdf",
+            "state": "failed",
+            "thumb": false
+          }
+        },
+        {
+          "now": 1800000000000,
+          "live": {},
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ]
+        }
+      ],
+      "expected": "4.2 MB · To iPhone"
+    },
+    {
+      "name": "a failed receive says who it came from",
+      "fn": "cardMeta",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "report.pdf",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "report.pdf",
+            "size": 4200000,
+            "mime": "application/pdf",
+            "state": "failed",
+            "thumb": false
+          }
+        },
+        {
+          "now": 1800000000000,
+          "live": {},
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ]
+        }
+      ],
+      "expected": "4.2 MB · From iPhone"
+    },
+    {
+      "name": "a phone name from the paired device when the item has none",
+      "fn": "cardMeta",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "deviceId": "d1",
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": true
+          }
+        },
+        {
+          "now": 1800000000000,
+          "live": {},
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ]
+        }
+      ],
+      "expected": "beach.jpg · 4.2 MB · Pixel 8"
+    },
+    {
+      "name": "an unknown phone",
+      "fn": "cardMeta",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "deviceId": "zz",
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": true
+          }
+        },
+        {
+          "now": 1800000000000,
+          "live": {},
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ]
+        }
+      ],
+      "expected": "beach.jpg · 4.2 MB · a phone"
+    },
+    {
+      "name": "an offer that waits for an away phone",
+      "fn": "cardMeta",
+      "args": [
+        {
+          "id": 2,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "report.pdf",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "report.pdf",
+            "size": 4200000,
+            "mime": "application/pdf",
+            "state": "offered",
+            "thumb": false
+          }
+        },
+        {
+          "now": 1800000000000,
+          "live": {},
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ]
+        }
+      ],
+      "expected": "4.2 MB · Waits until iPhone opens sharebhai"
+    },
+    {
+      "name": "an offer for a phone that is here",
+      "fn": "cardMeta",
+      "args": [
+        {
+          "id": 2,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "report.pdf",
+          "createdAt": 1800000000000,
+          "fromDevice": "Pixel 8",
+          "deviceId": "d1",
+          "file": {
+            "name": "report.pdf",
+            "size": 4200000,
+            "mime": "application/pdf",
+            "state": "offered",
+            "thumb": false
+          }
+        },
+        {
+          "now": 1800000000000,
+          "live": {},
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ]
+        }
+      ],
+      "expected": "4.2 MB · Ready for Pixel 8 to download"
+    },
+    {
+      "name": "a finished send of a photo",
+      "fn": "cardMeta",
+      "args": [
+        {
+          "id": 2,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "fromDevice": "Pixel 8",
+          "deviceId": "d1",
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": true
+          }
+        },
+        {
+          "now": 1800000000000,
+          "live": {},
+          "devices": [
+            {
+              "id": "d1",
+              "name": "Pixel 8",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": true
+            },
+            {
+              "id": "d2",
+              "name": "iPhone",
+              "connectedAt": 1,
+              "secure": false,
+              "connected": false
+            }
+          ]
+        }
+      ],
+      "expected": "beach.jpg · 4.2 MB · Sent to Pixel 8"
+    },
+    {
+      "name": "failed from the item state",
+      "fn": "isFailed",
+      "args": [
+        {
+          "id": 2,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "report.pdf",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "report.pdf",
+            "size": 4200000,
+            "mime": "application/pdf",
+            "state": "failed",
+            "thumb": false
+          }
+        },
+        {}
+      ],
+      "expected": true
+    },
+    {
+      "name": "failed from the live transfer",
+      "fn": "isFailed",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "a.pdf",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "a.pdf",
+            "size": 4200000,
+            "mime": "application/pdf",
+            "state": "done",
+            "thumb": false
+          }
+        },
+        {
+          "2": {
+            "id": 2,
+            "deviceId": "d",
+            "direction": "phone->pc",
+            "name": "x",
+            "size": 1,
+            "done": 0,
+            "state": "failed"
+          }
+        }
+      ],
+      "expected": true
+    },
+    {
+      "name": "a done file is not failed",
+      "fn": "isFailed",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "a.pdf",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "a.pdf",
+            "size": 4200000,
+            "mime": "application/pdf",
+            "state": "done",
+            "thumb": false
+          }
+        },
+        {}
+      ],
+      "expected": false
+    },
+    {
+      "name": "text has no state",
+      "fn": "stateOf",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "x",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8"
+        },
+        {}
+      ],
+      "expected": ""
+    },
+    {
+      "name": "the live state wins",
+      "fn": "stateOf",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "a.pdf",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "a.pdf",
+            "size": 4200000,
+            "mime": "application/pdf",
+            "state": "done",
+            "thumb": false
+          }
+        },
+        {
+          "2": {
+            "id": 2,
+            "deviceId": "d1",
+            "direction": "pc->phone",
+            "name": "x",
+            "size": 5000000,
+            "done": 0,
+            "state": "sending"
+          }
+        }
+      ],
+      "expected": "sending"
+    },
+    {
+      "name": "a failed send",
+      "fn": "failedLine",
+      "args": [
+        {
+          "id": 2,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "report.pdf",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "report.pdf",
+            "size": 4200000,
+            "mime": "application/pdf",
+            "state": "failed",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": "Couldn't send report.pdf"
+    },
+    {
+      "name": "a failed receive says how to recover",
+      "fn": "failedLine",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "report.pdf",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "report.pdf",
+            "size": 4200000,
+            "mime": "application/pdf",
+            "state": "failed",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": "Couldn't receive report.pdf. Ask the phone to send it again."
+    },
+    {
+      "name": "text has no name",
+      "fn": "failedLine",
+      "args": [
+        {
+          "id": 1,
+          "direction": "pc->phone",
+          "kind": "text",
+          "text": "x",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8"
+        }
+      ],
+      "expected": "Couldn't send this item"
+    },
+    {
+      "name": "names the phone",
+      "fn": "senderOf",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "x",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8"
+        }
+      ],
+      "expected": "Pixel 8"
+    },
+    {
+      "name": "an unnamed phone",
+      "fn": "senderOf",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "x",
+          "createdAt": 1799999760000
+        }
+      ],
+      "expected": "A phone"
+    },
+    {
+      "name": "this PC",
+      "fn": "senderOf",
+      "args": [
+        {
+          "id": 1,
+          "direction": "pc->phone",
+          "kind": "text",
+          "text": "x",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8"
+        }
+      ],
+      "expected": "This PC"
+    },
+    {
+      "name": "names a file",
+      "fn": "pickLabel",
+      "args": [
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": "Select beach.jpg"
+    },
+    {
+      "name": "names text",
+      "fn": "pickLabel",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "Meet at the east gate at 6.",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8"
+        }
+      ],
+      "expected": "Select Meet at the east gate at 6."
+    },
+    {
+      "name": "cuts at 40",
+      "fn": "pickLabel",
+      "args": [
+        {
+          "id": 1,
+          "direction": "phone->pc",
+          "kind": "text",
+          "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "createdAt": 1799999760000,
+          "fromDevice": "Pixel 8"
+        }
+      ],
+      "expected": "Select xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "name": "no change says nothing",
+      "fn": "transitionLine",
+      "args": [
+        "receiving",
+        "receiving",
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "receiving",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": ""
+    },
+    {
+      "name": "no earlier state says nothing",
+      "fn": "transitionLine",
+      "args": [
+        null,
+        "done",
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": ""
+    },
+    {
+      "name": "announces the start of a receive",
+      "fn": "transitionLine",
+      "args": [
+        "done",
+        "receiving",
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "receiving",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": "Receiving beach.jpg"
+    },
+    {
+      "name": "announces the start of a send",
+      "fn": "transitionLine",
+      "args": [
+        "offered",
+        "sending",
+        {
+          "id": 2,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "sending",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": "Sending beach.jpg"
+    },
+    {
+      "name": "announces a receive ending",
+      "fn": "transitionLine",
+      "args": [
+        "receiving",
+        "done",
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": "Received beach.jpg"
+    },
+    {
+      "name": "announces a send ending",
+      "fn": "transitionLine",
+      "args": [
+        "sending",
+        "done",
+        {
+          "id": 2,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": "Sent beach.jpg"
+    },
+    {
+      "name": "announces a failed send",
+      "fn": "transitionLine",
+      "args": [
+        "sending",
+        "failed",
+        {
+          "id": 2,
+          "direction": "pc->phone",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "failed",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": "Couldn't send beach.jpg"
+    },
+    {
+      "name": "announces a failed receive",
+      "fn": "transitionLine",
+      "args": [
+        "receiving",
+        "failed",
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "failed",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": "Couldn't receive beach.jpg. Ask the phone to send it again."
+    },
+    {
+      "name": "an offer becoming done says nothing",
+      "fn": "transitionLine",
+      "args": [
+        "offered",
+        "done",
+        {
+          "id": 2,
+          "direction": "phone->pc",
+          "kind": "file",
+          "text": "beach.jpg",
+          "createdAt": 1800000000000,
+          "fromDevice": "iPhone",
+          "deviceId": "d2",
+          "file": {
+            "name": "beach.jpg",
+            "size": 4200000,
+            "mime": "image/jpeg",
+            "state": "done",
+            "thumb": false
+          }
+        }
+      ],
+      "expected": ""
+    }
+  ]
+}

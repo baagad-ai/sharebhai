@@ -1,0 +1,52 @@
+{
+ "surface": "pick",
+ "view": {
+  "face": "glance",
+  "heading": "Send Screenshot_2026-12-11_at_17.41.22_final_final_v3_really_long_name_for_the_overlap_check.jpg to",
+  "shownHeading": "Send Screenshot_2026-12-11_at_17.41.22…_check.jpg to",
+  "cancel": {
+   "action": {
+    "kind": "cancelPick"
+   },
+   "label": "Cancel · Esc",
+   "variant": "quiet",
+   "disabled": false
+  },
+  "targets": [
+   {
+    "id": "all",
+    "title": "All phones",
+    "sub": "2 phones",
+    "icon": "phones",
+    "tone": "default"
+   },
+   {
+    "id": "d3",
+    "title": "Pixel 8 Pro of a person with a very long name",
+    "sub": "Ready",
+    "icon": "phone",
+    "tone": "default"
+   },
+   {
+    "id": "d2",
+    "title": "iPhone",
+    "sub": "Waits until it opens sharebhai",
+    "icon": "phone",
+    "tone": "away"
+   },
+   {
+    "id": "shelf",
+    "title": "Keep on shelf",
+    "sub": "Choose later",
+    "icon": "shelf",
+    "tone": "default"
+   }
+  ],
+  "hot": "d3",
+  "busy": false,
+  "errors": [
+   "That phone is no longer paired. Pair it again, then send again."
+  ],
+  "hint": "Arrow keys move · Enter sends"
+ }
+}

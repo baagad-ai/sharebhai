@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { shareStructure } from "../shared/structural";
+import { ProgressStore } from "./progressStore";
 import { fetchState } from "./api";
 import type { Transfer } from "../shared/size";
 import type { PcState } from "./types";
@@ -13,11 +15,10 @@ const POLL_MS = 2000;
 export function useLiveState(): {
   state: PcState | null;
   live: boolean;
-  /** Newest progress for each file that moved, by history id. */
-  progress: Record<number, Transfer>;
+  progress: ProgressStore;
 } {
   const [state, setState] = useState<PcState | null>(null);
-  const [progress, setProgress] = useState<Record<number, Transfer>>({});
+  const [progress] = useState(() => new ProgressStore());
   const [live, setLive] = useState(false);
 
   useEffect(() => {
@@ -34,7 +35,7 @@ export function useLiveState(): {
       if (poll) return;
       poll = setInterval(async () => {
         const s = await fetchState();
-        if (s && !closed) setState(s);
+        if (s && !closed) setState((prev) => shareStructure(prev, s));
       }, POLL_MS);
     };
 
@@ -48,14 +49,10 @@ export function useLiveState(): {
         try {
           const m = JSON.parse(e.data) as { type: string; state: PcState; transfer: Transfer };
           if (m.type === "state") {
-            setState(m.state);
-            // A snapshot is the truth for what is moving; finished ones are dropped.
-            setProgress((p) => {
-              const live = new Set(m.state.transfers.map((t) => t.id));
-              return Object.fromEntries(Object.entries(p).filter(([id]) => live.has(Number(id))));
-            });
+            setState((prev) => shareStructure(prev, m.state));
+            progress.keepOnly(new Set(m.state.transfers.map((t) => t.id)));
           } else if (m.type === "progress") {
-            setProgress((p) => ({ ...p, [m.transfer.id]: m.transfer }));
+            progress.set(m.transfer);
           }
         } catch {
           /* ignore a malformed frame */
@@ -76,7 +73,7 @@ export function useLiveState(): {
       stopPolling();
       ws?.close();
     };
-  }, []);
+  }, [progress]);
 
   return { state, live, progress };
 }

@@ -1,0 +1,43 @@
+{
+ "surface": "drop",
+ "view": {
+  "face": "glance",
+  "title": "Drop to send",
+  "chip": {
+   "name": "report.pdf",
+   "more": 2
+  },
+  "hint": "Esc cancels",
+  "targets": [
+   {
+    "id": "all",
+    "title": "All phones",
+    "sub": "2 phones",
+    "icon": "phones",
+    "tone": "default"
+   },
+   {
+    "id": "d1",
+    "title": "Pixel 8",
+    "sub": "Ready",
+    "icon": "phone",
+    "tone": "default"
+   },
+   {
+    "id": "d2",
+    "title": "iPhone",
+    "sub": "Waits until it opens sharebhai",
+    "icon": "phone",
+    "tone": "away"
+   },
+   {
+    "id": "shelf",
+    "title": "Keep on shelf",
+    "sub": "Choose later",
+    "icon": "shelf",
+    "tone": "default"
+   }
+  ],
+  "hot": "d1"
+ }
+}

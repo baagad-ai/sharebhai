@@ -4,10 +4,17 @@
 //! hotkey and hiding it behind full-screen apps.
 //!
 //! Click-through: the page POSTs its visible shape to the server (loopback,
-//! behind the PC guard). A 30 ms thread, running only while the island is
-//! shown, compares the cursor with that shape and toggles
+//! behind the PC guard). A thread, running only while the island is shown,
+//! compares the cursor with that shape (every 30 ms near it, less often the
+//! further away the pointer is) and toggles
 //! set_ignore_cursor_events. The window has no Tauri IPC (no capability names
 //! it), so a compromised page cannot call any native command.
+
+mod exec;
+mod life;
+pub mod panel;
+
+pub mod native;
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -16,7 +23,8 @@ use std::time::Duration;
 
 use phone_share::core::Core;
 use phone_share::island::{
-    Rect, covers, drag_files_json, drag_zone, hit, place_top_center, target_at,
+    POLL_FAST, Rect, covers, drag_files_json, drag_zone, hides_for_fullscreen, hit,
+    place_top_center, poll_delay, target_at,
 };
 use phone_share::menu::SendTarget;
 use tauri::{
@@ -25,12 +33,23 @@ use tauri::{
 };
 
 pub const LABEL: &str = "island";
+pub const PANEL: &str = "panel";
 /// The panel's largest box plus room for its shadow, in logical px.
-const LOGICAL: (f64, f64) = (1360.0, 860.0);
-const HIT_EVERY: Duration = Duration::from_millis(30);
+pub(crate) const LOGICAL: (f64, f64) = (1360.0, 860.0);
 const WATCH_EVERY: Duration = Duration::from_secs(1);
+const REST_BEFORE_LOW_MEMORY: u32 = 20;
 /// CSS px added around the shape so its edge is easy to reach.
 const EDGE: f64 = 2.0;
+
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+pub enum Route {
+    InIsland,
+    Host,
+}
+
+pub fn route(native: bool) -> Route {
+    if native { Route::Host } else { Route::InIsland }
+}
 
 pub struct Island {
     core: Arc<Core>,
@@ -46,11 +65,31 @@ pub struct Island {
     /// The drop target last reported to the page.
     hot: std::sync::Mutex<Option<String>>,
     hit_thread: std::sync::Mutex<Option<Thread>>,
+    panel_thread: std::sync::Mutex<Option<Thread>>,
+    memory_low: AtomicBool,
+    web_live: AtomicBool,
 }
 
 impl Island {
-    fn shown(&self) -> bool {
+    fn visible(&self) -> bool {
         !self.user_hidden.load(Ordering::Relaxed) && !self.behind_fullscreen.load(Ordering::Relaxed)
+    }
+
+    fn shown(&self) -> bool {
+        self.visible() && !self.web_live.load(Ordering::Relaxed)
+    }
+
+    fn panel_shown(&self) -> bool {
+        self.visible() && self.web_live.load(Ordering::Relaxed)
+    }
+
+    pub fn web_live(&self) -> bool {
+        self.web_live.load(Ordering::Relaxed)
+    }
+
+    pub fn set_web_live(&self, app: &AppHandle, live: bool) {
+        self.web_live.store(live, Ordering::Relaxed);
+        self.apply(app);
     }
 
     fn window(app: &AppHandle) -> Option<WebviewWindow> {
@@ -59,6 +98,18 @@ impl Island {
 
     /// Show or hide the window to match the two reasons it may be hidden.
     fn apply(&self, app: &AppHandle) {
+        if let Some(p) = app.get_webview_window(PANEL)
+            && self.web_live.load(Ordering::Relaxed)
+        {
+            if self.visible() {
+                let _ = p.show();
+                if let Some(t) = self.panel_thread.lock().ok().and_then(|g| g.clone()) {
+                    t.unpark();
+                }
+            } else {
+                let _ = p.hide();
+            }
+        }
         let Some(w) = Self::window(app) else { return };
         if self.shown() {
             place(app, &w);
@@ -68,6 +119,16 @@ impl Island {
             }
         } else {
             let _ = w.hide();
+            self.set_memory_low(app, true);
+        }
+    }
+
+    fn set_memory_low(&self, app: &AppHandle, low: bool) {
+        if self.memory_low.swap(low, Ordering::Relaxed) == low {
+            return;
+        }
+        if let Some(w) = Self::window(app) {
+            set_memory_target(&w, low);
         }
     }
 
@@ -187,7 +248,11 @@ impl Island {
 
     /// Open the panel's "Add a phone" view (the tray entry).
     pub fn add_phone(&self, app: &AppHandle) {
-        if let Some(w) = Self::window(app) {
+        if route(native::enabled()) == Route::Host {
+            if let Some(web) = app.try_state::<Arc<panel::WebHandle>>() {
+                web.open(phone_share::island::view::WebSurface::AddPhone);
+            }
+        } else if let Some(w) = Self::window(app) {
             let _ =
                 w.eval("window.__island && window.__island.addPhone && window.__island.addPhone()");
         }
@@ -201,17 +266,28 @@ impl Island {
 
     /// Replay the tour (the tray entry).
     pub fn tour(&self, app: &AppHandle) {
-        if let Some(w) = Self::window(app) {
+        if route(native::enabled()) == Route::Host {
+            if let Some(web) = app.try_state::<Arc<panel::WebHandle>>() {
+                web.open(phone_share::island::view::WebSurface::Tour);
+            }
+        } else if let Some(w) = Self::window(app) {
             let _ = w.eval("window.__island && window.__island.tour && window.__island.tour()");
         }
     }
 
     /// Ctrl+Shift+Space. The page owns the state; Rust only tells it.
     pub fn toggle_strip(&self, app: &AppHandle) {
+        if self.web_live() {
+            if let Some(web) = app.try_state::<Arc<panel::WebHandle>>() {
+                web.leave(phone_share::island::view::LeaveTo::Rest);
+            }
+            return;
+        }
         if !self.shown() {
             return;
         }
         let Some(w) = Self::window(app) else { return };
+        self.set_memory_low(app, false);
         // Keyboard focus is needed to open the strip (Esc, "/" search). When
         // it closes, leave focus where it is.
         if matches!(self.core.island_shape().mode.as_str(), "rest" | "peek" | "") {
@@ -222,7 +298,7 @@ impl Island {
 }
 
 /// Put the window at the top centre of the work area of the monitor under the pointer.
-fn place(app: &AppHandle, w: &WebviewWindow) {
+pub(crate) fn place(app: &AppHandle, w: &WebviewWindow) {
     let Ok(cur) = app.cursor_position() else {
         return;
     };
@@ -250,10 +326,67 @@ fn place(app: &AppHandle, w: &WebviewWindow) {
     let _ = w.set_position(pos);
 }
 
+/// An owned window gets no taskbar or dock button and no Alt+Tab entry.
+/// Without an owner, tao gives every window WS_EX_APPWINDOW. One owner serves
+/// the island and the panel host; it is created on the main thread, never
+/// shown, and lives as long as the process.
+#[cfg(windows)]
+pub(crate) fn hidden_owner() -> Result<windows::Win32::Foundation::HWND, String> {
+    use std::sync::OnceLock;
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::{CreateWindowExW, WS_EX_TOOLWINDOW, WS_POPUP};
+    use windows::core::w;
+
+    static OWNER: OnceLock<isize> = OnceLock::new();
+    if let Some(&h) = OWNER.get() {
+        return Ok(HWND(h as _));
+    }
+    // SAFETY: creates a plain window of the system STATIC class on the main
+    // thread, which owns every sharebhai window, and never shows it.
+    let h = unsafe {
+        CreateWindowExW(
+            WS_EX_TOOLWINDOW,
+            w!("STATIC"),
+            w!("sharebhai island owner"),
+            WS_POPUP,
+            0,
+            0,
+            0,
+            0,
+            None,
+            None,
+            None,
+            None,
+        )
+    }
+    .map_err(|e| format!("Could not open the island: {e}"))?;
+    Ok(HWND(*OWNER.get_or_init(|| h.0 as isize) as _))
+}
+
 /// Build the window and start its two small threads.
+pub fn detached(core: Arc<Core>) -> Arc<Island> {
+    Arc::new(Island {
+        core,
+        hwnd: 0,
+        user_hidden: AtomicBool::new(false),
+        behind_fullscreen: AtomicBool::new(false),
+        dragging: AtomicBool::new(false),
+        tray_open: AtomicBool::new(false),
+        files: std::sync::Mutex::new("null".to_string()),
+        hot: std::sync::Mutex::new(None),
+        hit_thread: std::sync::Mutex::new(None),
+        memory_low: AtomicBool::new(false),
+        web_live: AtomicBool::new(false),
+        panel_thread: std::sync::Mutex::new(None),
+    })
+}
+
 pub fn create(app: &AppHandle, core: Arc<Core>) -> Result<Arc<Island>, String> {
     let url = tauri::Url::parse(&core.island_url()).map_err(|e| e.to_string())?;
-    let w = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::External(url))
+    let builder = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::External(url));
+    #[cfg(windows)]
+    let builder = builder.owner_raw(hidden_owner()?);
+    let w = builder
         .title("sharebhai island")
         .inner_size(LOGICAL.0, LOGICAL.1)
         .transparent(true)
@@ -265,6 +398,7 @@ pub fn create(app: &AppHandle, core: Arc<Core>) -> Result<Arc<Island>, String> {
         .maximizable(false)
         .minimizable(false)
         .focused(false)
+        .additional_browser_args(crate::BROWSER_ARGS)
         // Visible from the start: a window created hidden never gets its drop
         // target, and then no file drag can reach it.
         .visible(true)
@@ -285,32 +419,94 @@ pub fn create(app: &AppHandle, core: Arc<Core>) -> Result<Arc<Island>, String> {
         files: std::sync::Mutex::new("null".to_string()),
         hot: std::sync::Mutex::new(None),
         hit_thread: std::sync::Mutex::new(None),
+        memory_low: AtomicBool::new(false),
+        web_live: AtomicBool::new(false),
+        panel_thread: std::sync::Mutex::new(None),
     });
-    spawn_hit_thread(app.clone(), island.clone());
+    spawn_hit_thread(app.clone(), island.clone(), HitTarget::Island, hwnd);
     spawn_watch_thread(app.clone(), island.clone());
     island.apply(app);
     Ok(island)
 }
 
-fn spawn_hit_thread(app: AppHandle, island: Arc<Island>) {
+pub(crate) fn same_window(current: Option<isize>, mine: isize) -> bool {
+    current == Some(mine)
+}
+
+#[cfg(windows)]
+pub(crate) fn hwnd_of(w: &WebviewWindow) -> isize {
+    w.hwnd().map(|h| h.0 as isize).unwrap_or(0)
+}
+
+#[cfg(not(windows))]
+pub(crate) fn hwnd_of(_: &WebviewWindow) -> isize {
+    0
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum HitTarget {
+    Island,
+    Panel,
+}
+
+impl HitTarget {
+    fn label(self) -> &'static str {
+        match self {
+            HitTarget::Island => LABEL,
+            HitTarget::Panel => PANEL,
+        }
+    }
+
+    fn active(self, island: &Island) -> bool {
+        match self {
+            HitTarget::Island => island.shown(),
+            HitTarget::Panel => island.panel_shown(),
+        }
+    }
+
+    fn shape(self, island: &Island) -> phone_share::island::Shape {
+        match self {
+            HitTarget::Island => island.core.island_shape(),
+            HitTarget::Panel => island.core.web_shape(),
+        }
+    }
+}
+
+pub(crate) fn spawn_hit_thread(
+    app: AppHandle,
+    island: Arc<Island>,
+    target: HitTarget,
+    hwnd: isize,
+) {
     let handle = thread::Builder::new().name("island-hit".into()).spawn({
         let island = island.clone();
         move || {
             let mut ignoring = true;
             let mut was_hovered = false;
+            let mut wait = POLL_FAST;
             loop {
-                if !island.shown() {
+                let current = app.get_webview_window(target.label()).map(|w| hwnd_of(&w));
+                if !same_window(current, hwnd) {
+                    break;
+                }
+                if !target.active(&island) {
                     // Asleep until the island is shown again: no polling while hidden.
                     ignoring = true;
                     was_hovered = false;
-                    thread::park();
+                    wait = POLL_FAST;
+                    if target == HitTarget::Panel {
+                        thread::park_timeout(Duration::from_secs(1));
+                    } else {
+                        thread::park();
+                    }
                     continue;
                 }
-                thread::sleep(HIT_EVERY);
-                let Some(p) = pointer_and_window(island.hwnd) else {
+                thread::park_timeout(wait);
+                let Some(p) = pointer_and_window(hwnd) else {
+                    wait = POLL_FAST;
                     continue;
                 };
-                let shape = island.core.island_shape();
+                let shape = target.shape(&island);
                 let hovered = shape.w > 0.0 && hit(p.cur, p.origin, p.scale, &shape, EDGE);
                 // A file being dragged toward the island: the window must take
                 // the pointer or the drag can never enter it. The button is
@@ -321,21 +517,31 @@ fn spawn_hit_thread(app: AppHandle, island: Arc<Island>) {
                 );
                 let button = left_button_down() || test_arm();
                 let armed = button && drag_zone(css, &shape, p.width / p.scale);
-                let want_hit = hovered || armed || island.dragging.load(Ordering::Relaxed);
+                let dragging = island.dragging.load(Ordering::Relaxed);
+                let want_hit = hovered || armed || dragging;
+                wait = poll_delay(
+                    css,
+                    &shape,
+                    p.width / p.scale,
+                    hovered || button || dragging,
+                );
                 if want_hit == ignoring {
                     ignoring = !want_hit;
-                    let Some(w) = Island::window(&app) else {
+                    let Some(w) = app.get_webview_window(target.label()) else {
                         continue;
                     };
                     let _ = w.set_ignore_cursor_events(ignoring);
                 }
                 // A click-through window gets no mouse events, so the page is
                 // told when the pointer really arrives and leaves.
+                if want_hit && target == HitTarget::Island {
+                    island.set_memory_low(&app, false);
+                }
                 if hovered != was_hovered {
                     was_hovered = hovered;
                     // With the button held this is a drag, not a hover: do not open the strip.
                     if !(hovered && button)
-                        && let Some(w) = Island::window(&app)
+                        && let Some(w) = app.get_webview_window(target.label())
                     {
                         let _ = w.eval(if hovered {
                             "window.__island && window.__island.enter()"
@@ -347,10 +553,21 @@ fn spawn_hit_thread(app: AppHandle, island: Arc<Island>) {
             }
         }
     });
-    if let Ok(h) = handle
-        && let Ok(mut g) = island.hit_thread.lock()
-    {
-        *g = Some(h.thread().clone());
+    if let Ok(h) = handle {
+        let thread = h.thread().clone();
+        let slot = match target {
+            HitTarget::Island => {
+                island.core.watch_island_shape(thread.clone());
+                &island.hit_thread
+            }
+            HitTarget::Panel => {
+                island.core.watch_web_shape(thread.clone());
+                &island.panel_thread
+            }
+        };
+        if let Ok(mut g) = slot.lock() {
+            *g = Some(thread);
+        }
     }
 }
 
@@ -360,36 +577,47 @@ fn spawn_watch_thread(app: AppHandle, island: Arc<Island>) {
     let _ = thread::Builder::new()
         .name("island-watch".into())
         .spawn(move || {
+            let mut quiet = 0u32;
             loop {
                 thread::sleep(WATCH_EVERY);
                 let Some(w) = Island::window(&app) else {
                     continue;
                 };
-                let full = fullscreen_in_front(&w);
+                let full = fullscreen_in_front(island.hwnd);
                 if full != island.behind_fullscreen.swap(full, Ordering::Relaxed) {
                     island.apply(&app);
                 }
-                if island.shown() && island.core.island_shape().mode == "rest" {
+                let at_rest = island.core.island_shape().mode == "rest";
+                if island.shown() && at_rest && misplaced(island.hwnd) {
                     place(&app, &w);
+                }
+                quiet = if at_rest { quiet.saturating_add(1) } else { 0 };
+                if quiet == 0 {
+                    island.set_memory_low(&app, false);
+                } else if quiet >= REST_BEFORE_LOW_MEMORY {
+                    island.set_memory_low(&app, true);
                 }
             }
         });
 }
 
 #[cfg(windows)]
-fn fullscreen_in_front(island: &WebviewWindow) -> bool {
+fn fullscreen_in_front(hwnd: isize) -> bool {
     use windows::Win32::Foundation::RECT;
     use windows::Win32::Graphics::Gdi::{
         GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITOR_DEFAULTTONULL, MONITORINFO,
         MonitorFromWindow,
     };
+    use windows::Win32::UI::Shell::SHQueryUserNotificationState;
     use windows::Win32::UI::WindowsAndMessaging::{
         GetClassNameW, GetForegroundWindow, GetWindowRect, IsWindowVisible,
     };
 
-    let Ok(mine) = island.hwnd() else {
+    use windows::Win32::Foundation::HWND;
+    if hwnd == 0 {
         return false;
-    };
+    }
+    let mine = HWND(hwnd as *mut _);
     // SAFETY: plain Win32 queries on handles we just got from the system.
     unsafe {
         let fg = GetForegroundWindow();
@@ -416,7 +644,10 @@ fn fullscreen_in_front(island: &WebviewWindow) -> bool {
             return false;
         }
         let m = info.rcMonitor;
-        covers(
+        let state = SHQueryUserNotificationState()
+            .map(|s| s.0)
+            .unwrap_or_default();
+        let covering = covers(
             Rect::new(
                 f64::from(rc.left),
                 f64::from(rc.top),
@@ -429,14 +660,94 @@ fn fullscreen_in_front(island: &WebviewWindow) -> bool {
                 f64::from(m.right - m.left),
                 f64::from(m.bottom - m.top),
             ),
-        )
+        );
+        hides_for_fullscreen(state, covering)
     }
 }
 
 #[cfg(not(windows))]
-fn fullscreen_in_front(_: &WebviewWindow) -> bool {
+fn fullscreen_in_front(_: isize) -> bool {
     false
 }
+
+#[cfg(windows)]
+fn misplaced(hwnd: isize) -> bool {
+    use windows::Win32::Foundation::{HWND, POINT, RECT};
+    use windows::Win32::Graphics::Gdi::{
+        GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint,
+    };
+    use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
+    use windows::Win32::UI::WindowsAndMessaging::{GetCursorPos, GetWindowRect};
+
+    if hwnd == 0 {
+        return false;
+    }
+    // SAFETY: plain Win32 reads on our own window and the monitor under the pointer.
+    unsafe {
+        let mut cur = POINT::default();
+        if GetCursorPos(&mut cur).is_err() {
+            return false;
+        }
+        let mon = MonitorFromPoint(cur, MONITOR_DEFAULTTONEAREST);
+        let mut info = MONITORINFO {
+            cbSize: size_of::<MONITORINFO>() as u32,
+            ..Default::default()
+        };
+        let (mut dx, mut dy) = (0u32, 0u32);
+        let mut rc = RECT::default();
+        if !GetMonitorInfoW(mon, &mut info).as_bool()
+            || GetDpiForMonitor(mon, MDT_EFFECTIVE_DPI, &mut dx, &mut dy).is_err()
+            || GetWindowRect(HWND(hwnd as *mut _), &mut rc).is_err()
+        {
+            return false;
+        }
+        let wa = info.rcWork;
+        let want = place_top_center(
+            Rect::new(
+                f64::from(wa.left),
+                f64::from(wa.top),
+                f64::from(wa.right - wa.left),
+                f64::from(wa.bottom - wa.top),
+            ),
+            f64::from(dx) / 96.0,
+            LOGICAL,
+        );
+        (want.x as i32, want.y as i32, want.w as i32, want.h as i32)
+            != (rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top)
+    }
+}
+
+#[cfg(not(windows))]
+fn misplaced(_: isize) -> bool {
+    false
+}
+
+#[cfg(windows)]
+pub(crate) fn set_memory_target(w: &WebviewWindow, low: bool) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::{
+        COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL,
+        ICoreWebView2_19,
+    };
+    use windows::core::Interface;
+    let level = if low {
+        COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW
+    } else {
+        COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL
+    };
+    let _ = w.with_webview(move |wv| {
+        // SAFETY: COM calls on the live controller, on the UI thread Tauri runs this closure on.
+        unsafe {
+            if let Ok(core) = wv.controller().CoreWebView2()
+                && let Ok(c19) = core.cast::<ICoreWebView2_19>()
+            {
+                let _ = c19.SetMemoryUsageTargetLevel(level);
+            }
+        }
+    });
+}
+
+#[cfg(not(windows))]
+pub(crate) fn set_memory_target(_: &WebviewWindow, _: bool) {}
 
 /// Pointer and window origin (both physical px), the window's scale and its
 /// client width (physical px).
@@ -501,4 +812,31 @@ fn left_button_down() -> bool {
 #[cfg(not(windows))]
 fn pointer_and_window(_: isize) -> Option<Pointer> {
     None
+}
+
+#[cfg(test)]
+mod owner_tests {
+    use super::same_window;
+
+    #[test]
+    fn a_hit_thread_serves_only_the_window_it_was_started_for() {
+        assert!(same_window(Some(7), 7));
+        assert!(!same_window(Some(8), 7));
+        assert!(!same_window(None, 7));
+    }
+}
+
+#[cfg(test)]
+mod route_tests {
+    use super::{Route, route};
+
+    #[test]
+    fn with_the_native_switch_off_every_surface_opens_inside_the_island() {
+        assert_eq!(route(false), Route::InIsland);
+    }
+
+    #[test]
+    fn with_the_native_switch_on_surfaces_open_through_the_host() {
+        assert_eq!(route(true), Route::Host);
+    }
 }

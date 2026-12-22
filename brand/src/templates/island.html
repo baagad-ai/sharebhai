@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><style>{{GLASS}}{{README}}
+html,body{width:1280px;height:600px}
+body{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:218px 1fr;gap:20px;padding:32px;box-sizing:border-box}
+.tile{display:flex;flex-direction:column}
+.stage{flex:1}
+.tile p{padding:0 0 22px;text-align:center}
+.wide{grid-column:1/-1}
+</style></head><body>
+<div class="tile"><div class="stage"><img class="lift" style="height:48px" src="{{SHOT:rest}}" alt=""></div><p>Nothing going on</p></div>
+<div class="tile"><div class="stage"><img class="lift" style="height:48px" src="{{SHOT:glance}}" alt=""></div><p>Something arrived</p></div>
+<div class="tile"><div class="stage"><img class="lift" style="height:48px" src="{{SHOT:busy-one}}" alt=""></div><p>A file on its way</p></div>
+<div class="tile"><div class="stage"><img class="lift" style="height:48px" src="{{SHOT:happy}}" alt=""></div><p>Delivered</p></div>
+<div class="tile wide"><div class="stage"><img class="lift" style="width:900px" src="{{SHOT:drop}}" alt=""></div><p>Drag a file to the top of the screen and pick who gets it</p></div>
+</body></html>

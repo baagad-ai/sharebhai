@@ -5,6 +5,7 @@ import {
   initialPairState,
   realModel,
   pairReducer,
+  pollDelay,
   statusLabel,
   type PairState,
 } from "./pairing";
@@ -40,6 +41,26 @@ describe("pairReducer", () => {
   it("a dropped socket only matters when connected or connecting", () => {
     expect(pairReducer({ phase: "connected", name: "x" }, { type: "dropped" })).toEqual({ phase: "reconnecting" });
     expect(pairReducer({ phase: "scan" }, { type: "dropped" })).toEqual({ phase: "scan" });
+  });
+});
+
+describe("pollDelay", () => {
+  it("starts at one second, eases off, and caps at four", () => {
+    expect([0, 1, 2, 3, 4, 50].map(pollDelay)).toEqual([1000, 1500, 2000, 4000, 4000, 4000]);
+  });
+});
+
+describe("reconnecting", () => {
+  it("stays reconnecting while a retry connects, so the home screen is not swapped out", () => {
+    const s = pairReducer({ phase: "reconnecting" }, { type: "connecting" });
+    expect(s).toEqual({ phase: "reconnecting" });
+  });
+
+  it("returns to connected when the retry is ready", () => {
+    expect(pairReducer({ phase: "reconnecting" }, { type: "ready", name: "Pixel" })).toEqual({
+      phase: "connected",
+      name: "Pixel",
+    });
   });
 });
 

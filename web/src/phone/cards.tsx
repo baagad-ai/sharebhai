@@ -1,8 +1,10 @@
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import type { FeedItem } from "../shared/feed";
-import { fmtBytes } from "../shared/size";
-import { ago } from "../island/state";
-import { Button, Icon, Progress, type IconName } from "../ui";
+import { fmtBytes, percent, type Transfer } from "../shared/size";
+import { ago } from "../shared/time";
+import { useMovingOf, type ProgressSource } from "../pc/progressStore";
+import { Button, Progress, type IconName } from "../ui";
+import { Glyph } from "./glyph";
 import { displayLink, extLabel, highlight, itemKind, type ItemKind } from "./logic";
 import { uploadPercent, type Upload } from "./uploads";
 import styles from "./home.module.css";
@@ -31,10 +33,15 @@ export function Thumb({ name, kind, square = false }: { name: string; kind: Item
   const ext = extLabel(name);
   return (
     <span className={styles.thumb} data-square={square || undefined} data-ext={ext && !square ? ext : undefined} aria-hidden="true">
-      <Icon name={KIND_ICON[kind]} size={square ? 20 : 24} />
-      {ext && !square && <span className={styles.ext}>{ext}</span>}
+      <Glyph name={KIND_ICON[kind]} size={square ? 20 : 24} />
     </span>
   );
+}
+
+function transferOf(item: FeedItem, transfers: Record<number, Transfer>): { state: string; pct?: number } {
+  const t = transfers[item.id];
+  const state = t?.state ?? item.file?.state ?? "";
+  return { state, pct: t && (state === "sending" || state === "receiving") ? percent(t.done, t.size) : undefined };
 }
 
 export interface FeedCardProps {
@@ -43,19 +50,17 @@ export interface FeedCardProps {
   query?: string;
   state?: CardState;
   away?: boolean;
-  transferState?: string;
-  transferPct?: number;
-  onCopy: () => void;
-  onDownload: () => void;
+  progress: ProgressSource;
+  onCopy: (item: FeedItem) => void;
+  onDownload: (id: number) => void;
 }
 
-function FileAction({ props }: { props: FeedCardProps }) {
-  const { item, away, transferState, onDownload } = props;
+function FileAction({ item, away, transferState, onDownload }: { item: FeedItem; away?: boolean; transferState?: string; onDownload: (id: number) => void }) {
   if (item.direction === "pc->phone") {
     if (transferState === "sending") return <span className={styles.sub}>Sending</span>;
     const again = transferState === "done";
     return (
-      <Button size="touch" variant={again ? "glass" : "primary"} icon={<Icon name="download" size={16} />} disabled={away} onClick={onDownload}>
+      <Button size="touch" variant={again ? "glass" : "primary"} icon={<Glyph name="download" size={16} />} disabled={away} onClick={() => onDownload(item.id)}>
         {again ? "Download again" : "Download"}
       </Button>
     );
@@ -65,8 +70,12 @@ function FileAction({ props }: { props: FeedCardProps }) {
   return <span className={styles.ok}>Sent</span>;
 }
 
-export function FeedCard(props: FeedCardProps) {
-  const { item, now, query = "", state = "idle", transferPct, onCopy } = props;
+function FeedCardBase({ item, now, query = "", state = "idle", away, progress, onCopy, onDownload }: FeedCardProps) {
+  const live = useMovingOf(progress, item.id);
+  const t = item.file ? transferOf(item, live) : null;
+  const transferState = t?.state;
+  const transferPct = t?.pct;
+  const action = <FileAction item={item} away={away} transferState={transferState} onDownload={onDownload} />;
   const incoming = item.direction === "pc->phone";
   const f = item.file;
   const kind = itemKind(item);
@@ -75,12 +84,13 @@ export function FeedCard(props: FeedCardProps) {
     <article
       data-ui="card"
       data-id={item.id}
+      tabIndex={-1}
       className={styles.card}
       data-out={!incoming || undefined}
       data-selected={state === "selected" || undefined}
     >
       <div className={styles.meta}>
-        <Icon name={incoming ? "pc" : "phone"} size={16} />
+        <Glyph name={incoming ? "pc" : "phone"} size={16} />
         {incoming ? "From PC" : "From this phone"} · {ago(item.createdAt, now)}
       </div>
       {f ? (
@@ -92,11 +102,11 @@ export function FeedCard(props: FeedCardProps) {
             </span>
             <span className={styles.sub}>{fmtBytes(f.size)}</span>
           </div>
-          {!incoming && <FileAction props={props} />}
+          {!incoming && action}
         </div>
       ) : link ? (
         <div className={styles.row}>
-          <Icon name="link" />
+          <Glyph name="link" />
           <div className={styles.grow}>
             <span className={styles.fn} data-text>
               <Marked text={link.host} query={query} />
@@ -114,25 +124,23 @@ export function FeedCard(props: FeedCardProps) {
       {transferPct !== undefined && f && <Progress value={transferPct} label={`${f.name} progress`} />}
       {f ? (
         incoming && (
-          <div className={styles.acts}>
-            <FileAction props={props} />
-          </div>
+          <div className={styles.acts}>{action}</div>
         )
       ) : (
-        <div className={styles.acts}>
-          <Button
-            size="touch"
-            variant={state === "copied" ? "done" : "glass"}
-            icon={state === "copied" ? undefined : <Icon name="copy" size={16} />}
-            onClick={onCopy}
-          >
-            {state === "copied" ? "Copied" : "Copy"}
-          </Button>
-        </div>
+        <Button
+          size="touch"
+          variant={state === "copied" ? "done" : "glass"}
+          icon={state === "copied" ? undefined : <Glyph name="copy" size={16} />}
+          onClick={() => onCopy(item)}
+        >
+          {state === "copied" ? "Copied" : "Copy"}
+        </Button>
       )}
     </article>
   );
 }
+
+export const FeedCard = memo(FeedCardBase);
 
 function UploadStatus({ u }: { u: Upload }) {
   if (u.status === "error") {
