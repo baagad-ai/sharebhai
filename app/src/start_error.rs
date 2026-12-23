@@ -12,7 +12,7 @@ pub const PROTOCOL: &str = "sbstart";
 pub const TITLE: &str = "sharebhai could not start";
 
 const PAGE: &str = include_str!("start_error.html");
-const TOKENS: &str = include_str!("../../brand/src/tokens.css");
+const TOKENS: &str = include_str!("../../web/src/ui/tokens.css");
 const CLOSE_PATH: &str = "/close";
 const PAGE_POLICY: &str = "default-src 'none'; style-src 'unsafe-inline'; img-src data:";
 const WAIT_THEN_RETRY: &str = "Close sharebhai if it is already open, then open it again.";

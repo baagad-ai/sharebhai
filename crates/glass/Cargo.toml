@@ -1,6 +1,6 @@
 [package]
 name = "sharebhai-glass"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "MIT"
 description = "sharebhai: the native island renderer. Lays out a view model into a Scene and paints it."

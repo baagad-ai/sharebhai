@@ -3,7 +3,10 @@ use std::fs::File;
 use sharebhai_glass::{Appearance, DrawOp, Glass, Surface};
 
 fn fixture(name: &str) -> Surface {
-    let path = format!("{}/spike/fixtures/{name}.json", env!("CARGO_MANIFEST_DIR"));
+    let path = format!(
+        "{}/tests/fixtures/surfaces/{name}.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
     serde_json::from_reader(File::open(path).unwrap()).unwrap()
 }
 

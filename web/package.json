@@ -6,14 +6,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "vite build",
-    "test": "vitest run",
-    "contrast": "node scripts/contrast.mjs",
-    "ui-rules": "node scripts/ui-rules.mjs",
-    "layout": "node scripts/layout.mjs",
-    "layout:island": "node scripts/layout.mjs --p2-only",
-    "layout:panel": "node scripts/layout.mjs --p4-only",
-    "layout:shadow": "node scripts/layout.mjs --shadow-only",
-    "native:oracle": "node scripts/native-oracle.mjs"
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.1",

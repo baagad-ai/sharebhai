@@ -1,8 +1,0 @@
-img{display:block}
-.lift{filter:drop-shadow(0 24px 40px rgba(0,0,0,.65))}
-.phone{box-sizing:border-box;border-radius:44px;padding:8px;background:#17191e;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 40px 90px -10px rgba(0,0,0,.95)}
-.phone img{width:100%;border-radius:36px}
-h2{margin:0;font-weight:600;font-size:26px;letter-spacing:-.01em}
-p{margin:0;font-size:18px;line-height:1.4;color:var(--soft)}
-.tile{box-sizing:border-box;position:relative;border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);overflow:hidden}
-.stage{display:flex;align-items:center;justify-content:center;background:radial-gradient(70% 80% at 50% 40%,rgba(91,140,255,.16),transparent 75%)}

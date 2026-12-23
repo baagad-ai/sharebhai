@@ -151,13 +151,6 @@ cargo test --workspace
 npm --prefix web run test
 ```
 
-The gate runs every check. Use `-Fast` while working. It runs typecheck, web tests, the contrast check, the web build, `cargo fmt --check` and `cargo clippy`. Without `-Fast` it also runs the layout check, `cargo test --workspace` and `cargo build --release --workspace`.
-
-```powershell
-powershell -File scripts\gate.ps1 -Fast
-powershell -File scripts\gate.ps1
-```
-
 Tests bind to loopback only, so they never open a Windows Firewall prompt.
 
 To build the installer, run the web build, then this from `app/`:
@@ -168,16 +161,12 @@ npx --yes @tauri-apps/cli@2.13.0 build
 
 The installer lands in `target\release\bundle\nsis`.
 
-### Release builds and signing
+GitHub also builds an unsigned installer for every `v*` tag, in `.github/workflows/release-build.yml`.
 
-`.github/workflows/release-build.yml` builds the installer on GitHub for every `v*` tag, or when run by hand. It uploads the unsigned installer as a build artifact. It does not create a release.
-
-Signing is wired up but off. The `sign` job sends the installer to SignPath and uploads the signed copy. It runs only when the repository variable `SIGNPATH_ENABLED` is `true`. It also needs the variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` and `SIGNPATH_POLICY_SLUG`, and the secret `SIGNPATH_API_TOKEN`.
-
-The pictures in this file are made from the app's own preview pages with sample data. To make them again, run `node brand/shots.mjs <folder>`, then `node brand/build.mjs readme <folder>`.
+The pictures in this file show the app's own screens with sample data.
 
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
 
-Third-party software and assets, with their licences, are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The installer puts it, and LICENSE, next to `sharebhai.exe`. Regenerate it with `powershell -File scripts\notices.ps1`.
+Third-party software and assets, with their licences, are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The installer puts it, and LICENSE, next to `sharebhai.exe`.

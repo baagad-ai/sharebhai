@@ -55,7 +55,7 @@ async fn main() {
     };
     let port = listener.local_addr().map(|a| a.port()).unwrap_or(0);
     let (core, https) = server::make_core(Config::default(), port, net::detect_lan_ip()).await;
-    println!("Phone Share is running.");
+    println!("sharebhai is running.");
     println!("  Phone address: {}", core.lan_url());
     if let Some(u) = core.https_url() {
         println!("  Secure address: {u}");
